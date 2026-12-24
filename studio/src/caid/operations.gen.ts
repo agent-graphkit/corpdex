@@ -76,6 +76,24 @@ export interface CaidOperations {
       };
     };
   };
+  /** POST /graph/cypher: Run an agent's own read-only Cypher within strict limits, in an app that offers it (FEAT-081). */
+  "graph.cypher": {
+    args: {
+      /** One Cypher query that ends with RETURN. Leave it out to get the schema: the tables, columns and relations that a query can use. */
+      query?: string;
+      /** Values for the $parameters of the query: texts, numbers, true or false, or lists of them. */
+      params?: Record<string, unknown>;
+    };
+    response: {
+      rows: Record<string, unknown>[];
+      /** True when the answer was cut. */
+      truncated?: boolean;
+      /** What was cut, and at which limit. */
+      cut?: string;
+      /** The tables, columns and relations, when no query was given. */
+      schema?: string;
+    };
+  };
   /** POST /graph/query: Run a read-only named query from the catalog (FEAT-004). */
   "graph.query": {
     args: {
@@ -1836,6 +1854,7 @@ export interface OperationRoute {
 export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
   "edges.set": {"method":"PUT","path":"/nodes/{id}/edges","query":[],"body":true},
   "graph.backup": {"method":"POST","path":"/graph/backup","query":[],"body":true},
+  "graph.cypher": {"method":"POST","path":"/graph/cypher","query":[],"body":true},
   "graph.query": {"method":"POST","path":"/graph/query","query":[],"body":true},
   "health.get": {"method":"GET","path":"/health","query":["domain"],"body":false},
   "ingest.apply": {"method":"POST","path":"/ingest/apply","query":[],"body":true},
