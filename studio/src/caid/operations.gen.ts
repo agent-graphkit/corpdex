@@ -551,6 +551,7 @@ export interface CaidOperations {
           reverse?: boolean;
         }[];
       }[];
+      items_gone?: string[];
       admit?: {
         path: string;
         domain?: string;
