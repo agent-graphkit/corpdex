@@ -7,4 +7,4 @@ import { setEngineAssetRoot, setEngineCliEntry } from "@graphkit/core/assets";
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 setEngineAssetRoot(packageRoot);
 setEngineCliEntry(join(packageRoot, "dist", "cli.js"));
-await import("@graphkit/mcp/main");
+await import("../../apps/cai/program/mcp.ts");

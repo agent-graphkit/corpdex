@@ -216,10 +216,10 @@ const STUDIO_IN_CHECKOUT = "apps/cai/studio";
 
 /** The CLI or MCP server script when the extension runs from a checkout, or undefined. */
 export function checkoutScript(extensionPath: string, kind: "cli" | "mcp"): string | undefined {
-  // An installed extension must not pick up a stranger's packages/ folder that happens to sit above it.
+  // An installed extension must not pick up a stranger's apps/ folder that happens to sit above it.
   const root = resolve(extensionPath, ...STUDIO_IN_CHECKOUT.split("/").map(() => ".."));
   if (toPosix(relative(root, resolve(extensionPath))) !== STUDIO_IN_CHECKOUT) return undefined;
-  const script = join(root, "packages", kind, "main.ts");
+  const script = join(root, "apps", "cai", "program", `${kind}.ts`);
   return existsSync(script) ? script : undefined;
 }
 
