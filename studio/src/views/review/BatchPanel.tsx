@@ -137,7 +137,9 @@ export function BatchPanel({ batch, items, queue = [], hits, models, busy, onOpe
                 ? "The current graph stays as it is"
                 : batch.source_kind === "agent_ingest"
                   ? "The notes and their front matter stay as they are"
-                  : "The source and its ingest commit stay"}
+                  : batch.source_kind === "connector"
+                    ? "The sources and their links stay as they are"
+                    : "The source and its ingest commit stay"}
             </li>
           </ul>
         </div>

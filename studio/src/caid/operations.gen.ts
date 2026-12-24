@@ -527,6 +527,33 @@ export interface CaidOperations {
           edge_id: string;
           reason: string;
         }[];
+        /** One report per connector other than the vault, when any is set up (FEAT-077). */
+        connectors?: {
+          id: string;
+          /** incomplete: some items could not be read, so the next run lists them again. Any status after it: the connector stopped, for the reason given, and the next run continues. */
+          status: "ok" | "incomplete" | "needs-sign-in" | "misconfigured" | "unreachable" | "failed";
+          reason?: string;
+          /** The run listed every item of the platform. */
+          full: boolean;
+          added: number;
+          updated: number;
+          unchanged: number;
+          /** Items that are no longer on the platform. The graph keeps them. */
+          gone: string[];
+          failed: {
+            key: string;
+            reason: string;
+          }[];
+          /** Items that became a source only, counted per kind, because the mapping names no type for the kind. */
+          unmapped_items: Record<string, number>;
+          /** Links left out, counted per name, because the mapping names no relation for them. */
+          unmapped_links: Record<string, number>;
+          /** Entities and edges filed in the review queue. */
+          proposed: string[];
+          review_batch?: string;
+          /** What an item states that the graph did not take, and why. */
+          notes: string[];
+        }[];
       };
       /** batch: note link changes and new entities wait in review (an agent's default). direct: they apply at once. */
       mode: "batch" | "direct";
@@ -1234,8 +1261,8 @@ export interface CaidOperations {
         part: number;
         parts: number;
         title: string;
-        /** What made the batch: a note, a folder plan, the inbox, an agent change set (FEAT-073), or an agent's ingest run (FEAT-075). */
-        source_kind: "note" | "folder_plan" | "inbox" | "agent" | "agent_ingest";
+        /** What made the batch: a note, a folder plan, the inbox, an agent change set (FEAT-073), an agent's ingest run (FEAT-075), or a connector run (FEAT-077). */
+        source_kind: "note" | "folder_plan" | "inbox" | "agent" | "agent_ingest" | "connector";
         source: string;
         created_by: string | null;
         created_at: string;

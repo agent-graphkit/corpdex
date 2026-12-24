@@ -2,7 +2,8 @@
 // A file must resolve, after realpath, inside the vault root or the model root, and must exist.
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import { readVaultConfig } from "@graphkit/connector-vault/config";
+import { vaultConfig, vaultSettingsIn } from "@graphkit/connector-vault/config";
+import { readWorkspaceDoc } from "@graphkit/core/config";
 import { toPosix, vaultPrefix } from "@graphkit/core/paths";
 
 export interface TrustedFile {
@@ -36,7 +37,7 @@ export function trustedFile(workspace: string, path: string): TrustedFile | unde
   const inVault = vaultPrefix(path);
   if (inVault === null || inVault === "") return undefined;
   try {
-    const vault = existingFile(readVaultConfig(workspace).root, inVault.split("/"));
+    const vault = existingFile(vaultConfig(workspace, vaultSettingsIn(readWorkspaceDoc(workspace))).root, inVault.split("/"));
     if (vault) return { file: vault, readOnly: false };
   } catch {
     // The vault root is unreadable. The model root can still answer.
