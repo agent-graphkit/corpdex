@@ -1,9 +1,9 @@
 // Studio caid lifecycle decisions (FEAT-048). This module does not import VS Code.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
-import { isUnder } from "../../../engine/paths.ts";
+import { isUnder, toPosix } from "../../../../../packages/core/paths.ts";
 
 export const PARENT_LIMIT = 8;
 export const DEFAULT_CAID_PORT = 7421;
@@ -100,7 +100,7 @@ export function samePath(left: string, right: string): boolean {
   return process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
-/** True when file is the root or a path inside the root (the engine's rule, engine/paths.ts). */
+/** True when file is the root or a path inside the root (the engine's rule, packages/core/paths.ts). */
 export const isInside = isUnder;
 
 /**
@@ -211,9 +211,15 @@ export async function handleServiceAction(action: ServiceAction, hooks: ActionHo
   await hooks.start(hooks.workspace);
 }
 
-/** The checkout script next to the extension folder, or undefined. */
+/** The extension's folder in a checkout of the repository. */
+const STUDIO_IN_CHECKOUT = "apps/cai/studio";
+
+/** The CLI or MCP server script when the extension runs from a checkout, or undefined. */
 export function checkoutScript(extensionPath: string, kind: "cli" | "mcp"): string | undefined {
-  const script = resolve(extensionPath, "..", kind, "main.ts");
+  // An installed extension must not pick up a stranger's packages/ folder that happens to sit above it.
+  const root = resolve(extensionPath, ...STUDIO_IN_CHECKOUT.split("/").map(() => ".."));
+  if (toPosix(relative(root, resolve(extensionPath))) !== STUDIO_IN_CHECKOUT) return undefined;
+  const script = join(root, "packages", kind, "main.ts");
   return existsSync(script) ? script : undefined;
 }
 

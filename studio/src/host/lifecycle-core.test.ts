@@ -133,16 +133,16 @@ describe("FEAT-048 auto-start", () => {
 });
 
 describe("FEAT-048 spawn and MCP commands", () => {
-  it("starts a checkout with node and cli/main.ts", () => {
+  it("starts a checkout with node and packages/cli/main.ts", () => {
     // covers: AC-048.8
     const root = tempDir();
-    mkdirSync(join(root, "cli"));
-    writeFileSync(join(root, "cli", "main.ts"), "export {};\n");
-    const extension = join(root, "studio");
-    mkdirSync(extension);
+    mkdirSync(join(root, "packages", "cli"), { recursive: true });
+    writeFileSync(join(root, "packages", "cli", "main.ts"), "export {};\n");
+    const extension = join(root, "apps", "cai", "studio");
+    mkdirSync(extension, { recursive: true });
     const launch = serveLaunch(extension, "C:/workspaces/acme");
     expect(launch.command).toBe(process.execPath);
-    expect(launch.args).toEqual([resolve(root, "cli", "main.ts"), "serve", "--workspace", "C:/workspaces/acme"]);
+    expect(launch.args).toEqual([resolve(root, "packages", "cli", "main.ts"), "serve", "--workspace", "C:/workspaces/acme"]);
   });
 
   it("uses the Node binary on PATH when the host is the editor", () => {
@@ -161,6 +161,18 @@ describe("FEAT-048 spawn and MCP commands", () => {
       command: "cai",
       args: ["serve", "--workspace", "C:/workspaces/acme"],
     });
+  });
+
+  it("does not run a packages/cli script that sits above an installed extension", () => {
+    // covers: AC-048.9
+    const home = tempDir();
+    mkdirSync(join(home, "packages", "cli"), { recursive: true });
+    writeFileSync(join(home, "packages", "cli", "main.ts"), "export {};\n");
+    const extension = join(home, ".vscode", "extensions", "benvdbergh.cai-studio-1.0.0");
+    mkdirSync(extension, { recursive: true });
+    for (const path of [extension, join(home, "benvdbergh.cai-studio-1.0.0")]) {
+      expect(serveLaunch(path, "C:/workspaces/acme", process.execPath, () => undefined).command).toBe("cai");
+    }
   });
 
   it("runs the installed package's script with node when cai is on PATH", () => {
@@ -185,16 +197,16 @@ describe("FEAT-048 spawn and MCP commands", () => {
     expect(mcpLaunch(extension, undefined, "node", installed)).toEqual({ command: "node", args: [join(dist, "mcp.js")] });
   });
 
-  it("registers node and mcp/main.ts for a checkout", () => {
+  it("registers node and packages/mcp/main.ts for a checkout", () => {
     // covers: AC-048.17
     const root = tempDir();
-    mkdirSync(join(root, "mcp"));
-    writeFileSync(join(root, "mcp", "main.ts"), "export {};\n");
-    const extension = join(root, "studio");
-    mkdirSync(extension);
+    mkdirSync(join(root, "packages", "mcp"), { recursive: true });
+    writeFileSync(join(root, "packages", "mcp", "main.ts"), "export {};\n");
+    const extension = join(root, "apps", "cai", "studio");
+    mkdirSync(extension, { recursive: true });
     const launch = mcpLaunch(extension, "C:/workspaces/chosen");
     expect(launch.command).toBe(process.execPath);
-    expect(launch.args).toEqual([resolve(root, "mcp", "main.ts"), "--workspace", "C:/workspaces/chosen"]);
+    expect(launch.args).toEqual([resolve(root, "packages", "mcp", "main.ts"), "--workspace", "C:/workspaces/chosen"]);
     expect(launch.args).not.toContain("--no-start");
   });
 

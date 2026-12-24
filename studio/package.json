@@ -9,9 +9,9 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/benvdbergh/graphkit.git",
-    "directory": "studio"
+    "directory": "apps/cai/studio"
   },
-  "homepage": "https://github.com/benvdbergh/graphkit/tree/main/studio#readme",
+  "homepage": "https://github.com/benvdbergh/graphkit/tree/main/apps/cai/studio#readme",
   "bugs": {
     "url": "https://github.com/benvdbergh/graphkit/issues"
   },

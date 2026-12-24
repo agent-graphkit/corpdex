@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "cai",
-      "source": "./plugin",
+      "source": "./apps/cai/plugin",
       "description": "CAI knowledge graph: the agent skill and the cai-mcp server."
     }
   ]

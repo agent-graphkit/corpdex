@@ -2,7 +2,7 @@
 
 This plugin connects Claude Code to your CAI knowledge graph (FEAT-076). It holds two parts:
 
-- The `cai` skill: how an agent uses CAI. It is generated from [`methods/agent-guide.md`](../methods/agent-guide.md). Do not edit `skills/cai/SKILL.md`; run `npm run gen:plugin` instead.
+- The `cai` skill: how an agent uses CAI. It is generated from [`packages/agent-kit/methods/agent-guide.md`](../../../packages/agent-kit/methods/agent-guide.md). Do not edit `skills/cai/SKILL.md`; run `npm run gen:plugin` instead.
 - The `cai` MCP server: `scripts/cai-mcp.mjs` starts the `cai-mcp` that you installed with npm.
 
 The plugin does not hold the engine. Install the engine first.

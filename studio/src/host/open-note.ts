@@ -2,8 +2,8 @@
 // A file must resolve, after realpath, inside the vault root or the model root, and must exist.
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import { readVaultConfig } from "../../../connectors/vault/config.ts";
-import { toPosix, vaultPrefix } from "../../../engine/paths.ts";
+import { readVaultConfig } from "../../../../../packages/connectors/vault/config.ts";
+import { toPosix, vaultPrefix } from "../../../../../packages/core/paths.ts";
 
 export interface TrustedFile {
   file: string;

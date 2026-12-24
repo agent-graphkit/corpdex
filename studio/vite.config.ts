@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 const studioDir = dirname(fileURLToPath(import.meta.url));
-const repoDir = resolve(studioDir, "..");
+const repoDir = resolve(studioDir, "../../..");
 
 /** Drop CSS from the extension host bundle. The webview build emits that CSS. */
 function stubCss(): Plugin {
@@ -26,14 +26,14 @@ function stubCss(): Plugin {
 
 /**
  * Finish the extension host bundle: ship the engine files it reads at run time (see
- * engine/assets.ts) and give the bundle the .cjs name the manifest points to.
+ * packages/core/assets.ts) and give the bundle the .cjs name the manifest points to.
  */
 function extensionHost(): Plugin {
   return {
     name: "extension-host",
     closeBundle() {
       const outDir = resolve(studioDir, "out");
-      cpSync(resolve(repoDir, "methods/domains"), resolve(outDir, "methods/domains"), {
+      cpSync(resolve(repoDir, "apps/cai/methods/domains"), resolve(outDir, "methods/domains"), {
         recursive: true,
       });
       const script = resolve(outDir, "extension.js");

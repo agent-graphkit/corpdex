@@ -1,4 +1,4 @@
-/** Calls that exist in engine/api/operations.ts. The view adds no route. */
+/** Calls that exist in packages/core/api/operations.ts. The view adds no route. */
 
 export { CAID_ORIGIN, CaidError, browserCall, errorText, isCaidDown } from "../../caid/browser.ts";
 export type { CaidCall, CaidMethod } from "../../caid/browser.ts";

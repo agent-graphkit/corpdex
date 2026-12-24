@@ -1,6 +1,6 @@
 /**
  * Impact (FEAT-056): what depends on the selected node, from caid's `impact` named query
- * (`POST /graph/query`, engine/query/impact.ts). The Studio adds no impact rule (D21): it shows what
+ * (`POST /graph/query`, packages/core/query/impact.ts). The Studio adds no impact rule (D21): it shows what
  * caid returns, dependents only (the spec's default).
  */
 import { browserCall, errorText, type CaidCall } from "../../../caid/browser.ts";
@@ -78,7 +78,7 @@ export function caidImpact(call: CaidCall = browserCall): ImpactSource {
 
 /**
  * How impact travels over each term for dependents, for the sample graph only. It mirrors caid's
- * defaults (engine/query/impact.ts, 03 · Impact semantics) so the sample shows what a live answer
+ * defaults (packages/core/query/impact.ts, 03 · Impact semantics) so the sample shows what a live answer
  * looks like; with a live graph the explorer always asks caid.
  */
 const SAMPLE_TRAVEL: Record<string, "forward" | "back"> = {
