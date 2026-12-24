@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GUIDE_FILE, renderCaiSkill } from "../../packages/agent-kit/index.ts";
+import { GUIDE_FILE, renderCaiSkill } from "@graphkit/agent-kit";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const GUIDE = join(ROOT, "packages", "agent-kit", "methods", GUIDE_FILE);

@@ -1,6 +1,6 @@
 // Start, stop, and status actions for caid (FEAT-048).
 import * as vscode from "vscode";
-import { startDetachedCaid } from "../../../../../packages/core/api/client.ts";
+import { startDetachedCaid } from "@graphkit/core/api/client";
 import { clearLiveWorkspaceCache } from "./live-workspace.ts";
 import { foreignWorkspace, latestHostReport, readSession, refreshHost } from "./diagnostics.ts";
 import { resetPanelSessions } from "./panels.ts";
