@@ -7,4 +7,4 @@ import { setEngineAssetRoot, setEngineCliEntry } from "../../packages/core/asset
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 setEngineAssetRoot(packageRoot);
 setEngineCliEntry(join(packageRoot, "dist", "cli.js"));
-await import("../../mcp/main.ts");
+await import("../../packages/mcp/main.ts");
