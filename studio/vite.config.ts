@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 const studioDir = dirname(fileURLToPath(import.meta.url));
-const repoDir = resolve(studioDir, "..");
+const repoDir = resolve(studioDir, "../../..");
 
 /** Drop CSS from the extension host bundle. The webview build emits that CSS. */
 function stubCss(): Plugin {

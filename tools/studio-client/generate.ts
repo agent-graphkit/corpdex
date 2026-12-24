@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { OPERATIONS, type Operation } from "../../packages/core/api/operations.ts";
 import type { JsonSchema, JsonType } from "../../packages/core/api/schema.ts";
 
-export const OUTPUT = fileURLToPath(new URL("../../studio/src/caid/operations.gen.ts", import.meta.url));
+export const OUTPUT = fileURLToPath(new URL("../../apps/cai/studio/src/caid/operations.gen.ts", import.meta.url));
 
 const KEY = /^[A-Za-z_$][\w$]*$/;
 

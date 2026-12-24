@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
-import { isUnder, toPosix } from "../../../packages/core/paths.ts";
+import { isUnder, toPosix } from "../../../../../packages/core/paths.ts";
 
 export const PARENT_LIMIT = 8;
 export const DEFAULT_CAID_PORT = 7421;
@@ -212,7 +212,7 @@ export async function handleServiceAction(action: ServiceAction, hooks: ActionHo
 }
 
 /** The extension's folder in a checkout of the repository. */
-const STUDIO_IN_CHECKOUT = "studio";
+const STUDIO_IN_CHECKOUT = "apps/cai/studio";
 
 /** The CLI or MCP server script when the extension runs from a checkout, or undefined. */
 export function checkoutScript(extensionPath: string, kind: "cli" | "mcp"): string | undefined {

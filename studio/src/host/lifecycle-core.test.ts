@@ -138,8 +138,8 @@ describe("FEAT-048 spawn and MCP commands", () => {
     const root = tempDir();
     mkdirSync(join(root, "packages", "cli"), { recursive: true });
     writeFileSync(join(root, "packages", "cli", "main.ts"), "export {};\n");
-    const extension = join(root, "studio");
-    mkdirSync(extension);
+    const extension = join(root, "apps", "cai", "studio");
+    mkdirSync(extension, { recursive: true });
     const launch = serveLaunch(extension, "C:/workspaces/acme");
     expect(launch.command).toBe(process.execPath);
     expect(launch.args).toEqual([resolve(root, "packages", "cli", "main.ts"), "serve", "--workspace", "C:/workspaces/acme"]);
@@ -202,8 +202,8 @@ describe("FEAT-048 spawn and MCP commands", () => {
     const root = tempDir();
     mkdirSync(join(root, "packages", "mcp"), { recursive: true });
     writeFileSync(join(root, "packages", "mcp", "main.ts"), "export {};\n");
-    const extension = join(root, "studio");
-    mkdirSync(extension);
+    const extension = join(root, "apps", "cai", "studio");
+    mkdirSync(extension, { recursive: true });
     const launch = mcpLaunch(extension, "C:/workspaces/chosen");
     expect(launch.command).toBe(process.execPath);
     expect(launch.args).toEqual([resolve(root, "packages", "mcp", "main.ts"), "--workspace", "C:/workspaces/chosen"]);

@@ -10,7 +10,7 @@ import { generate, OUTPUT } from "./generate.ts";
 import { MANIFEST, stampVersion } from "./stamp-version.ts";
 
 const ROOT = process.cwd();
-const LAUNCHER = join(ROOT, "plugin", "scripts", "cai-mcp.mjs");
+const LAUNCHER = join(ROOT, "apps", "cai", "plugin", "scripts", "cai-mcp.mjs");
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8")) as Record<string, any>;
 
 interface Launcher {
@@ -61,12 +61,12 @@ function runLauncher(env: NodeJS.ProcessEnv) {
 }
 
 describe("FEAT-076 Claude Code plugin", () => {
-  it("AC-076.1: the marketplace lists one plugin cai from ./plugin, and the manifest is named cai", () => {
+  it("AC-076.1: the marketplace lists one plugin cai from ./apps/cai/plugin, and the manifest is named cai", () => {
     // covers: AC-076.1
     const market = readJson(join(ROOT, ".claude-plugin", "marketplace.json"));
     expect(market.name).toBe("benvdbergh-cai");
     expect(market.owner).toEqual({ name: "benvdbergh" });
-    expect(market.plugins).toEqual([expect.objectContaining({ name: "cai", source: "./plugin" })]);
+    expect(market.plugins).toEqual([expect.objectContaining({ name: "cai", source: "./apps/cai/plugin" })]);
     expect(market.plugins[0]).not.toHaveProperty("version");
     expect(readJson(MANIFEST).name).toBe("cai");
   });

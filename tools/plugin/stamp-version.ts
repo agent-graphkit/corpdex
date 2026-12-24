@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const MANIFEST = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "plugin", ".claude-plugin", "plugin.json");
+export const MANIFEST = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "apps", "cai", "plugin", ".claude-plugin", "plugin.json");
 
 /** The manifest text with `version` set after the name fields. Refuses anything but major.minor.patch. */
 export function stampVersion(manifest: string, version: string): string {

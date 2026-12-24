@@ -34,7 +34,7 @@ export default defineConfig({
   },
   server: {
     fs: {
-      allow: [root, resolve(root, "..")],
+      allow: [root, resolve(root, "../../..")],
     },
   },
   test: {
