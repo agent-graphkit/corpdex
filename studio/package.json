@@ -8,12 +8,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/benvdbergh/cai.git",
+    "url": "https://github.com/benvdbergh/graphkit.git",
     "directory": "studio"
   },
-  "homepage": "https://github.com/benvdbergh/cai/tree/main/studio#readme",
+  "homepage": "https://github.com/benvdbergh/graphkit/tree/main/studio#readme",
   "bugs": {
-    "url": "https://github.com/benvdbergh/cai/issues"
+    "url": "https://github.com/benvdbergh/graphkit/issues"
   },
   "categories": ["Visualization", "Other"],
   "keywords": ["knowledge graph", "second brain", "mcp", "enterprise architecture", "ai agents"],

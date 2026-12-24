@@ -1,6 +1,6 @@
 # CAI Studio
 
-Browse and maintain your [CAI](https://github.com/benvdbergh/cai) knowledge graph inside the editor: a dashboard per domain, a 3D graph explorer, the review queue for agent proposals, viewpoints for stakeholders, and every workspace setting as a native setting.
+Browse and maintain your [CAI](https://github.com/benvdbergh/graphkit) knowledge graph inside the editor: a dashboard per domain, a 3D graph explorer, the review queue for agent proposals, viewpoints for stakeholders, and every workspace setting as a native setting.
 
 ## Before you start
 
@@ -10,7 +10,7 @@ The Studio is a front end for **caid**, the local CAI engine. Install the engine
 npm install -g @benvdbergh/cai
 ```
 
-You also need [Node.js](https://nodejs.org) 22.18 or later on your PATH, and a CAI workspace: a folder with a `workspace.yaml`. The [project README](https://github.com/benvdbergh/cai#quick-start) shows how to start one.
+You also need [Node.js](https://nodejs.org) 22.18 or later on your PATH, and a CAI workspace: a folder with a `workspace.yaml`. The [project README](https://github.com/benvdbergh/graphkit#quick-start) shows how to start one.
 
 ## What it does
 
