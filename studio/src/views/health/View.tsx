@@ -7,8 +7,8 @@ import type { CaidCall } from "../../caid/browser.ts";
 import { SAMPLES } from "../../samples.ts";
 import { healthFixture } from "./fixture.ts";
 import { changeSincePreviousDay, overallScore, topProblems } from "./score.ts";
-import { snapshotFromReport } from "./live.ts";
-import type { HealthSnapshot, OpenTarget, ViewProps } from "./types.ts";
+import { agentContextFrom, snapshotFromReport } from "./live.ts";
+import type { AgentContextUse, HealthSnapshot, OpenTarget, ViewProps } from "./types.ts";
 import "./health.css";
 
 function formatCount(value: number): string {
@@ -28,8 +28,14 @@ export function View(props: ViewProps = {}): ReactElement {
   return <LiveView {...props} />;
 }
 
+/** The context use of agents is extra: when it cannot be read, the row is left out and the report still shows. */
+async function loadHealth(run: CaidCall): Promise<HealthSnapshot> {
+  const [report, use] = await Promise.all([run("GET", "/health"), run("GET", "/context/usage").then(agentContextFrom, () => undefined)]);
+  return { ...snapshotFromReport(report), ...(use ? { agentContext: use } : {}) };
+}
+
 function LiveView(props: ViewProps): ReactElement {
-  const load = useCallback(async (run: CaidCall) => snapshotFromReport(await run("GET", "/health")), []);
+  const load = useCallback(loadHealth, []);
   const loaded = useCaidLoad<HealthSnapshot>({ connection: props.connection ?? "probe", call: props.call, load, fixture: SAMPLES ? healthFixture : undefined });
   if (loaded.status === "loading") return <SnapshotView {...props} status="loading" />;
   if (loaded.status === "error") return <SnapshotView {...props} status="error" errorDetail={loaded.detail} onRetry={loaded.reload} />;
@@ -173,6 +179,8 @@ function HealthOverview({
         </Card>
       </div>
 
+      {snapshot.agentContext ? <AgentContext use={snapshot.agentContext} /> : null}
+
       <h2>Checks</h2>
       <div className="cai-list">
         {snapshot.checks.map((check) => {
@@ -225,6 +233,42 @@ function HealthOverview({
       </div>
       </section>
     </Page>
+  );
+}
+
+const GATE_TEXT: Record<AgentContextUse["gate"], string> = {
+  require: "A write without a context is refused.",
+  warn: "A write without a context goes on and is logged.",
+  off: "The context check is off, so writes are not counted.",
+};
+
+/** Do agents skip the context step, and which one needs new instructions (FEAT-080)? It has no score. */
+function AgentContext({ use }: { use: AgentContextUse }): ReactElement {
+  return (
+    <section className="health-context" aria-label="Agent writes without a context">
+      <h2>Agent writes without a context</h2>
+      <div className="cai-list">
+        <div className="cai-row health-check">
+          <strong className="health-score-num" aria-label="Writes without a context">
+            {formatCount(use.misses)}
+          </strong>
+          <span className="health-title">
+            of {formatCount(use.writes)} agent {use.writes === 1 ? "write" : "writes"} in the last {use.days} days
+          </span>
+          <span className="health-score-num">
+            {formatCount(use.requests)} context {use.requests === 1 ? "request" : "requests"}
+          </span>
+          <span className="cai-muted health-detail">{GATE_TEXT[use.gate]}</span>
+        </div>
+        {use.byTool.map((row) => (
+          <div key={`${row.tool} ${row.reason}`} className="cai-row health-check">
+            <span className="health-title">{row.tool}</span>
+            <span className="cai-muted">{row.reason}</span>
+            <span className="health-score-num">{formatCount(row.misses)}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

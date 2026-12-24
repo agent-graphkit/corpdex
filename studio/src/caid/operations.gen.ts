@@ -2,6 +2,144 @@
 // Run `npm run gen:studio-client` after changing an operation.
 
 export interface CaidOperations {
+  /** POST /context: Turn a task in plain words into what an agent needs to act, with a context ID for its writes (FEAT-080). */
+  "context.get": {
+    args: {
+      /** What you want to do, in plain words. Name an item by its ID when you know it: it is then always in the answer. */
+      task: string;
+      /** The most tokens the answer may take. Default 1500, or more when the task names many IDs. */
+      budget?: number;
+      /** How many relations to walk from the matched entities. */
+      steps?: number;
+      /** What you want to do. It only shapes the suggested next call. */
+      intent?: "read" | "write" | "plan" | "answer";
+    };
+    response: {
+      /** The entities the task is about, best first. */
+      matched_entities: {
+        items: {
+          id: string;
+          title: string;
+          type: string;
+          domain: string | null;
+          state: string | null;
+          summary: string | null;
+          confidence: number | null;
+          /** How well it matches the task, from 0 to 1. It is not the entity's confidence. */
+          match_score: number;
+          match: "clear" | "candidate";
+          why: string;
+          /** Only on an item that is not current core knowledge; the task named its ID. */
+          layer?: string;
+          status?: string;
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
+      /** Notes and sources to read. for names the matched items they describe; it is empty when only the text matches. */
+      sources: {
+        items: {
+          id: string;
+          kind: "note" | "source";
+          title: string;
+          /** A note's vault path, with the lines that match; a source's locator. */
+          where: string | null;
+          /** file: read the file; link: open the address; key: look it up on its platform. */
+          open: "file" | "link" | "key";
+          freshness: "current" | "stale" | "gone" | "not_synced";
+          /** When a note last changed, or a source last synced. */
+          as_of: string | null;
+          for: string[];
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
+      /** Entities near the matches over current relations, nearest first. */
+      neighbors: {
+        items: {
+          id: string;
+          title: string;
+          type: string;
+          domain: string | null;
+          steps: number;
+          relation: string;
+          direction: "out" | "in";
+          /** The item one step nearer that it was reached from. */
+          from: string;
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
+      /** Guidance to read before you act: the overlays of the domains, and what a guidance relation points to. */
+      applicable_skills: {
+        items: {
+          kind: "overlay" | "guidance";
+          domain: string | null;
+          id: string | null;
+          title: string;
+          where: string | null;
+          relation: string | null;
+          for: string[];
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
+      /** The tools that write, each with its level. domain is set when the level differs between the matched domains. */
+      allowed_actions: {
+        items: {
+          tool: string;
+          /** The autonomy level of your profile for this tool here. */
+          level: string;
+          domain?: string | null;
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
+      /** What already waits for a person on the matched entities. Do not propose it again. */
+      pending_proposals: {
+        items: {
+          /** The review item's ID. */
+          id: string;
+          kind: string;
+          change: string;
+          proposed_by: string | null;
+          batch: string | null;
+          on: string[];
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
+      warnings: {
+        code: string;
+        message: string;
+      }[];
+      /** Pass it on as context_id with every call that writes. */
+      context_id: string;
+      expires_at: string;
+      suggested_next_call: {
+        tool: string;
+        arguments: Record<string, unknown>;
+        why: string;
+      };
+    };
+  };
+  /** GET /context/usage: How often agents asked for a context and wrote without one in the last 7 days, from the action log (FEAT-080). */
+  "context.usage": {
+    args: Record<string, never>;
+    response: {
+      gate: "require" | "warn" | "off";
+      days: number;
+      requests: number;
+      /** Agent writes that were checked, with and without a context. */
+      writes: number;
+      misses: number;
+      by_tool: {
+        tool: string;
+        reason: "none" | "expired" | "unknown" | "not-covered";
+        misses: number;
+      }[];
+    };
+  };
   /** PUT /nodes/{id}/edges: Propose edges from a node; each is reconciled as add, update, supersede or ignore (FEAT-010). */
   "edges.set": {
     args: {
@@ -23,6 +161,8 @@ export interface CaidOperations {
         /** References that justify it: vault file paths, source locators, NOTE- and SRC- node IDs, or session IDs. */
         evidence?: string[];
       }[];
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       results: {
@@ -173,6 +313,8 @@ export interface CaidOperations {
       paths?: string[];
       /** When true, or when omitted, write nothing. False runs the ingest.apply gate. */
       dry_run?: boolean;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       dry_run: boolean;
@@ -278,6 +420,8 @@ export interface CaidOperations {
       id: string;
       /** Ignore this note. Confirm, reject, merge and reassign are not accepted yet. */
       decision: "ignore";
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       id?: string;
@@ -297,6 +441,8 @@ export interface CaidOperations {
       path: string;
       /** Show the routes and write nothing. */
       dry_run?: boolean;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       path?: string;
@@ -630,6 +776,8 @@ export interface CaidOperations {
     args: {
       /** The batch id to revert. */
       id: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       batch?: {
@@ -660,6 +808,8 @@ export interface CaidOperations {
       paths?: string[];
       /** Agents only. True writes the graph changes as a person's ingest does, instead of as one review batch. Set it only when the user explicitly asks for direct graph writes. It needs ingest.run at notify or auto; at propose the run files the batch. */
       direct?: boolean;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       ingest: {
@@ -767,6 +917,8 @@ export interface CaidOperations {
     args: {
       /** The proposal id returned by POST /model/propose. */
       id: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       id?: string;
@@ -814,6 +966,8 @@ export interface CaidOperations {
         cardinality: "one" | "many";
         vocabulary?: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
         inverse?: boolean;
+        /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
+        guidance?: boolean;
         hierarchy: boolean;
         hierarchy_domain?: string;
         cross_domain: boolean;
@@ -879,7 +1033,11 @@ export interface CaidOperations {
         cardinality: "one" | "many";
         vocabulary: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
         inverse?: boolean;
+        /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
+        guidance?: boolean;
       };
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       id?: string;
@@ -927,6 +1085,8 @@ export interface CaidOperations {
         cardinality: "one" | "many";
         vocabulary?: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
         inverse?: boolean;
+        /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
+        guidance?: boolean;
         hierarchy: boolean;
         hierarchy_domain?: string;
         cross_domain: boolean;
@@ -1085,6 +1245,8 @@ export interface CaidOperations {
       /** Typed properties of the new node. */
       props?: Record<string, unknown>;
       created_by?: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       node_id?: string;
@@ -1099,6 +1261,8 @@ export interface CaidOperations {
       /** A node ID, for example a prefixed entity ID or MEM-… */
       id: string;
       status?: "deprecated" | "archived";
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       id?: string;
@@ -1178,6 +1342,8 @@ export interface CaidOperations {
       evidence?: string[];
       /** Why: what the evidence says. Stored with the proposal. */
       rationale?: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       kind?: "edge" | "node";
@@ -1212,6 +1378,8 @@ export interface CaidOperations {
       summary?: string | null;
       /** Nodes: typed properties to set. */
       props?: Record<string, unknown>;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       id: string;
@@ -1294,6 +1462,8 @@ export interface CaidOperations {
       }[];
       /** Check every item and report its outcome; write nothing. */
       dry_run?: boolean;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       dry_run: boolean;
@@ -1333,6 +1503,8 @@ export interface CaidOperations {
       ids?: string[];
       /** Domain id. Required when decision is reassign. */
       domain?: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       id?: string;
@@ -1512,6 +1684,8 @@ export interface CaidOperations {
       locator: string;
       summary?: string;
       evidence?: string[];
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       node_id?: string;
@@ -1526,6 +1700,8 @@ export interface CaidOperations {
     args: {
       /** The viewpoint id: its file name in model/viewpoints/ without .yaml. */
       id: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       id?: string;
@@ -1651,6 +1827,8 @@ export interface CaidOperations {
         /** Diagram positions the user moved: node ID to [x, y]. */
         positions?: Record<string, unknown>;
       };
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       viewpoint?: {
@@ -1730,6 +1908,8 @@ export interface CaidOperations {
       /** Merge into this core node instead of creating one. */
       merge_into?: string;
       created_by?: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       node_id?: string;
@@ -1779,6 +1959,8 @@ export interface CaidOperations {
       }[];
       domain_hint?: string;
       created_by?: string;
+      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
+      context_id?: string;
     };
     response: {
       outcome?: "core" | "working" | "created";
@@ -1852,6 +2034,8 @@ export interface OperationRoute {
 }
 
 export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
+  "context.get": {"method":"POST","path":"/context","query":[],"body":true},
+  "context.usage": {"method":"GET","path":"/context/usage","query":[],"body":false},
   "edges.set": {"method":"PUT","path":"/nodes/{id}/edges","query":[],"body":true},
   "graph.backup": {"method":"POST","path":"/graph/backup","query":[],"body":true},
   "graph.cypher": {"method":"POST","path":"/graph/cypher","query":[],"body":true},
@@ -1885,7 +2069,7 @@ export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
   "review.list": {"method":"GET","path":"/review","query":["kind","min_confidence","node","proposer","batch"],"body":false},
   "search": {"method":"POST","path":"/search","query":[],"body":true},
   "sources.create": {"method":"POST","path":"/sources","query":[],"body":true},
-  "viewpoints.delete": {"method":"DELETE","path":"/viewpoints/{id}","query":[],"body":false},
+  "viewpoints.delete": {"method":"DELETE","path":"/viewpoints/{id}","query":["context_id"],"body":false},
   "viewpoints.get": {"method":"GET","path":"/viewpoints/{id}","query":[],"body":false},
   "viewpoints.list": {"method":"GET","path":"/viewpoints","query":[],"body":false},
   "viewpoints.run": {"method":"POST","path":"/viewpoints/{id}/run","query":[],"body":true},

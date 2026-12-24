@@ -30,6 +30,12 @@
   gap: 16px;
 }
 
+.health-context {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .health-lenses {
   align-items: center;
   gap: 12px;
