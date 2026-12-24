@@ -1,4 +1,4 @@
-/** Calls that exist in engine/api/operations.ts. */
+/** Calls that exist in packages/core/api/operations.ts. */
 import type { WorkingItem } from "./fixture.ts";
 
 export { CAID_ORIGIN, CaidError, browserCall, isCaidDown } from "../../caid/browser.ts";

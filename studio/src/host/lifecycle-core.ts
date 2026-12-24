@@ -100,7 +100,7 @@ export function samePath(left: string, right: string): boolean {
   return process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
-/** True when file is the root or a path inside the root (the engine's rule, engine/paths.ts). */
+/** True when file is the root or a path inside the root (the engine's rule, packages/core/paths.ts). */
 export const isInside = isUnder;
 
 /**

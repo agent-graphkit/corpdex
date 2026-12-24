@@ -26,7 +26,7 @@ function stubCss(): Plugin {
 
 /**
  * Finish the extension host bundle: ship the engine files it reads at run time (see
- * engine/assets.ts) and give the bundle the .cjs name the manifest points to.
+ * packages/core/assets.ts) and give the bundle the .cjs name the manifest points to.
  */
 function extensionHost(): Plugin {
   return {

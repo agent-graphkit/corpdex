@@ -1,6 +1,6 @@
 /**
  * Typed caid calls for the Studio views. The operation ids, arguments and answers are generated
- * from engine/api/operations.ts (operations.gen.ts), so a view names an operation instead of
+ * from packages/core/api/operations.ts (operations.gen.ts), so a view names an operation instead of
  * writing its method and path by hand, and a changed contract fails the Studio typecheck.
  */
 import type { CaidCall } from "./browser.ts";
