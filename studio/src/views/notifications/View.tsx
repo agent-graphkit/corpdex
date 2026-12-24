@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { browserCall, openNodeNote, openStudioView, openVaultNote, type CaidCall } from "../../caid/browser.ts";
 import { OfflineFixtureNotice, Page, Segmented } from "../../ui/kit/index.tsx";
 import { ViewFrame } from "../../ui/kit/ViewFrame.tsx";
@@ -278,7 +278,8 @@ export function View({ model, call, connection = "probe", onRetry, onJump }: Vie
   const [saveError, setSaveError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   // A new read from caid carries the stored seen state, so the local marks start over.
-  useEffect(() => {
+  // A layout effect, so that a click right after the list appears is not undone.
+  useLayoutEffect(() => {
     setMarked({ ids: new Set(), all: false });
   }, [sourceItems]);
 

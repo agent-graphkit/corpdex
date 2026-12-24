@@ -274,6 +274,24 @@ describe("Notifications seen state and links (FEAT-062)", () => {
     expect(posts).toEqual([{ ids: ["b"] }]);
   });
 
+  it("keeps a mark made the moment the list appears", async () => {
+    // covers: AC-062.4
+    const { call, posts } = liveFeed();
+    const name = "Mark NT-0002 as seen";
+    // Clicks right after the list is in the page, before React runs its passive effects.
+    const observer = new MutationObserver(() => {
+      const button = document.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`);
+      if (!button) return;
+      observer.disconnect();
+      button.click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    render(<View connection="probe" call={call} />);
+    expect(await screen.findByRole("button", { name: "Unseen, 2" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name })).toBeNull();
+    expect(posts).toEqual([{ ids: ["b"] }]);
+  });
+
   it("marks every notification seen at once", async () => {
     // covers: AC-062.5
     const { call, posts } = liveFeed();
