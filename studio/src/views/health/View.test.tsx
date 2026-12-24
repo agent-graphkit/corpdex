@@ -241,6 +241,45 @@ describe("Health overview", () => {
     expect(document.body.textContent).toContain("12");
   });
 
+  const REPORT = {
+    checked_at: "2026-12-10T07:00:00Z",
+    score: 73,
+    band: "warn",
+    counts: { core_nodes: 12, confirmed_edges: 30, working_items: 4 },
+    checks: [{ id: "orphan-nodes", title: "Orphan nodes", detail: "Core nodes with no edge.", score: 50, band: "fail", weight: 1, count: 0, total: 4, problems: [] }],
+  };
+  const USAGE = { gate: "warn", days: 7, requests: 12, writes: 9, misses: 3, by_tool: [{ tool: "remember", reason: "none", misses: 2 }, { tool: "set_edges", reason: "not-covered", misses: 1 }] };
+  const answering = (usage: () => Promise<unknown>) => vi.fn((_method: string, path: string): Promise<unknown> => (path === "/health" ? Promise.resolve(REPORT) : usage()));
+
+  it("shows how often agents wrote without a context, by tool and reason, and leaves the score as it is", async () => {
+    // covers: AC-080.20
+    render(<View connection="live" call={answering(async () => USAGE)} />);
+    const row = await screen.findByRole("region", { name: "Agent writes without a context" });
+    expect(screen.getByLabelText("Writes without a context").textContent).toBe("3");
+    expect(row.textContent).toContain("of 9 agent writes in the last 7 days");
+    expect(row.textContent).toContain("12 context requests");
+    expect([...row.querySelectorAll(".health-check")].slice(1).map((r) => r.textContent)).toEqual(["rememberno context2", "set_edgescontext does not cover the item1"]);
+    expect(screen.getByLabelText("Workspace score").textContent).toContain("73");
+  });
+
+  it("shows zero when no agent skipped the context", async () => {
+    // covers: AC-080.20
+    render(<View connection="live" call={answering(async () => ({ ...USAGE, writes: 0, misses: 0, requests: 0, by_tool: [] }))} />);
+    expect((await screen.findByLabelText("Writes without a context")).textContent).toBe("0");
+    expect(screen.getByLabelText("Workspace score").textContent).toContain("73");
+  });
+
+  it.each([
+    ["does not know the operation", () => Promise.reject(new Error("not-found"))],
+    ["answers something else", () => Promise.resolve(REPORT)],
+  ])("leaves the row out when caid %s", async (_name, usage) => {
+    // covers: AC-080.20
+    render(<View connection="live" call={answering(usage)} />);
+    expect(await screen.findByText("Orphan nodes")).toBeTruthy();
+    expect(screen.queryByText("Agent writes without a context")).toBeNull();
+    expect(screen.getByLabelText("Workspace score").textContent).toContain("73");
+  });
+
   it("shows the sample when caid is down", async () => {
     const { CaidUnreachableError } = await import("../../caid/browser.ts");
     render(<View call={() => Promise.reject(new CaidUnreachableError("down"))} />);

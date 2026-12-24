@@ -3,4 +3,4 @@
 import { type Program, programOf } from "@graphkit/cli/program";
 
 /** CAI and the connectors that it ships besides the vault. A new connector is added here and nowhere else. */
-export const CAI: Program = programOf({ name: "CAI", externalWrites: false }, []);
+export const CAI: Program = programOf({ name: "CAI", description: "the user's company knowledge graph", externalWrites: false }, []);

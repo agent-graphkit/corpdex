@@ -452,6 +452,34 @@
             "scope": "resource",
             "description": "Most changes in one review batch. A bigger ingest is split into parts."
           },
+          "cai.context.gate": {
+            "type": "string",
+            "enum": ["require", "warn", "off"],
+            "enumDescriptions": [
+              "Refuse an agent's write without a context that covers it.",
+              "Let the write through and log the miss.",
+              "Do not check."
+            ],
+            "default": "warn",
+            "scope": "resource",
+            "description": "What caid does when an agent writes without a recent context. It steers agents and is not a security boundary."
+          },
+          "cai.context.clearScore": {
+            "type": "number",
+            "default": 0.85,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Match score at or above which an entity clearly matches an agent's task. A score, not a confidence."
+          },
+          "cai.context.candidateScore": {
+            "type": "number",
+            "default": 0.5,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Match score below which an entity does not match an agent's task. A score, not a confidence."
+          },
           "cai.promotion.minEvidence": {
             "type": "integer",
             "default": 2,

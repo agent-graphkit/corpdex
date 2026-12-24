@@ -1,5 +1,5 @@
 // Map caid's health report (`GET /health`, FEAT-050; packages/core/api/ops/health.ts HEALTH_REPORT) to the view's snapshot.
-import type { HealthBand, HealthCheck, HealthSnapshot, OpenTarget, ScoreRow } from "./types.ts";
+import type { AgentContextUse, HealthBand, HealthCheck, HealthSnapshot, OpenTarget, ScoreRow } from "./types.ts";
 
 const rec = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -44,4 +44,24 @@ export function snapshotFromReport(value: unknown): HealthSnapshot {
     trend: arr(body.trend).map((p) => num(rec(p).score)),
     checks,
   };
+}
+
+const REASONS: Record<string, string> = {
+  none: "no context",
+  expired: "context expired",
+  unknown: "context unknown",
+  "not-covered": "context does not cover the item",
+};
+
+/** The answer of `GET /context/usage`, or undefined when it is not one, for example from an older caid. */
+export function agentContextFrom(value: unknown): AgentContextUse | undefined {
+  const body = rec(value);
+  const { gate, days, requests, writes, misses } = body;
+  if (gate !== "require" && gate !== "warn" && gate !== "off") return undefined;
+  if (typeof days !== "number" || typeof requests !== "number" || typeof writes !== "number" || typeof misses !== "number") return undefined;
+  const byTool = arr(body.by_tool).map((raw) => {
+    const r = rec(raw);
+    return { tool: String(r.tool ?? ""), reason: REASONS[String(r.reason)] ?? String(r.reason ?? ""), misses: num(r.misses) };
+  });
+  return { gate, days, requests, writes, misses, byTool };
 }

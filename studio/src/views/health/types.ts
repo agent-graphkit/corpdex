@@ -31,6 +31,16 @@ export type ScoreRow = {
   band: HealthBand;
 };
 
+/** How often agents asked for a context and wrote without one (`GET /context/usage`, FEAT-080). */
+export type AgentContextUse = {
+  gate: "require" | "warn" | "off";
+  days: number;
+  requests: number;
+  writes: number;
+  misses: number;
+  byTool: { tool: string; reason: string; misses: number }[];
+};
+
 export type HealthSnapshot = {
   lastCheck: string;
   /** The weighted workspace score caid computed; the view computes one from the checks when absent. */
@@ -42,6 +52,8 @@ export type HealthSnapshot = {
   byDomain: ScoreRow[];
   trend: number[];
   checks: HealthCheck[];
+  /** Left out when caid does not report it. It is no part of the score. */
+  agentContext?: AgentContextUse;
 };
 
 export type ViewProps = {

@@ -9,6 +9,14 @@ description: "How to use CAI, the knowledge graph, through the cai-mcp tools: fi
 
 Use CAI through the `cai-mcp` tools. The graph is the authority. Notes hold the detail. Your autonomy level decides what a call does.
 
+## Get a context first
+
+1. Before you act on a task, call `get_context` with the task in plain words. Name an item by its ID when you know it.
+2. Read the sources and the guidance that the answer names. Do only what its allowed actions let you do, and do not propose again what already waits.
+3. Pass its `context_id` on with every call that writes. It lasts 15 minutes and covers only the items that the answer shows. For another item, call `get_context` again and name its ID.
+4. When the answer says that a match is unclear, ask the user. Do not guess.
+5. Never invent an ID.
+
 ## Orient
 
 1. Call `get_model` before you classify, create or link anything. It lists the domains with their roots, the types, the relations and the vocabulary.
