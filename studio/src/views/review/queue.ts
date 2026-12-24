@@ -9,7 +9,7 @@ export interface ReviewBatch {
   part: number;
   parts: number;
   title: string;
-  source_kind: "note" | "folder_plan" | "inbox" | "agent" | "agent_ingest";
+  source_kind: "note" | "folder_plan" | "inbox" | "agent" | "agent_ingest" | "connector";
   source: string;
   created_by: string | null;
   created_at: string;
@@ -69,6 +69,7 @@ export const SOURCE_LABELS: Record<ReviewBatch["source_kind"], string> = {
   inbox: "Inbox",
   agent: "Agent change set",
   agent_ingest: "Agent ingest run",
+  connector: "Connector run",
 };
 
 export function isFilterActive(f: QueueFilter): boolean {
