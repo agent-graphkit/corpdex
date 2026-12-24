@@ -4,8 +4,8 @@
 // generate.test.ts fails while the checked-in file is out of date.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { OPERATIONS, type Operation } from "../../packages/core/api/operations.ts";
-import type { JsonSchema, JsonType } from "../../packages/core/api/schema.ts";
+import { OPERATIONS, type Operation } from "@graphkit/core/api/operations";
+import type { JsonSchema, JsonType } from "@graphkit/core/api/schema";
 
 export const OUTPUT = fileURLToPath(new URL("../../apps/cai/studio/src/caid/operations.gen.ts", import.meta.url));
 
