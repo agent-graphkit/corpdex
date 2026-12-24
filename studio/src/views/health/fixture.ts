@@ -35,6 +35,17 @@ export const healthFixture: HealthSnapshot = {
     78, 79, 79, 80, 80, 81, 81, 80, 79, 79, 80, 81, 82, 82, 81, 81, 82, 83, 83, 82, 82, 83, 83, 84, 84,
     83, 84, 84, 82, 85,
   ],
+  agentContext: {
+    gate: "warn",
+    days: 7,
+    requests: 41,
+    writes: 38,
+    misses: 5,
+    byTool: [
+      { tool: "remember", reason: "no context", misses: 3 },
+      { tool: "propose_change_set", reason: "context does not cover the item", misses: 2 },
+    ],
+  },
   checks: [
     {
       id: "note-coverage",
