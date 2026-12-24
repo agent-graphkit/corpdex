@@ -2,7 +2,7 @@
 // (methods/ and the bundled CLI that `cai serve` runs), then runs the CLI.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { setEngineAssetRoot, setEngineCliEntry } from "../../engine/assets.ts";
+import { setEngineAssetRoot, setEngineCliEntry } from "../../packages/core/assets.ts";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 setEngineAssetRoot(packageRoot);

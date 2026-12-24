@@ -2,7 +2,7 @@
 // cai-mcp starts on demand runs from this package.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { setEngineAssetRoot, setEngineCliEntry } from "../../engine/assets.ts";
+import { setEngineAssetRoot, setEngineCliEntry } from "../../packages/core/assets.ts";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 setEngineAssetRoot(packageRoot);

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parse } from "yaml";
-import { isUnder } from "../../../engine/paths.ts";
+import { isUnder } from "../../../packages/core/paths.ts";
 
 export const PARENT_LIMIT = 8;
 export const DEFAULT_CAID_PORT = 7421;
