@@ -76,7 +76,7 @@ describe("FEAT-076 Claude Code plugin", () => {
     const text = readFileSync(OUTPUT, "utf8").replaceAll("\r\n", "\n");
     expect(text).toBe(generate());
     expect(text).toMatch(/^---\nname: cai\ndescription: "[^"\n]+"\n---\n/);
-    expect(text).toContain(readFileSync(join(ROOT, "methods", "agent-guide.md"), "utf8").replaceAll("\r\n", "\n").trim());
+    expect(text).toContain(readFileSync(join(ROOT, "packages", "agent-kit", "methods", "agent-guide.md"), "utf8").replaceAll("\r\n", "\n").trim());
     expect(text).not.toContain("## This workspace");
   });
 

@@ -33,7 +33,7 @@ function extensionHost(): Plugin {
     name: "extension-host",
     closeBundle() {
       const outDir = resolve(studioDir, "out");
-      cpSync(resolve(repoDir, "methods/domains"), resolve(outDir, "methods/domains"), {
+      cpSync(resolve(repoDir, "apps/cai/methods/domains"), resolve(outDir, "methods/domains"), {
         recursive: true,
       });
       const script = resolve(outDir, "extension.js");
