@@ -334,6 +334,158 @@ export interface CaidOperations {
       coverage: number | null;
     };
   };
+  /** POST /ingest/index: For ingestion only: write what the parsed items of one open ingest run declare (FEAT-078). The core opened the run and set its mode; a call outside an open run is refused. Sending an item again changes nothing. */
+  "ingest.index": {
+    args: {
+      run: string;
+      gone?: string[];
+      present?: string[];
+      notes?: {
+        path: string;
+        from?: string;
+        again?: boolean;
+        content_hash?: string;
+        modified_at: string;
+        title: string;
+        summary?: string;
+        front_matter: Record<string, unknown> | null;
+        folder_domain?: string;
+        passages: {
+          heading_path: string[];
+          terms: string;
+          text: string;
+          start: number;
+          end: number;
+        }[];
+      }[];
+      connector?: {
+        id: string;
+        content: "none" | "terms" | "excerpt";
+      };
+      items?: {
+        key: string;
+        from?: string;
+        title: string;
+        summary?: string;
+        locator: string;
+        content_hash: string;
+        modified_at?: string;
+        passages: {
+          heading_path: string[];
+          terms: string;
+          text: string;
+        }[];
+        excerpt?: string;
+        entity?: {
+          type: string;
+          state: "baseline" | "target";
+          props: Record<string, unknown>;
+        };
+        links: {
+          relation: string;
+          to: string;
+          reverse?: boolean;
+        }[];
+      }[];
+      admit?: {
+        path: string;
+        domain?: string;
+        confidence: number;
+      }[];
+      waiting?: {
+        path: string;
+        mark: {
+          kind: "filing" | "ambiguous" | "unclassified";
+          placement?: string;
+          domain?: string | null;
+          type?: string | null;
+          score?: number;
+          confidence?: number;
+          reasons?: string[];
+        };
+      }[];
+      filed?: {
+        path: string;
+        from: string;
+        content_hash: string;
+        modified_at: string;
+        front_matter: Record<string, unknown>;
+        domain?: string;
+        entity?: {
+          id: string;
+          type: string;
+        };
+        links: {
+          to: string;
+          role: "primary" | "supporting";
+          evidence: string[];
+        }[];
+      }[];
+      done?: boolean;
+    };
+    response: {
+      mode: "direct" | "batch";
+      embedded: boolean;
+      notes: {
+        path: string;
+        outcome: "added" | "updated" | "renamed" | "relinked" | "failed";
+        reason?: string;
+        entity_created?: string;
+        edges_added: number;
+        edges_closed: number;
+        passages: number;
+        unlinked: boolean;
+        findings: {
+          path: string;
+          severity: "error" | "warning";
+          rule: string;
+          message: string;
+        }[];
+        proposed: string[];
+        not_applied: {
+          path: string;
+          to: string;
+          edge_id: string;
+          reason: string;
+        }[];
+      }[];
+      archived: string[];
+      edges_closed: number;
+      findings: {
+        path: string;
+        severity: "error" | "warning";
+        rule: string;
+        message: string;
+      }[];
+      not_applied: {
+        path: string;
+        to: string;
+        edge_id: string;
+        reason: string;
+      }[];
+      again: string[];
+      items: {
+        key: string;
+        outcome: "added" | "updated" | "unchanged" | "failed";
+        reason?: string;
+        proposed: string[];
+        notes: string[];
+      }[];
+      keys?: string[];
+      admitted: string[];
+      filed?: {
+        notes_created: string[];
+        entities_created: string[];
+        links_created: number;
+        link_findings: {
+          path: string;
+          to: string;
+          reason: string;
+        }[];
+      };
+      review_batch?: string;
+    };
+  };
   /** GET /ingest/items: List text files in the watched inbox folders, ranked by classifier confidence (FEAT-029). */
   "ingest.items.list": {
     args: Record<string, never>;
@@ -1691,6 +1843,7 @@ export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
   "ingest.decide": {"method":"POST","path":"/ingest/items/{id}/decide","query":[],"body":true},
   "ingest.extract": {"method":"POST","path":"/ingest/extract","query":[],"body":true},
   "ingest.folders.graduate": {"method":"POST","path":"/ingest/folders/graduate","query":[],"body":true},
+  "ingest.index": {"method":"POST","path":"/ingest/index","query":[],"body":true},
   "ingest.items.list": {"method":"GET","path":"/ingest/items","query":[],"body":false},
   "ingest.items.paste": {"method":"POST","path":"/ingest/items","query":[],"body":true},
   "ingest.last": {"method":"GET","path":"/ingest/run","query":[],"body":false},
