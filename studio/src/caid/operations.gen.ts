@@ -875,6 +875,8 @@ export interface CaidOperations {
           /** What an item states that the graph did not take, and why. */
           notes: string[];
         }[];
+        /** Links that the run proposed because an item of a connector names an entity (FEAT-090), when there are any. */
+        suggested_links?: string[];
       };
       /** batch: note link changes and new entities wait in review (an agent's default). direct: they apply at once. */
       mode: "batch" | "direct";
