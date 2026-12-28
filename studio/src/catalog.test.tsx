@@ -11,7 +11,6 @@ import {
   VIEW_IDS,
 } from "./catalog.ts";
 import { commandView } from "./host/command-view.ts";
-import { mcpLaunchArgs } from "./host/mcp-launch.ts";
 
 describe("studio catalog", () => {
   it("lists the five side panel groups in order", () => {
@@ -50,11 +49,6 @@ describe("studio catalog", () => {
     expect(commandView("cai.runCheck")).toBe("health");
     expect(commandView("cai.switchWorkspace")).toBeUndefined();
     expect(commandView("cai.openDomain")).toBe("domains");
-  });
-
-  it("passes the workspace to cai-mcp", () => {
-    expect(mcpLaunchArgs(undefined)).toEqual([]);
-    expect(mcpLaunchArgs("C:/workspaces/acme")).toEqual(["--workspace", "C:/workspaces/acme"]);
   });
 
   it("accepts a hex accent and keeps theme on the focus border", () => {

@@ -6,8 +6,6 @@ import { fixtureBundle } from "./fixture.ts";
 import type { CatalogEntry, Domain, GraphEdge, GraphNode, Viewpoint, ViewpointBundle } from "./types.ts";
 
 // Viewpoint operations in packages/core/api/ops/viewpoints.ts (FEAT-037).
-export const VIEWPOINT_ROUTES = ["GET /viewpoints", "PUT /viewpoints/{id}", "DELETE /viewpoints/{id}", "POST /viewpoints/{id}/run"];
-
 const rec = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const strs = (v: unknown): string[] => arr(v).filter((x): x is string => typeof x === "string");

@@ -152,13 +152,6 @@ export function nextCoreId(prefix: string, used: ReadonlySet<string>): string {
   return `${prefix}-ffffffff-e5f6`;
 }
 
-export function pickDomain(domains: readonly DomainInfo[], requested?: string): string {
-  if (requested && domains.some((domain) => domain.id === requested)) return requested;
-  const organization = domains.find((domain) => domain.id === "organization");
-  if (organization) return organization.id;
-  return domains[0]?.id ?? "";
-}
-
 export function nodesIn(bundle: DomainBundle, domainId: string): EntityNode[] {
   return bundle.nodes.filter((node) => node.domain === domainId);
 }
