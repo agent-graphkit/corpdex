@@ -83,13 +83,6 @@ interface HostSlot {
 
 const slots = new WeakMap<vscode.ExtensionContext, HostSlot>();
 
-/** Read reachability and local problems for one open folder. */
-export async function inspectWorkspace(start: string | undefined): Promise<HostReport> {
-  const root = locateWorkspace(start);
-  if (!root) return emptyReport();
-  return inspectKnown(root);
-}
-
 /** Prefer the workspace that contains the active file. A running caid counts when no open folder has workspace.yaml. */
 export async function inspectOpenFolders(
   starts: readonly string[],
