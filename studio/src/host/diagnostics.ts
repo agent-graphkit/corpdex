@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import * as vscode from "vscode";
 import { LineCounter, parse, parseDocument } from "yaml";
+import { readSession } from "@graphkit/core/api/client";
 import { loadModel, type Finding } from "@graphkit/core/model/load";
 import { toPosix } from "@graphkit/core/paths";
 import { activeEditorPath } from "./active-file.ts";
@@ -34,12 +35,6 @@ export interface HostReport {
   diagnostics: HostDiagnostic[];
   workspace?: string;
   foreignWorkspace?: string;
-}
-
-interface SessionFile {
-  pid: number;
-  port: number;
-  token: string;
 }
 
 interface WorkspaceRead {
@@ -442,27 +437,7 @@ function linePos(counter: LineCounter, index: number | undefined): number {
   }
 }
 
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
-/** The running session, or undefined when the file is missing or the process has ended. */
-export function readSession(workspace: string): SessionFile | undefined {
-  try {
-    const raw = JSON.parse(readFileSync(join(workspace, ".state", "caid.json"), "utf8")) as Partial<SessionFile>;
-    if (typeof raw.pid !== "number" || typeof raw.port !== "number" || typeof raw.token !== "string") return undefined;
-    if (raw.token.trim() === "" || /\s/.test(raw.token)) return undefined;
-    if (!Number.isInteger(raw.port) || raw.port < 1 || raw.port > 65535) return undefined;
-    return alive(raw.pid) ? { pid: raw.pid, port: raw.port, token: raw.token } : undefined;
-  } catch {
-    return undefined;
-  }
-}
+export { readSession };
 
 async function caidReachable(workspace: string): Promise<boolean> {
   const session = readSession(workspace);
