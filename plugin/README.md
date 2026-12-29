@@ -2,7 +2,7 @@
 
 This plugin connects Claude Code to your Corpdex knowledge graph (FEAT-076). It holds two parts:
 
-- The `corpdex` skill: how an agent uses Corpdex. It is generated from [`packages/agent-kit/methods/agent-guide.md`](../../../packages/agent-kit/methods/agent-guide.md). Do not edit `skills/corpdex/SKILL.md`; run `npm run gen:plugin` instead.
+- The `corpdex` skill: how an agent uses Corpdex. It is generated from `packages/agent-kit/methods/agent-guide.md` in the source repository. Do not edit `skills/corpdex/SKILL.md`; run `npm run gen:plugin` instead.
 - The `corpdex` MCP server: `scripts/corpdex-mcp.mjs` starts the `corpdex-mcp` that you installed with npm.
 
 The plugin does not hold the engine. Install the engine first.
@@ -18,13 +18,13 @@ The plugin does not hold the engine. Install the engine first.
 2. In Claude Code, add the marketplace and install the plugin:
 
    ```
-   /plugin marketplace add agent-graphkit/graphkit#release
+   /plugin marketplace add agent-graphkit/corpdex
    /plugin install corpdex@agent-graphkit
    ```
 
-   From a shell, use `claude plugin marketplace add agent-graphkit/graphkit#release`, then `claude plugin install corpdex@agent-graphkit`.
+   From a shell, use `claude plugin marketplace add agent-graphkit/corpdex`, then `claude plugin install corpdex@agent-graphkit`.
 
-The `release` branch holds the latest release. It exists after the first release that includes the plugin. Until then, add `agent-graphkit/graphkit` (the default branch).
+Each Corpdex release fills that repository. To try the plugin from the source instead, add `agent-graphkit/graphkit`, if you can read it. Both marketplaces have the same name, so remove one before you add the other.
 
 ## Configure
 

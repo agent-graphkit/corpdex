@@ -1,6 +1,6 @@
 # Corpdex Studio
 
-Browse and maintain your [Corpdex](https://github.com/agent-graphkit/graphkit) knowledge graph inside the editor: a dashboard per domain, a 3D graph explorer, the review queue for agent proposals, viewpoints for stakeholders, and every workspace setting as a native setting.
+Browse and maintain your [Corpdex](https://github.com/agent-graphkit/corpdex) knowledge graph inside the editor: a dashboard per domain, a 3D graph explorer, the review queue for agent proposals, viewpoints for stakeholders, and every workspace setting as a native setting.
 
 ## Before you start
 
@@ -10,7 +10,7 @@ The Studio is a front end for **graphkitd**, the local Corpdex engine. Install t
 npm install -g @benvdbergh/corpdex
 ```
 
-You also need [Node.js](https://nodejs.org) 22.18 or later on your PATH, and a Corpdex workspace: a folder with a `workspace.yaml`. The [project README](https://github.com/agent-graphkit/graphkit#quick-start) shows how to start one.
+You also need [Node.js](https://nodejs.org) 22.18 or later on your PATH, and a Corpdex workspace: a folder with a `workspace.yaml`. The [project README](https://github.com/agent-graphkit/corpdex#quick-start) shows how to start one.
 
 ## What it does
 
@@ -24,8 +24,8 @@ Everything stays on your machine: the Studio talks only to graphkitd on `127.0.0
 
 ## License
 
-MIT. Bundled libraries and their licenses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT. Bundled libraries and their licenses are listed in `THIRD-PARTY-NOTICES.md`, inside the extension.
 
 ## Developing the Studio
 
-This folder holds the extension and a browser preview. From the repository root: `npm ci --prefix apps/corpdex/studio`, then `npm run studio:test`, `npm run studio:build`, or `npm run studio:preview` for the preview with sample data. The preview uses a dark stand-in for the VS Code theme variables; it is not the product palette, and the Studio follows the VS Code theme. Designs stay in `design/studio/`.
+This folder holds the extension and a browser preview. From the root of the source repository: `npm ci --prefix apps/corpdex/studio`, then `npm run studio:test`, `npm run studio:build`, or `npm run studio:preview` for the preview with sample data. The preview uses a dark stand-in for the VS Code theme variables; it is not the product palette, and the Studio follows the VS Code theme. Designs stay in `design/studio/`.

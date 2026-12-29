@@ -142,7 +142,7 @@ describe("FEAT-076 Claude Code plugin", () => {
     expect(launcher.findOnPath("corpdex-mcp", { PATH: empty })).toBeUndefined();
   });
 
-  it("AC-076.6: the release stamps the tag's version into the manifest and moves the release branch after npm publishes", () => {
+  it("AC-076.6: the release stamps the tag's version into the manifest and fills Corpdex's public repository after npm publishes", () => {
     // covers: AC-076.6
     const stamped = JSON.parse(stampVersion(readFileSync(MANIFEST, "utf8"), "1.2.3")) as Record<string, unknown>;
     expect(stamped.version).toBe("1.2.3");
@@ -157,9 +157,8 @@ describe("FEAT-076 Claude Code plugin", () => {
     expect(workflow.on).toEqual({ push: { tags: ["corpdex-v*"] } });
     const job = workflow.jobs.plugin;
     expect(job.needs).toEqual(["build", "npm"]);
-    expect(job.permissions).toEqual({ contents: "write" });
     const script = (job.steps as { run?: string }[]).map((step) => step.run ?? "").join("\n");
-    expect(script).toContain('node tools/plugin/stamp-version.ts "${{ needs.build.outputs.version }}"');
-    expect(script).toContain("git push --force origin HEAD:refs/heads/release");
+    expect(script).toContain('node tools/stores/fill.ts corpdex store "$VERSION"');
+    expect(script).toContain("git push origin HEAD");
   });
 });
