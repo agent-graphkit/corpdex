@@ -28,4 +28,4 @@ MIT. Bundled libraries and their licenses are listed in `THIRD-PARTY-NOTICES.md`
 
 ## Developing the Studio
 
-This folder holds the extension and a browser preview. From the root of the source repository: `npm ci --prefix apps/corpdex/studio`, then `npm run studio:test`, `npm run studio:build`, or `npm run studio:preview` for the preview with sample data. The preview uses a dark stand-in for the VS Code theme variables; it is not the product palette, and the Studio follows the VS Code theme. Designs stay in `design/studio/`.
+This folder holds the extension and a browser preview. From the root of this repository: `npm ci` and `npm ci --prefix studio`, then `npm run studio:test`, `npm run studio:build`, or `npm run studio:preview` for the preview with sample data. The preview uses a dark stand-in for the VS Code theme variables; it is not the product palette, and the Studio follows the VS Code theme. Designs are in `design/studio/` of the `agent-graphkit/graphkit` repository.

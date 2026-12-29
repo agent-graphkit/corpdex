@@ -1,13 +1,13 @@
-// Generates the Studio's typed graphkitd client (apps/corpdex/studio/src/graphkitd/operations.gen.ts) from the operation
+// Generates the Studio's typed graphkitd client (studio/src/graphkitd/operations.gen.ts) from the operation
 // registry, so the webview's request and response types come from packages/core/api/operations.ts and
 // cannot drift (S-2 in the C4 review). Run `npm run gen:studio-client` after changing an operation;
 // generate.test.ts fails while the checked-in file is out of date.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { OPERATIONS, type Operation } from "@agent-graphkit/core/api/operations";
-import type { JsonSchema, JsonType } from "@agent-graphkit/core/api/schema";
+import { OPERATIONS, type Operation } from "agent-graphkit/core/api/operations";
+import type { JsonSchema, JsonType } from "agent-graphkit/core/api/schema";
 
-export const OUTPUT = fileURLToPath(new URL("../../apps/corpdex/studio/src/graphkitd/operations.gen.ts", import.meta.url));
+export const OUTPUT = fileURLToPath(new URL("../../studio/src/graphkitd/operations.gen.ts", import.meta.url));
 
 const KEY = /^[A-Za-z_$][\w$]*$/;
 

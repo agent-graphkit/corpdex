@@ -2,7 +2,7 @@
 
 This plugin connects Claude Code to your Corpdex knowledge graph (FEAT-076). It holds two parts:
 
-- The `corpdex` skill: how an agent uses Corpdex. It is generated from `packages/agent-kit/methods/agent-guide.md` in the source repository. Do not edit `skills/corpdex/SKILL.md`; run `npm run gen:plugin` instead.
+- The `corpdex` skill: how an agent uses Corpdex. It is generated from the agent guide in the platform package, `agent-graphkit`. Do not edit `skills/corpdex/SKILL.md`; run `npm run gen:plugin` instead.
 - The `corpdex` MCP server: `scripts/corpdex-mcp.mjs` starts the `corpdex-mcp` that you installed with npm.
 
 The plugin does not hold the engine. Install the engine first.

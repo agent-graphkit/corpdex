@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
-import { isUnder, toPosix } from "@agent-graphkit/core/paths";
+import { isUnder, toPosix } from "agent-graphkit/core/paths";
 
 export const PARENT_LIMIT = 8;
 export const DEFAULT_GRAPHKITD_PORT = 7421;
@@ -212,14 +212,14 @@ export async function handleServiceAction(action: ServiceAction, hooks: ActionHo
 }
 
 /** The extension's folder in a checkout of the repository. */
-const STUDIO_IN_CHECKOUT = "apps/corpdex/studio";
+const STUDIO_IN_CHECKOUT = "studio";
 
 /** The CLI or MCP server script when the extension runs from a checkout, or undefined. */
 export function checkoutScript(extensionPath: string, kind: "cli" | "mcp"): string | undefined {
-  // An installed extension must not pick up a stranger's apps/ folder that happens to sit above it.
+  // An installed extension must not pick up a stranger's program/ folder that happens to sit above it.
   const root = resolve(extensionPath, ...STUDIO_IN_CHECKOUT.split("/").map(() => ".."));
   if (toPosix(relative(root, resolve(extensionPath))) !== STUDIO_IN_CHECKOUT) return undefined;
-  const script = join(root, "apps", "corpdex", "program", `${kind}.ts`);
+  const script = join(root, "program", `${kind}.ts`);
   return existsSync(script) ? script : undefined;
 }
 

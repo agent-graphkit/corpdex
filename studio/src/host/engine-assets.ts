@@ -2,7 +2,7 @@
 // Point the engine there; from a checkout without a build the engine finds them itself.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { setEngineAssetRoot } from "@agent-graphkit/core/assets";
+import { setEngineAssetRoot } from "agent-graphkit/core/assets";
 
 export function pointEngineAtBundle(extensionPath: string): void {
   const out = join(extensionPath, "out");

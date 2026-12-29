@@ -1,4 +1,4 @@
-// Ingest view (FEAT-035). Layout comes from apps/corpdex/studio/src/ui/kit.
+// Ingest view (FEAT-035). Layout comes from studio/src/ui/kit.
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { browserCall as graphkitdBrowserCall, errorText, isGraphkitdDown } from "../../graphkitd/browser.ts";
 import {

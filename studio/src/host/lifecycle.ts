@@ -1,6 +1,6 @@
 // Start, stop, and status actions for graphkitd (FEAT-048).
 import * as vscode from "vscode";
-import { startDetachedGraphkitd } from "@agent-graphkit/core/api/client";
+import { startDetachedGraphkitd } from "agent-graphkit/core/api/client";
 import { clearLiveWorkspaceCache } from "./live-workspace.ts";
 import { foreignWorkspace, latestHostReport, readSession, refreshHost } from "./diagnostics.ts";
 import { resetPanelSessions } from "./panels.ts";

@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "corpdex",
-      "source": "./apps/corpdex/plugin",
+      "source": "./plugin",
       "description": "Corpdex knowledge graph: the agent skill and the corpdex-mcp server."
     }
   ]

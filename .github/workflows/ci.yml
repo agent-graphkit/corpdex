@@ -1,0 +1,88 @@
+# Corpdex's checks: its program, plugin and package on the released platform (agent-graphkit), and the Studio.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: &docs
+      - "README.md"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+  pull_request:
+    paths-ignore: *docs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  corpdex:
+    # Windows first (D41). Node 22.18 is the declared minimum and what the VS Code extension host runs.
+    name: corpdex (${{ matrix.os }}, node ${{ matrix.node || 'lts' }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"os":"ubuntu-latest"}]'
+          || '[{"os":"windows-latest"},{"os":"ubuntu-latest"},{"os":"ubuntu-latest","node":"22.18"}]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          node-version-file: .nvmrc
+          cache: npm
+      # LadybugDB installs its vector and fts extensions into ~/.lbdb/extension on first open.
+      - name: Cache Ladybug extensions
+        uses: actions/cache@v6
+        with:
+          path: ~/.lbdb/extension
+          key: lbdb-ext-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: lbdb-ext-${{ runner.os }}-
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test -- --reporter=verbose
+      - name: The package works from a global install
+        if: runner.os == 'Linux' && !matrix.node
+        shell: bash
+        run: |
+          npm pack
+          prefix="$RUNNER_TEMP/corpdex-prefix"
+          npm install -g --prefix "$prefix" ./benvdbergh-corpdex-0.0.0.tgz
+          "$prefix/bin/corpdex" help
+          "$prefix/bin/corpdex" check --workspace example
+
+  studio:
+    name: studio (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["windows-latest","ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
+      # The Studio imports platform code, so it needs the root install too.
+      - run: npm ci
+      - run: npm ci --prefix studio
+      - run: npm run studio:typecheck
+      - run: npm run studio:test
+      - run: npm run studio:build
+      # The same check as the release build: vsce rejects @types/vscode newer than engines.vscode.
+      - name: Package the Studio
+        if: runner.os == 'Linux'
+        working-directory: studio
+        run: npx vsce package -o ../corpdex-studio-ci.vsix

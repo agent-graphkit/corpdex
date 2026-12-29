@@ -1,4 +1,4 @@
-// Domain dashboards (FEAT-036). Layout comes from apps/corpdex/studio/src/ui/kit.
+// Domain dashboards (FEAT-036). Layout comes from studio/src/ui/kit.
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from "react";
 import { browserCall, errorText, openStudioView, openVaultNote, type GraphkitdCall } from "./graphkitd.ts";
 import { SAMPLES } from "../../samples.ts";

@@ -1,6 +1,8 @@
-// Where Corpdex's own files are in a checkout: the program that starts graphkitd, and the domain methods. The npm
-// package and the Studio ship them under one root instead (packages/core/assets.ts).
-import { addEngineAssets } from "@agent-graphkit/core/assets";
+// Where Corpdex's own files are: the program that starts graphkitd, and the domain methods. The paths are absolute,
+// so they hold in this checkout and in the npm package, where this file is bundled into dist/, one folder down
+// like program/.
+import { fileURLToPath } from "node:url";
+import { addEngineAssets } from "agent-graphkit/core/assets";
 
-addEngineAssets("cli/main.ts", "apps/corpdex/program/cli.ts");
-addEngineAssets("methods/domains", "apps/corpdex/methods/domains");
+addEngineAssets("cli/main.ts", fileURLToPath(new URL("./cli.ts", import.meta.url)));
+addEngineAssets("methods/domains", fileURLToPath(new URL("../methods/domains", import.meta.url)));

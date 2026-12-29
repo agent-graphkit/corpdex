@@ -1,0 +1,188 @@
+# Corpdex release: a tag `v<version>` publishes every part of Corpdex at that one version, built on the platform
+# version that package.json names (agent-graphkit, released from agent-graphkit/graphkit).
+# Keep this file's name: npm trusts this workflow by it.
+# - npm: `@benvdbergh/corpdex` (`corpdex`, `corpdex-mcp`), bundled by tools/package/build.ts
+# - GitHub release: the Studio .vsix (`benvdbergh.corpdex-studio`) and the npm tarball
+# - Open VSX: the same .vsix, only when the OVSX_PAT secret is set (optional)
+# - Claude Code plugin: its manifest on main gets the version, after npm publishes
+# The repository keeps version 0.0.0 and the plugin manifest gets its version only from a release.
+# Versions are plain major.minor.patch (VS Code extensions allow no pre-release suffix), and there
+# are no release channels: every release is `latest`. CI must already be green on the tagged commit.
+#
+# Secrets: NPM_TOKEN (an npm token that may publish @benvdbergh/corpdex; not needed once npm trusted publishing is
+# set up for this workflow) and, optionally, OVSX_PAT (an Open VSX access token for the `benvdbergh` namespace).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Builds and checks both files. Holds no publishing token.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      node: ${{ steps.node.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Node from .nvmrc
+        id: node
+        run: echo "version=$(tr -d '[:space:]' < .nvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Version from the tag
+        id: version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag $GITHUB_REF_NAME is not v<major>.<minor>.<patch>." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+      - run: npm ci --prefix studio
+      - name: Stamp the version
+        run: |
+          npm version "${{ steps.version.outputs.version }}" --no-git-tag-version
+          cd studio && npm version "${{ steps.version.outputs.version }}" --no-git-tag-version
+      - run: npm run typecheck
+      - run: npm run studio:typecheck
+
+      - run: npm test
+      - name: Pack the npm package
+        run: npm pack
+      - name: Smoke-test the package
+        shell: bash
+        run: |
+          prefix="$RUNNER_TEMP/corpdex-prefix"
+          npm install -g --prefix "$prefix" ./benvdbergh-corpdex-${{ steps.version.outputs.version }}.tgz
+          "$prefix/bin/corpdex" help
+          "$prefix/bin/corpdex" check --workspace example
+
+      - name: Package the Studio
+        working-directory: studio
+        run: npx vsce package -o ../corpdex-studio-${{ steps.version.outputs.version }}.vsix
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: |
+            benvdbergh-corpdex-${{ steps.version.outputs.version }}.tgz
+            corpdex-studio-${{ steps.version.outputs.version }}.vsix
+          if-no-files-found: error
+
+  # The only job that can mint an npm OIDC token. Runs only npm itself.
+  npm:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance and trusted publishing
+    steps:
+      # This job does not check out the repository, so it cannot read .nvmrc.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ needs.build.outputs.node }}
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # npm refuses provenance from a private repository, so only a public one asks for it.
+        run: npm publish ./benvdbergh-corpdex-${{ needs.build.outputs.version }}.tgz --access public --provenance=${{ !github.event.repository.private }}
+
+  # Claude Code reads the plugin from this repository's main branch (the marketplace in .claude-plugin/). Runs only
+  # after npm publishes, so the plugin never names an engine that npm does not have. Stamps the version into the
+  # plugin manifest on main, so installed plugins update at a release and not at every commit.
+  plugin:
+    needs: [build, npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Stamp the plugin's version on main
+        run: |
+          node tools/plugin/stamp-version.ts "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugin/.claude-plugin/plugin.json
+          git diff --cached --quiet || git commit --message "Corpdex $VERSION plugin"
+          git push origin HEAD:main
+
+  # Optional. Holds only OVSX_PAT. ovsx comes pinned from studio/package-lock.json, never fetched by npx.
+  openvsx:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      HAS_OVSX: ${{ secrets.OVSX_PAT != '' }}
+    steps:
+      - name: Skip without an Open VSX token
+        if: env.HAS_OVSX != 'true'
+        run: echo "OVSX_PAT is not set; the Studio ships on the GitHub release only."
+      - if: env.HAS_OVSX == 'true'
+        uses: actions/checkout@v7
+      - if: env.HAS_OVSX == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - if: env.HAS_OVSX == 'true'
+        run: npm ci --prefix studio --ignore-scripts
+      - if: env.HAS_OVSX == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: release-files
+      - name: Publish to Open VSX
+        if: env.HAS_OVSX == 'true'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: studio/node_modules/.bin/ovsx publish corpdex-studio-${{ needs.build.outputs.version }}.vsix
+
+  github-release:
+    needs: [build, npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        # A release that was made on GitHub's "Draft a new release" page, and so made the tag, only gets the files.
+        run: |
+          files=("corpdex-studio-$VERSION.vsix" "benvdbergh-corpdex-$VERSION.tgz")
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          else
+            previous="$(gh release list --limit 100 --json tagName --jq 'map(.tagName | select(startswith("v")))[0] // ""')"
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "Corpdex $VERSION" --generate-notes ${previous:+--notes-start-tag "$previous"} --latest
+          fi

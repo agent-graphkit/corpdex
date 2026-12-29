@@ -1,4 +1,4 @@
-// Bundles an app's entry points as ES modules, for the npm package (build.ts) and Housedex's container image.
+// Bundles Corpdex's entry points as ES modules, for the npm package (build.ts).
 // What `keep` names, and Node's built-ins, stay imports, so they must be installed next to the bundle.
 import { builtinModules } from "node:module";
 import { build, type BuildOptions } from "rolldown";
@@ -15,7 +15,8 @@ export function bundleOptions(input: Record<string, string>, outDir: string, kee
       dir: outDir,
       format: "es",
       entryFileNames: "[name].js",
-      chunkFileNames: "chunks/[name]-[hash].js",
+      // Chunks sit in dist/ itself, one folder below the package root like program/, so program/assets.ts finds methods/.
+      chunkFileNames: "[name]-[hash].js",
       banner: (chunk) => (chunk.isEntry ? "#!/usr/bin/env node" : ""),
     },
   };

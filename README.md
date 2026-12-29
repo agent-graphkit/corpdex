@@ -72,11 +72,24 @@ Use the plugin or `claude mcp add`, not both. [The plugin's readme](https://gith
 
 Any other MCP client works the same way: run `corpdex-mcp --workspace <folder>` as a stdio server. In VS Code, the Studio registers the MCP server for the open workspace by itself.
 
-`corpdex sync-agents` writes the Corpdex agent skill (`.graphkit/skills/corpdex/SKILL.md`) from the engine's agent guide and your model, for other agents that read skills. Next to it goes `context-rule.md`, a short text for an agent that reads a rules file instead.
+`corpdex sync-agents` writes the Corpdex agent skill (`.corpdex/skills/corpdex/SKILL.md`) from the engine's agent guide and your model, for other agents that read skills. Next to it goes `context-rule.md`, a short text for an agent that reads a rules file instead.
 
 ## Questions and problems
 
-[Open an issue](https://github.com/agent-graphkit/corpdex/issues). Each release fills this repository from the project's source, which is not public yet, so a change made here is overwritten.
+[Open an issue](https://github.com/agent-graphkit/corpdex/issues).
+
+## Develop
+
+This repository is Corpdex's source: its program (`program/`), domain methods (`methods/`), the Studio (`studio/`), the Claude Code plugin (`plugin/`) and the packaging (`tools/`). The engine, the store and the connectors are the GraphKit platform, which Corpdex installs from npm as [`agent-graphkit`](https://www.npmjs.com/package/agent-graphkit) at the version in `package.json`.
+
+```sh
+npm ci
+npm run typecheck && npm test
+npm run corpdex -- help          # the CLI from this checkout
+npm ci --prefix studio && npm run studio:test && npm run studio:build
+```
+
+A tag `v<major>.<minor>.<patch>` releases the npm package, the Studio and the plugin at that version (`.github/workflows/release.yml`). `AGENTS.md` has the rules for changes.
 
 ## License
 

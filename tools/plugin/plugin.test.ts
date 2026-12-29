@@ -6,13 +6,13 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { contextRule, guideFor } from "@agent-graphkit/agent-kit";
-import { CORPDEX } from "../../apps/corpdex/program/app.ts";
-import { generate, OUTPUT } from "./generate.ts";
+import { contextRule, guideFor } from "agent-graphkit/agent-kit";
+import { CORPDEX } from "../../program/app.ts";
+import { generate, GUIDE, OUTPUT } from "./generate.ts";
 import { MANIFEST, stampVersion } from "./stamp-version.ts";
 
 const ROOT = process.cwd();
-const LAUNCHER = join(ROOT, "apps", "corpdex", "plugin", "scripts", "corpdex-mcp.mjs");
+const LAUNCHER = join(ROOT, "plugin", "scripts", "corpdex-mcp.mjs");
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8")) as Record<string, any>;
 
 interface Launcher {
@@ -63,12 +63,12 @@ function runLauncher(env: NodeJS.ProcessEnv) {
 }
 
 describe("FEAT-076 Claude Code plugin", () => {
-  it("AC-076.1: the marketplace lists one plugin corpdex from ./apps/corpdex/plugin, and the manifest is named corpdex", () => {
+  it("AC-076.1: the marketplace lists one plugin corpdex from ./plugin, and the manifest is named corpdex", () => {
     // covers: AC-076.1
     const market = readJson(join(ROOT, ".claude-plugin", "marketplace.json"));
     expect(market.name).toBe("agent-graphkit");
     expect(market.owner).toEqual({ name: "benvdbergh" });
-    expect(market.plugins).toEqual([expect.objectContaining({ name: "corpdex", source: "./apps/corpdex/plugin" })]);
+    expect(market.plugins).toEqual([expect.objectContaining({ name: "corpdex", source: "./plugin" })]);
     expect(market.plugins[0]).not.toHaveProperty("version");
     expect(readJson(MANIFEST).name).toBe("corpdex");
   });
@@ -78,7 +78,7 @@ describe("FEAT-076 Claude Code plugin", () => {
     const text = readFileSync(OUTPUT, "utf8").replaceAll("\r\n", "\n");
     expect(text).toBe(generate());
     expect(text).toMatch(/^---\nname: corpdex\ndescription: "[^"\n]+"\n---\n/);
-    const guide = readFileSync(join(ROOT, "packages", "agent-kit", "methods", "agent-guide.md"), "utf8");
+    const guide = readFileSync(GUIDE, "utf8");
     expect(text).toContain(guideFor(CORPDEX.app, guide).trim());
     // covers: AC-080.21, for the plugin
     expect(text).toContain(guideFor(CORPDEX.app, contextRule(guide)));
@@ -89,7 +89,8 @@ describe("FEAT-076 Claude Code plugin", () => {
   it("AC-076.3: the manifest registers one MCP server that runs the launcher, and declares the workspace and profile settings", () => {
     // covers: AC-076.3
     const manifest = readJson(MANIFEST);
-    expect(manifest).not.toHaveProperty("version");
+    // Only a release sets the version (stamp-version.ts), as major.minor.patch.
+    if ("version" in manifest) expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest).not.toHaveProperty("engines");
     expect(Object.keys(manifest.mcpServers)).toEqual(["corpdex"]);
     expect(manifest.mcpServers.corpdex).toEqual({
@@ -148,23 +149,24 @@ describe("FEAT-076 Claude Code plugin", () => {
     expect(launcher.findOnPath("corpdex-mcp", { PATH: empty })).toBeUndefined();
   });
 
-  it("AC-076.6: the release stamps the tag's version into the manifest and fills Corpdex's public repository after npm publishes", () => {
+  it("AC-076.6: the release stamps the tag's version into the manifest on main after npm publishes", () => {
     // covers: AC-076.6
     const stamped = JSON.parse(stampVersion(readFileSync(MANIFEST, "utf8"), "1.2.3")) as Record<string, unknown>;
     expect(stamped.version).toBe("1.2.3");
     expect(Object.keys(stamped).slice(0, 3)).toEqual(["name", "displayName", "version"]);
     const { version: _, ...rest } = stamped;
-    expect(rest).toEqual(readJson(MANIFEST));
+    const { version: __, ...onMain } = readJson(MANIFEST);
+    expect(rest).toEqual(onMain);
     expect(JSON.parse(stampVersion(JSON.stringify(stamped), "1.2.4")).version).toBe("1.2.4");
     expect(() => stampVersion(readFileSync(MANIFEST, "utf8"), "1.2")).toThrow(/major/);
     expect(() => stampVersion(readFileSync(MANIFEST, "utf8"), "v1.2.3")).toThrow(/major/);
 
     const workflow = parse(readFileSync(join(ROOT, ".github", "workflows", "release.yml"), "utf8")) as { on: unknown; jobs: Record<string, any> };
-    expect(workflow.on).toEqual({ push: { tags: ["corpdex-v*"] } });
+    expect(workflow.on).toEqual({ push: { tags: ["v*"] } });
     const job = workflow.jobs.plugin;
     expect(job.needs).toEqual(["build", "npm"]);
     const script = (job.steps as { run?: string }[]).map((step) => step.run ?? "").join("\n");
-    expect(script).toContain('node tools/stores/fill.ts corpdex store "$VERSION"');
-    expect(script).toContain("git push origin HEAD");
+    expect(script).toContain('node tools/plugin/stamp-version.ts "$VERSION"');
+    expect(script).toContain("git push origin HEAD:main");
   });
 });
