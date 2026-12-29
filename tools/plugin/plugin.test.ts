@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { contextRule, guideFor } from "@agent-graphkit/agent-kit";
+import { CORPDEX } from "../../apps/corpdex/program/app.ts";
 import { generate, OUTPUT } from "./generate.ts";
 import { MANIFEST, stampVersion } from "./stamp-version.ts";
 
@@ -76,7 +78,11 @@ describe("FEAT-076 Claude Code plugin", () => {
     const text = readFileSync(OUTPUT, "utf8").replaceAll("\r\n", "\n");
     expect(text).toBe(generate());
     expect(text).toMatch(/^---\nname: corpdex\ndescription: "[^"\n]+"\n---\n/);
-    expect(text).toContain(readFileSync(join(ROOT, "packages", "agent-kit", "methods", "agent-guide.md"), "utf8").replaceAll("\r\n", "\n").trim());
+    const guide = readFileSync(join(ROOT, "packages", "agent-kit", "methods", "agent-guide.md"), "utf8");
+    expect(text).toContain(guideFor(CORPDEX.app, guide).trim());
+    // covers: AC-080.21, for the plugin
+    expect(text).toContain(guideFor(CORPDEX.app, contextRule(guide)));
+    expect(text).not.toContain("{{");
     expect(text).not.toContain("## This workspace");
   });
 
