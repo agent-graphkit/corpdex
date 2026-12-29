@@ -1,6 +1,7 @@
 {
   "name": "corpdex",
   "displayName": "Corpdex",
+  "version": "0.4.0",
   "description": "Use your Corpdex knowledge graph from Claude Code: the agent skill and the corpdex-mcp server.",
   "author": {
     "name": "benvdbergh",
