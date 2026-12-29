@@ -1,4 +1,4 @@
-// Review queue view (FEAT-038, FEAT-069). The layout follows design/studio/CAI Studio.html.
+// Review queue view (FEAT-038, FEAT-069). The layout follows design/studio/Corpdex Studio.html.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   browserCall,
