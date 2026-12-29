@@ -279,7 +279,8 @@ describe("extension host", () => {
     expect(mcp?.id).toBe("cai");
     const defined = mcp?.provider.provideMcpServerDefinitions() as { label?: string }[] | undefined;
     expect(defined?.[0]?.label).toBe("CAI");
-  });
+    // It starts `where.exe` to find cai-mcp, which can take seconds the first time on a Windows CI machine.
+  }, 30_000);
 
   it("activates lazily on workspaceContains:workspace.yaml", () => {
     const manifest = JSON.parse(readFileSync(resolve("package.json"), "utf8")) as {
