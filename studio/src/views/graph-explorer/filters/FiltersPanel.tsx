@@ -149,7 +149,7 @@ export function FiltersPanel(props: ExplorerSlotProps): ReactElement {
             <div className="graph-filters-asof">
               <button
                 type="button"
-                className={filters.asOf === null ? "cai-button-primary" : "cai-button"}
+                className={filters.asOf === null ? "corpdex-button-primary" : "corpdex-button"}
                 aria-pressed={filters.asOf === null}
                 onClick={() => dispatch({ type: "filters/set-as-of", date: null })}
               >
@@ -167,7 +167,7 @@ export function FiltersPanel(props: ExplorerSlotProps): ReactElement {
 
           <button
             type="button"
-            className="cai-button"
+            className="corpdex-button"
             disabled={!filtersTouched(filters)}
             onClick={() => dispatch({ type: "filters/reset" })}
           >
@@ -312,7 +312,7 @@ export function FilteredEmpty(props: Pick<ExplorerSlotProps, "dispatch">): React
   return (
     <div className="graph-filtered-empty" role="status">
       <p>{FILTERED_EMPTY_TITLE}</p>
-      <button type="button" className="cai-button" onClick={() => props.dispatch({ type: "filters/reset" })}>
+      <button type="button" className="corpdex-button" onClick={() => props.dispatch({ type: "filters/reset" })}>
         {RESET_LABEL}
       </button>
     </div>

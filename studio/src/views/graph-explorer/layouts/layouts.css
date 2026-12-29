@@ -45,7 +45,7 @@
 }
 
 .graph-display summary:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .graph-display-body {
@@ -63,7 +63,7 @@
 }
 
 .graph-display-spread input {
-  accent-color: var(--cai-highlight, var(--vscode-focusBorder));
+  accent-color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 /* 2D has no rotation or orbit (AC-054.3). */

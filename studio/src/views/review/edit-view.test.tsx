@@ -1,7 +1,7 @@
 // FEAT-061: the Edit form in the Review queue item panel.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CaidError, resetCaidBridge } from "../../caid/browser.ts";
+import { GraphkitdError, resetGraphkitdBridge } from "../../graphkitd/browser.ts";
 import { useFlowGlobals } from "../../graph/change/test-env.ts";
 import type { ReviewItem, ReviewNodeRef } from "./fixture.ts";
 import { View, type ReviewCaller } from "./View.tsx";
@@ -9,7 +9,7 @@ import { View, type ReviewCaller } from "./View.tsx";
 useFlowGlobals();
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
 });
 
 const ref = (id: string, type: string, title: string, kind = "entity"): ReviewNodeRef => ({ id, kind, layer: "core", type, domain: "portfolio", state: "baseline", title });
@@ -105,7 +105,7 @@ describe("Edit a proposal before accepting it (FEAT-061)", () => {
 
   it("shows a refusal on the field it concerns and keeps the form", async () => {
     // covers: AC-061.7
-    const refused = new CaidError(409, "USES allows Customer to Product, not Customer to Team.", {
+    const refused = new GraphkitdError(409, "USES allows Customer to Product, not Customer to Team.", {
       error: { code: "conflict", message: "refused", details: [{ path: "/to", rule: "endpoint-not-allowed", message: "x" }] },
     });
     const c = caller({ editProposal: vi.fn(async () => { throw refused; }) });

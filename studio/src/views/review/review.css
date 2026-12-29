@@ -7,7 +7,7 @@
 
 html:has(.review-queue),
 body:has(.review-queue),
-#cai-view:has(.review-queue) {
+#corpdex-view:has(.review-queue) {
   height: 100%;
 }
 
@@ -15,12 +15,12 @@ body:has(.review-queue) {
   overflow: hidden;
 }
 
-.cai-preview:has(.review-queue) {
+.corpdex-preview:has(.review-queue) {
   height: 100%;
   min-height: 0;
 }
 
-.cai-preview-main:has(.review-queue) {
+.corpdex-preview-main:has(.review-queue) {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -29,7 +29,7 @@ body:has(.review-queue) {
   overflow: hidden;
 }
 
-.cai-preview-main:has(.review-queue) > .review-queue {
+.corpdex-preview-main:has(.review-queue) > .review-queue {
   flex: 1;
 }
 
@@ -114,7 +114,7 @@ body:has(.review-queue) {
 
 .review-chip[aria-pressed="true"] {
   background: var(--vscode-list-activeSelectionBackground, var(--vscode-list-hoverBackground));
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .review-bulk {
@@ -200,7 +200,7 @@ body:has(.review-queue) {
 }
 
 .review-row.is-selected {
-  border-left-color: var(--cai-highlight, var(--vscode-focusBorder));
+  border-left-color: var(--corpdex-highlight, var(--vscode-focusBorder));
   background: var(--vscode-list-activeSelectionBackground, var(--vscode-list-hoverBackground));
   color: var(--vscode-list-activeSelectionForeground);
 }
@@ -209,7 +209,7 @@ body:has(.review-queue) {
 .review-threshold:focus-visible,
 .review-row:focus-visible,
 .review-actions button:focus-visible {
-  outline: 1px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 1px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: 1px;
 }
 
@@ -230,7 +230,7 @@ body:has(.review-queue) {
 
 .review-kind {
   flex: none;
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -358,8 +358,8 @@ body:has(.review-queue) {
 }
 
 .review-meta-state {
-  border: 1px dashed var(--cai-highlight, var(--vscode-focusBorder));
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+  border: 1px dashed var(--corpdex-highlight, var(--vscode-focusBorder));
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .review-candidates {
@@ -455,19 +455,19 @@ body:has(.review-queue) {
   gap: 8px;
 }
 
-.review-actions .cai-button,
-.review-actions .cai-button-primary {
+.review-actions .corpdex-button,
+.review-actions .corpdex-button-primary {
   padding: 7px 16px;
   border-radius: 6px;
   font-size: 13px;
 }
 
-.review-actions .cai-button-primary {
+.review-actions .corpdex-button-primary {
   font-weight: 600;
 }
 
-.review-actions .cai-button:disabled,
-.review-bulk .cai-button:disabled {
+.review-actions .corpdex-button:disabled,
+.review-bulk .corpdex-button:disabled {
   opacity: 0.55;
 }
 
@@ -485,8 +485,8 @@ body:has(.review-queue) {
 
 @media (max-width: 760px) {
   body:has(.review-queue),
-  .cai-preview:has(.review-queue),
-  .cai-preview-main:has(.review-queue) {
+  .corpdex-preview:has(.review-queue),
+  .corpdex-preview-main:has(.review-queue) {
     height: auto;
     overflow: auto;
   }
@@ -586,7 +586,7 @@ body:has(.review-queue) {
   align-self: flex-start;
 }
 
-.rq-opened > .cai-detail {
+.rq-opened > .corpdex-detail {
   width: 100%;
   border-left: 0;
 }
@@ -729,10 +729,10 @@ body:has(.review-queue) {
 .rq-files summary {
   cursor: pointer;
   font-size: 12px;
-  color: var(--cai-highlight, var(--vscode-textLink-foreground));
+  color: var(--corpdex-highlight, var(--vscode-textLink-foreground));
 }
 
-.rq-files .cai-diff {
+.rq-files .corpdex-diff {
   margin-top: 6px;
 }
 
@@ -743,7 +743,7 @@ body:has(.review-queue) {
   gap: 6px;
 }
 
-.rq-context .cai-snippet {
+.rq-context .corpdex-snippet {
   align-self: stretch;
 }
 
@@ -1032,8 +1032,8 @@ body:has(.review-queue) {
 }
 
 .rq-filter-opt[aria-checked="true"] .rq-filter-check {
-  border-color: var(--cai-highlight, var(--vscode-focusBorder));
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+  border-color: var(--corpdex-highlight, var(--vscode-focusBorder));
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .rq-filter-label {
@@ -1065,7 +1065,7 @@ body:has(.review-queue) {
 }
 
 .rq-hist > span.is-in {
-  background: var(--cai-highlight, var(--vscode-focusBorder));
+  background: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .rq-bulk-count {
@@ -1088,7 +1088,7 @@ body:has(.review-queue) {
 .rq-batch-row {
   position: relative;
   border-top: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
-  border-left: 2px solid var(--vscode-charts-purple, var(--cai-highlight, var(--vscode-focusBorder)));
+  border-left: 2px solid var(--vscode-charts-purple, var(--corpdex-highlight, var(--vscode-focusBorder)));
 }
 
 /* A collapsed batch looks like a small stack of cards. */
@@ -1145,12 +1145,12 @@ body:has(.review-queue) {
 .rq-batch-main:focus-visible,
 .rq-filter-facet:focus-visible,
 .rq-filter-opt:focus-visible {
-  outline: 1px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 1px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: -1px;
 }
 
 .rq-batch-kind {
-  color: var(--vscode-charts-purple, var(--cai-highlight, var(--vscode-focusBorder)));
+  color: var(--vscode-charts-purple, var(--corpdex-highlight, var(--vscode-focusBorder)));
 }
 
 .rq-batch-kids {

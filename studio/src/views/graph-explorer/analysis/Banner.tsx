@@ -59,7 +59,7 @@ export function AnalysisBanner(props: ExplorerSlotProps): ReactElement | null {
           <p className="graph-banner-title" role="status">
             {PICK_PROMPT(title(from))}
           </p>
-          <button type="button" className="cai-button" onClick={() => dispatch({ type: "analysis/cancel" })}>
+          <button type="button" className="corpdex-button" onClick={() => dispatch({ type: "analysis/cancel" })}>
             {CANCEL_LABEL}
           </button>
         </div>
@@ -96,7 +96,7 @@ export function AnalysisBanner(props: ExplorerSlotProps): ReactElement | null {
           <p className="graph-banner-title" role="status">
             {text}
           </p>
-          <button type="button" className="cai-button" onClick={clear}>
+          <button type="button" className="corpdex-button" onClick={clear}>
             {analysis.pending ? CANCEL_LABEL : CLEAR_LABEL}
           </button>
         </div>
@@ -117,7 +117,7 @@ export function AnalysisBanner(props: ExplorerSlotProps): ReactElement | null {
         <p className="graph-banner-title" role="status">
           {highlight.label}
         </p>
-        <button type="button" className="cai-button" onClick={clear}>
+        <button type="button" className="corpdex-button" onClick={clear}>
           {CLEAR_LABEL}
         </button>
       </div>

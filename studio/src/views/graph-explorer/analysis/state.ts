@@ -2,7 +2,7 @@
  * Analysis slice: path and impact (FEAT-056) while they are asked for, before a result is a highlight.
  *
  * - `picking`: the node a path starts from, while the user picks the second node.
- * - `pending`: an impact request waiting for caid. Its token tells a late answer from the current one.
+ * - `pending`: an impact request waiting for graphkitd. Its token tells a late answer from the current one.
  * - `message`: an answer with nothing to highlight, such as "no path matches" (AC-056.2) or
  *   "none affected" (AC-056.5).
  *

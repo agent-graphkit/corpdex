@@ -26,22 +26,22 @@ import { clearProcessCommandsCache, listProcessCommands, workspaceFromServeComma
 
 describe("workspaceFromServeCommand", () => {
   it("reads a positional serve path", () => {
-    expect(workspaceFromServeCommand("node  cli/main.ts serve C:\\Users\\vandenbb\\cai-vault")).toBe(
-      "C:\\Users\\vandenbb\\cai-vault",
+    expect(workspaceFromServeCommand("node  cli/main.ts serve C:\\Users\\vandenbb\\corpdex-vault")).toBe(
+      "C:\\Users\\vandenbb\\corpdex-vault",
     );
   });
 
   it("reads a serve path after npm", () => {
     expect(
       workspaceFromServeCommand(
-        "node.exe npm-cli.js run cai -- serve C:\\Users\\vandenbb\\cai-vault",
+        "node.exe npm-cli.js run corpdex -- serve C:\\Users\\vandenbb\\corpdex-vault",
       ),
-    ).toBe("C:\\Users\\vandenbb\\cai-vault");
+    ).toBe("C:\\Users\\vandenbb\\corpdex-vault");
   });
 
   it("reads --workspace", () => {
-    expect(workspaceFromServeCommand('cai serve --port 7421 --workspace "C:\\Users\\van den\\cai-vault"')).toBe(
-      "C:\\Users\\van den\\cai-vault",
+    expect(workspaceFromServeCommand('corpdex serve --port 7421 --workspace "C:\\Users\\van den\\corpdex-vault"')).toBe(
+      "C:\\Users\\van den\\corpdex-vault",
     );
   });
 

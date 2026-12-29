@@ -2,15 +2,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CaidTimeoutError, CaidUnreachableError, installCaidBridge, resetCaidBridge } from "../../caid/browser.ts";
+import { GraphkitdTimeoutError, GraphkitdUnreachableError, installGraphkitdBridge, resetGraphkitdBridge } from "../../graphkitd/browser.ts";
 import { useFlowGlobals } from "../../graph/change/test-env.ts";
 import { OFFLINE_FIXTURE_LABEL } from "../../ui/kit/index.tsx";
-import { BULK_HINT, CaidDown, CaidHttpError, View, type ReviewCaller, type ReviewItem } from "./View.tsx";
+import { BULK_HINT, GraphkitdDown, GraphkitdHttpError, View, type ReviewCaller, type ReviewItem } from "./View.tsx";
 
 useFlowGlobals();
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
 });
 
 function item(overrides: Partial<ReviewItem> & Pick<ReviewItem, "id" | "kind">): ReviewItem {
@@ -46,9 +46,9 @@ function button(label: string) {
 }
 
 describe("Review queue view", () => {
-  it("lists every queue kind from fixtures when caid is down", async () => {
+  it("lists every queue kind from fixtures when graphkitd is down", async () => {
     // covers: AC-038.1
-    render(<View caller={caller({ list: async () => { throw new CaidDown(); } })} />);
+    render(<View caller={caller({ list: async () => { throw new GraphkitdDown(); } })} />);
     fireEvent.click(await screen.findByRole("button", { name: "Expand Payments platform sync, 14 Dec" }));
     expect(await screen.findByText(/EDG-a1b2c3d4-e5f6/)).toBeTruthy();
     for (const label of ["New edge", "Edge confidence", "Unlinked note", "Unclassified", "Classification", "New node", "Merge", "Model proposal", "Realization", "Supersede"]) {
@@ -207,11 +207,11 @@ describe("Review queue view", () => {
   it("asks the host to open the note when the mount passes no handler", async () => {
     // covers: AC-038.8
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     const note = item({ id: "note:NOTE-e5f6a7b8-c9d0", kind: "unlinked_note", target_id: "NOTE-e5f6a7b8-c9d0", path: "inbox/loose-note.md" });
     render(<View caller={caller({ items: [note] })} />);
     fireEvent.click(await screen.findByRole("button", { name: "Open the note" }));
-    expect(postMessage).toHaveBeenCalledWith({ type: "cai-open-note", path: "inbox/loose-note.md" });
+    expect(postMessage).toHaveBeenCalledWith({ type: "corpdex-open-note", path: "inbox/loose-note.md" });
   });
 
   it("reports a reassign of an unlinked note that stays in the queue", async () => {
@@ -390,19 +390,19 @@ describe("Review queue view", () => {
 
   it("shows the error state and hides the fixture list", async () => {
     // covers: AC-038.14
-    render(<View caller={caller({ list: async () => { throw new CaidHttpError("The list was refused."); } })} />);
+    render(<View caller={caller({ list: async () => { throw new GraphkitdHttpError("The list was refused."); } })} />);
     expect(await screen.findByText("The review queue did not load.")).toBeTruthy();
     expect(screen.getByText("The list was refused.")).toBeTruthy();
     expect(screen.queryByText(/XYZ-a1b2c3d4-e5f6/)).toBeNull();
     expect(screen.queryByText(/fixture data/)).toBeNull();
   });
 
-  it("shows the error state on CaidTimeoutError and never falls back to fixtures", async () => {
+  it("shows the error state on GraphkitdTimeoutError and never falls back to fixtures", async () => {
     render(
       <View
         connection="probe"
         call={async () => {
-          throw new CaidTimeoutError("caid did not respond to GET /review within 15s.", 15_000);
+          throw new GraphkitdTimeoutError("graphkitd did not respond to GET /review within 15s.", 15_000);
         }}
       />,
     );
@@ -411,12 +411,12 @@ describe("Review queue view", () => {
     expect(screen.queryByText(/fixture data/)).toBeNull();
   });
 
-  it("shows the error state on CaidUnreachableError when connection is live", async () => {
+  it("shows the error state on GraphkitdUnreachableError when connection is live", async () => {
     render(
       <View
         connection="live"
         call={async () => {
-          throw new CaidUnreachableError("caid is down");
+          throw new GraphkitdUnreachableError("graphkitd is down");
         }}
       />,
     );
@@ -503,13 +503,13 @@ describe("Review queue view", () => {
   it("follows the highlight accent and keeps evidence text functional", async () => {
     const css = readFileSync(resolve("src/views/review/review.css"), "utf8");
     expect(css).not.toContain("charts-orange");
-    expect(css).toContain("color: var(--cai-highlight, var(--vscode-focusBorder))");
+    expect(css).toContain("color: var(--corpdex-highlight, var(--vscode-focusBorder))");
     expect(css).toContain("border-left: 2px solid var(--vscode-textLink-foreground, var(--vscode-panel-border, transparent))");
     const evidenceRef = css.slice(css.indexOf(".review-evidence-ref"), css.indexOf(".review-evidence-text"));
-    expect(evidenceRef).not.toContain("cai-highlight");
+    expect(evidenceRef).not.toContain("corpdex-highlight");
     const why = css.slice(css.indexOf(".review-why {"), css.indexOf(".review-why {") + 160);
     expect(why).toContain("color: var(--vscode-foreground)");
-    expect(why).not.toContain("cai-highlight");
+    expect(why).not.toContain("corpdex-highlight");
     render(
       <View
         caller={caller({
@@ -527,9 +527,9 @@ describe("Review queue view", () => {
       />,
     );
     const ref = await screen.findByText("jira/PAY-2210");
-    expect(ref.className).toContain("cai-ref");
+    expect(ref.className).toContain("corpdex-ref");
     expect(screen.getByText("Epic merged.").className).toContain("review-evidence-text");
-    expect(screen.getByText("Epic merged.").className).not.toContain("cai-ref");
+    expect(screen.getByText("Epic merged.").className).not.toContain("corpdex-ref");
     const outcome = screen.getAllByText(/Front matter stays unchanged/).find((node) => node.closest(".rq-outcome-accept"));
     expect(outcome).toBeTruthy();
   });

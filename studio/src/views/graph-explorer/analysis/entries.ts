@@ -18,7 +18,7 @@ export const PATH_ENTRY: PanelEntry = {
   },
 };
 
-/** Impact is caid's query over core elements, so it shows for entities only. Pressing it again clears. */
+/** Impact is graphkitd's query over core elements, so it shows for entities only. Pressing it again clears. */
 export const IMPACT_ENTRY: PanelEntry = {
   id: "impact",
   label: IMPACT_ENTRY_LABEL,

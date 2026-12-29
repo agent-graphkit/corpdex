@@ -44,7 +44,7 @@
 .health-score-card,
 .health-kpi,
 .health-trend,
-.health-panel .cai-list {
+.health-panel .corpdex-list {
   border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
   border-radius: 8px;
   background: var(--vscode-editorWidget-background, var(--vscode-editor-background));

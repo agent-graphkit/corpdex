@@ -1,6 +1,6 @@
-// Start, stop, and status actions for caid (FEAT-048).
+// Start, stop, and status actions for graphkitd (FEAT-048).
 import * as vscode from "vscode";
-import { startDetachedCaid } from "@graphkit/core/api/client";
+import { startDetachedGraphkitd } from "@graphkit/core/api/client";
 import { clearLiveWorkspaceCache } from "./live-workspace.ts";
 import { foreignWorkspace, latestHostReport, readSession, refreshHost } from "./diagnostics.ts";
 import { resetPanelSessions } from "./panels.ts";
@@ -12,19 +12,19 @@ import {
   handleServiceAction,
   mcpLaunch,
   PROBLEMS_COMMAND,
-  readCaidPort,
+  readGraphkitdPort,
   selectWorkspaceRoot,
   SERVICE_COMMAND,
   serveLaunch,
   serviceActionItems,
   serviceActionLabel,
-  stopManagedCaid,
+  stopManagedGraphkitd,
   type ServiceAction,
 } from "./lifecycle-core.ts";
 
 export { mcpLaunch, selectWorkspaceRoot, SERVICE_COMMAND };
 
-/** Register service actions and start caid when the setting allows it. */
+/** Register service actions and start graphkitd when the setting allows it. */
 export function registerLifecycle(context: vscode.ExtensionContext, onStarted?: () => void): void {
   context.subscriptions.push(
     vscode.commands.registerCommand(SERVICE_COMMAND, () => {
@@ -52,7 +52,7 @@ export function registerLifecycle(context: vscode.ExtensionContext, onStarted?: 
 async function runAutoStart(context: vscode.ExtensionContext, onStarted?: () => void): Promise<void> {
   try {
     if (!vscode.workspace.isTrusted) return;
-    const autoStart = autoStartEnabled(vscode.workspace.getConfiguration("cai").get("autoStart"));
+    const autoStart = autoStartEnabled(vscode.workspace.getConfiguration("corpdex").get("autoStart"));
     if (!autoStart) return;
     const workspace = currentWorkspace(context);
     if (!workspace) return;
@@ -66,7 +66,7 @@ async function runAutoStart(context: vscode.ExtensionContext, onStarted?: () => 
     refreshHost(context);
     onStarted?.();
   } catch {
-    // The status item shows unreachable when caid does not start.
+    // The status item shows unreachable when graphkitd does not start.
   }
 }
 
@@ -77,7 +77,7 @@ async function openActions(context: vscode.ExtensionContext, onStarted?: () => v
     label: serviceActionLabel(action),
     action,
   }));
-  const picked = await vscode.window.showQuickPick(items, { placeHolder: "CAI service actions" });
+  const picked = await vscode.window.showQuickPick(items, { placeHolder: "Corpdex service actions" });
   if (!picked) return;
   try {
     await handleServiceAction(picked.action, {
@@ -110,24 +110,24 @@ function currentWorkspace(context: vscode.ExtensionContext): string | undefined 
 
 
 async function foreignPath(workspace: string): Promise<string | undefined> {
-  const port = readCaidPort(workspace);
+  const port = readGraphkitdPort(workspace);
   if (port === undefined) return undefined;
   return (await foreignWorkspace(workspace, port))?.path;
 }
 
 async function startWorkspace(context: vscode.ExtensionContext, workspace: string): Promise<void> {
   try {
-    await startDetachedCaid(workspace, serveLaunch(context.extensionUri.fsPath, workspace));
+    await startDetachedGraphkitd(workspace, serveLaunch(context.extensionUri.fsPath, workspace));
     clearLiveWorkspaceCache();
     resetPanelSessions();
     clearProcessCommandsCache();
   } catch {
-    void vscode.window.showInformationMessage("caid did not start. Read .state/logs/caid.log in the workspace.");
+    void vscode.window.showInformationMessage("graphkitd did not start. Read .state/logs/graphkitd.log in the workspace.");
   }
 }
 
 async function stopWorkspace(workspace: string): Promise<boolean> {
-  const result = await stopManagedCaid(workspace);
+  const result = await stopManagedGraphkitd(workspace);
   clearLiveWorkspaceCache();
   resetPanelSessions();
   clearProcessCommandsCache();

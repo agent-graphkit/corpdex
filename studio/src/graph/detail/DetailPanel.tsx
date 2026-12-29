@@ -6,7 +6,7 @@
  * graph, since every edge row, linked node and action is a named button (AC-063.16).
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
-import { openVaultNote } from "../../caid/browser.ts";
+import { openVaultNote } from "../../graphkitd/browser.ts";
 import { Id } from "../../ui/kit/index.tsx";
 import { ErrorState, LoadingState } from "../../ui/states.tsx";
 import { EdgeCard, formatConfidence } from "../EdgeCard.tsx";
@@ -92,7 +92,7 @@ export function DetailPanel(props: DetailPanelProps): ReactElement {
   const { state } = props;
   if (state.status === "loading") {
     return (
-      <aside className="cai-detail" aria-label={PANEL_LABEL}>
+      <aside className="corpdex-detail" aria-label={PANEL_LABEL}>
         <PanelHead onClose={props.onClose} />
         <LoadingState label={LOADING_LABEL} />
       </aside>
@@ -100,7 +100,7 @@ export function DetailPanel(props: DetailPanelProps): ReactElement {
   }
   if (state.status === "error") {
     return (
-      <aside className="cai-detail" aria-label={PANEL_LABEL}>
+      <aside className="corpdex-detail" aria-label={PANEL_LABEL}>
         <PanelHead onClose={props.onClose} />
         <ErrorState title={LOAD_FAILED} detail={state.detail} onRetry={state.onRetry} />
       </aside>
@@ -108,11 +108,11 @@ export function DetailPanel(props: DetailPanelProps): ReactElement {
   }
   if (state.status === "missing") {
     return (
-      <aside className="cai-detail" aria-label={PANEL_LABEL}>
+      <aside className="corpdex-detail" aria-label={PANEL_LABEL}>
         <PanelHead onClose={props.onClose} onBack={props.onBack}>
           <Id>{state.id}</Id>
         </PanelHead>
-        <p className="cai-detail-empty">{NOT_IN_GRAPH}</p>
+        <p className="corpdex-detail-empty">{NOT_IN_GRAPH}</p>
       </aside>
     );
   }
@@ -132,22 +132,22 @@ function ProposedPanel(props: { node: NodeView; values: readonly { label: string
   }
 
   return (
-    <aside className="cai-detail" aria-label={PROPOSED_PANEL_LABEL} onKeyDown={onKeyDown}>
+    <aside className="corpdex-detail" aria-label={PROPOSED_PANEL_LABEL} onKeyDown={onKeyDown}>
       <PanelHead onClose={props.onClose}>
-        <span className="cai-detail-meta">{NO_ID_YET}</span>
+        <span className="corpdex-detail-meta">{NO_ID_YET}</span>
         <h2 ref={heading} tabIndex={-1}>
           {node.title}
         </h2>
-        <span className="cai-detail-meta">
+        <span className="corpdex-detail-meta">
           {node.typeLabel} · {node.domainTitle}
         </span>
         {node.change ? (
-          <span className="cai-graph-marks">
+          <span className="corpdex-graph-marks">
             <ChangeBadge tone={node.change} />
           </span>
         ) : null}
       </PanelHead>
-      <dl className="cai-detail-props">
+      <dl className="corpdex-detail-props">
         {props.values.map((row) => (
           <div key={row.label}>
             <dt>{row.label}</dt>
@@ -161,14 +161,14 @@ function ProposedPanel(props: { node: NodeView; values: readonly { label: string
 
 function PanelHead(props: { onClose: () => void; onBack?: () => void; children?: ReactNode }): ReactElement {
   return (
-    <div className="cai-detail-head">
-      <div className="cai-detail-title">{props.children}</div>
+    <div className="corpdex-detail-head">
+      <div className="corpdex-detail-title">{props.children}</div>
       {props.onBack ? (
-        <button type="button" className="cai-button" onClick={props.onBack}>
+        <button type="button" className="corpdex-button" onClick={props.onBack}>
           {BACK_LABEL}
         </button>
       ) : null}
-      <button type="button" className="cai-detail-close" aria-label={CLOSE_LABEL} title={CLOSE_LABEL} onClick={props.onClose}>
+      <button type="button" className="corpdex-detail-close" aria-label={CLOSE_LABEL} title={CLOSE_LABEL} onClick={props.onClose}>
         <span aria-hidden="true">✕</span>
       </button>
     </div>
@@ -246,7 +246,7 @@ function ReadyPanel(props: DetailPanelProps & { detail: NodeDetail }): ReactElem
 
   if (openEdge) {
     return (
-      <aside className="cai-detail" aria-label={EDGE_PANEL_LABEL} onKeyDown={onKeyDown}>
+      <aside className="corpdex-detail" aria-label={EDGE_PANEL_LABEL} onKeyDown={onKeyDown}>
         <EdgeDetail
           edge={openEdge}
           node={detail}
@@ -264,56 +264,56 @@ function ReadyPanel(props: DetailPanelProps & { detail: NodeDetail }): ReactElem
   const groups = groupEdges(detail.edges);
 
   return (
-    <aside className="cai-detail" aria-label={PANEL_LABEL} onKeyDown={onKeyDown}>
-      <div className="cai-detail-head">
-        <div className="cai-detail-title">
+    <aside className="corpdex-detail" aria-label={PANEL_LABEL} onKeyDown={onKeyDown}>
+      <div className="corpdex-detail-head">
+        <div className="corpdex-detail-title">
           <h2 ref={heading} tabIndex={-1}>
             {node.named ? node.title : <Id>{node.id}</Id>}
           </h2>
-          <span className="cai-detail-meta">
+          <span className="corpdex-detail-meta">
             {node.typeLabel} · {node.domainTitle}
           </span>
           {isTarget(node) || mark || node.layer === "working" ? (
-            <span className="cai-graph-marks">
-              {isTarget(node) ? <span className="cai-graph-badge">target</span> : null}
-              {mark ? <span className="cai-graph-badge">{mark}</span> : null}
-              {node.layer === "working" ? <span className="cai-graph-badge">working</span> : null}
+            <span className="corpdex-graph-marks">
+              {isTarget(node) ? <span className="corpdex-graph-badge">target</span> : null}
+              {mark ? <span className="corpdex-graph-badge">{mark}</span> : null}
+              {node.layer === "working" ? <span className="corpdex-graph-badge">working</span> : null}
             </span>
           ) : null}
         </div>
-        <button type="button" className="cai-detail-close" aria-label={CLOSE_LABEL} title={CLOSE_LABEL} onClick={props.onClose}>
+        <button type="button" className="corpdex-detail-close" aria-label={CLOSE_LABEL} title={CLOSE_LABEL} onClick={props.onClose}>
           <span aria-hidden="true">✕</span>
         </button>
       </div>
 
-      <div className="cai-detail-actions" role="toolbar" aria-label="Node actions">
+      <div className="corpdex-detail-actions" role="toolbar" aria-label="Node actions">
         {props.onBack ? (
-          <button type="button" className="cai-button" onClick={back} title="Back to the previous node (Alt+Left)">
+          <button type="button" className="corpdex-button" onClick={back} title="Back to the previous node (Alt+Left)">
             {BACK_LABEL}
           </button>
         ) : null}
         {(props.actions ?? []).map((action) => (
-          <button key={action.id} type="button" className="cai-button" aria-pressed={action.pressed} title={action.title} onClick={action.run}>
+          <button key={action.id} type="button" className="corpdex-button" aria-pressed={action.pressed} title={action.title} onClick={action.run}>
             {action.label}
           </button>
         ))}
-        <button type="button" className="cai-button" disabled={note === null} title={note === null ? NO_NOTE : undefined} onClick={onOpenNote}>
+        <button type="button" className="corpdex-button" disabled={note === null} title={note === null ? NO_NOTE : undefined} onClick={onOpenNote}>
           {OPEN_NOTE_LABEL}
         </button>
-        <button type="button" className="cai-button" onClick={() => void copyId()}>
+        <button type="button" className="corpdex-button" onClick={() => void copyId()}>
           {COPY_ID_LABEL}
         </button>
       </div>
 
       {picking ? (
-        <section className="cai-detail-pick" aria-label={PICK_NOTE}>
+        <section className="corpdex-detail-pick" aria-label={PICK_NOTE}>
           <p>{PICK_NOTE}</p>
           <ul>
             {detail.notes
               .filter((item) => item.path)
               .map((item) => (
                 <li key={item.id}>
-                  <button type="button" className="cai-detail-link" onClick={() => open(item)}>
+                  <button type="button" className="corpdex-detail-link" onClick={() => open(item)}>
                     {item.path}
                   </button>
                 </li>
@@ -322,13 +322,13 @@ function ReadyPanel(props: DetailPanelProps & { detail: NodeDetail }): ReactElem
         </section>
       ) : null}
 
-      <p className="cai-detail-report" aria-live="polite" data-testid="panel-report">
+      <p className="corpdex-detail-report" aria-live="polite" data-testid="panel-report">
         {props.report ?? ""}
       </p>
 
-      {detail.summary ? <p className="cai-detail-summary">{detail.summary}</p> : null}
+      {detail.summary ? <p className="corpdex-detail-summary">{detail.summary}</p> : null}
 
-      <dl className="cai-detail-props">
+      <dl className="corpdex-detail-props">
         {node.kind === "entity" ? (
           // FEAT-070: an entity's confidence is its relevance. A note or a source has none, so no row.
           <div>
@@ -346,21 +346,21 @@ function ReadyPanel(props: DetailPanelProps & { detail: NodeDetail }): ReactElem
 
       {props.snippet ?? null}
 
-      <section aria-labelledby="cai-detail-edges">
-        <h3 id="cai-detail-edges">Edges and linked nodes · {detail.edges.length}</h3>
+      <section aria-labelledby="corpdex-detail-edges">
+        <h3 id="corpdex-detail-edges">Edges and linked nodes · {detail.edges.length}</h3>
         {props.edgesNote ? (
-          <p className="cai-detail-empty">{props.edgesNote}</p>
+          <p className="corpdex-detail-empty">{props.edgesNote}</p>
         ) : detail.edges.length === 0 ? (
-          <p className="cai-detail-empty">{props.noEdgesText ?? NO_EDGES}</p>
+          <p className="corpdex-detail-empty">{props.noEdgesText ?? NO_EDGES}</p>
         ) : (
           groups.map((group) => (
-            <div key={`${group.direction} ${group.relation}`} className="cai-detail-group">
+            <div key={`${group.direction} ${group.relation}`} className="corpdex-detail-group">
               <h4>
                 {directionLabel(group.direction)} · {group.relation}
               </h4>
               <ul>
                 {group.rows.map((edge) => (
-                  <li key={edge.id} className="cai-detail-row">
+                  <li key={edge.id} className="corpdex-detail-row">
                     <EdgeCard
                       edge={edge}
                       other={edge.other}
@@ -371,7 +371,7 @@ function ReadyPanel(props: DetailPanelProps & { detail: NodeDetail }): ReactElem
                     />
                     <button
                       type="button"
-                      className="cai-detail-link"
+                      className="corpdex-detail-link"
                       aria-label={`Details of ${edge.relation} ${edge.direction === "out" ? "to" : "from"} ${edge.other.title}`}
                       onClick={() => setEdgeId(edge.id)}
                     >
@@ -385,18 +385,18 @@ function ReadyPanel(props: DetailPanelProps & { detail: NodeDetail }): ReactElem
         )}
       </section>
 
-      <section aria-labelledby="cai-detail-notes">
-        <h3 id="cai-detail-notes">Notes</h3>
+      <section aria-labelledby="corpdex-detail-notes">
+        <h3 id="corpdex-detail-notes">Notes</h3>
         {detail.notes.length === 0 ? (
-          <p className="cai-detail-empty">{NO_NOTE}</p>
+          <p className="corpdex-detail-empty">{NO_NOTE}</p>
         ) : (
-          <ul className="cai-detail-files">
+          <ul className="corpdex-detail-files">
             {detail.notes.map((item) => (
               <li key={item.id}>
-                <span className="cai-detail-path">{item.path ?? item.title}</span>
-                {item.primary ? <span className="cai-graph-badge">primary</span> : null}
+                <span className="corpdex-detail-path">{item.path ?? item.title}</span>
+                {item.primary ? <span className="corpdex-graph-badge">primary</span> : null}
                 {item.path ? (
-                  <button type="button" className="cai-detail-link" aria-label={`Open ${item.path}`} onClick={() => open(item)}>
+                  <button type="button" className="corpdex-detail-link" aria-label={`Open ${item.path}`} onClick={() => open(item)}>
                     Open
                   </button>
                 ) : null}
@@ -406,15 +406,15 @@ function ReadyPanel(props: DetailPanelProps & { detail: NodeDetail }): ReactElem
         )}
       </section>
 
-      <section aria-labelledby="cai-detail-sources">
-        <h3 id="cai-detail-sources">Sources</h3>
+      <section aria-labelledby="corpdex-detail-sources">
+        <h3 id="corpdex-detail-sources">Sources</h3>
         {detail.sources.length === 0 ? (
-          <p className="cai-detail-empty">{NO_SOURCE}</p>
+          <p className="corpdex-detail-empty">{NO_SOURCE}</p>
         ) : (
-          <ul className="cai-detail-files">
+          <ul className="corpdex-detail-files">
             {detail.sources.map((source) => (
               <li key={source.id}>
-                <span className="cai-detail-path">{source.locator ?? source.title}</span>
+                <span className="corpdex-detail-path">{source.locator ?? source.title}</span>
               </li>
             ))}
           </ul>
@@ -436,9 +436,9 @@ export function edgeReading(edge: DetailEdge, node: NodeDetail): string | null {
 /** A link to another edge of the node, by its ID; plain text when that edge is not in the read. */
 function EdgeLink(props: { id: string; node: NodeDetail; onOpen: ((id: string) => void) | undefined }): ReactElement {
   const target = props.node.edges.find((edge) => edge.id === props.id);
-  if (!target || !props.onOpen) return <span className="cai-detail-path">{props.id}</span>;
+  if (!target || !props.onOpen) return <span className="corpdex-detail-path">{props.id}</span>;
   return (
-    <button type="button" className="cai-detail-link" onClick={() => props.onOpen!(props.id)} title={props.id}>
+    <button type="button" className="corpdex-detail-link" onClick={() => props.onOpen!(props.id)} title={props.id}>
       {`${target.relation} ${target.other.title}`}
     </button>
   );
@@ -461,16 +461,16 @@ function EdgeDetail(props: {
   const mark = statusMark(edge.status);
   return (
     <>
-      <div className="cai-detail-head">
-        <div className="cai-detail-title">
-          <span className="cai-detail-meta">Relation</span>
+      <div className="corpdex-detail-head">
+        <div className="corpdex-detail-title">
+          <span className="corpdex-detail-meta">Relation</span>
           <h2 ref={heading} tabIndex={-1}>
             {edge.relation}
           </h2>
-          <p className="cai-detail-reading">
+          <p className="corpdex-detail-reading">
             {reading ? (
               <>
-                {reading} <span className="cai-muted">({edge.term})</span>
+                {reading} <span className="corpdex-muted">({edge.term})</span>
               </>
             ) : ENGINE_RELATIONS.has(edge.relation) ? (
               ENGINE_RELATION
@@ -481,22 +481,22 @@ function EdgeDetail(props: {
             )}
           </p>
         </div>
-        <button type="button" className="cai-detail-close" aria-label={CLOSE_LABEL} title={CLOSE_LABEL} onClick={props.onClose}>
+        <button type="button" className="corpdex-detail-close" aria-label={CLOSE_LABEL} title={CLOSE_LABEL} onClick={props.onClose}>
           <span aria-hidden="true">✕</span>
         </button>
       </div>
-      <div className="cai-detail-actions" role="toolbar" aria-label="Edge actions">
-        <button type="button" className="cai-button" onClick={props.onDone}>
+      <div className="corpdex-detail-actions" role="toolbar" aria-label="Edge actions">
+        <button type="button" className="corpdex-button" onClick={props.onDone}>
           {`Back to ${node.node.title}`}
         </button>
       </div>
-      <section aria-label="Ends" className="cai-detail-ends">
-        <span className="cai-detail-meta">From</span>
+      <section aria-label="Ends" className="corpdex-detail-ends">
+        <span className="corpdex-detail-meta">From</span>
         <NodeCard node={from} size="full" label={`Open ${from.title}`} onActivate={() => props.onFollow(from.id)} />
-        <span className="cai-detail-meta">To</span>
+        <span className="corpdex-detail-meta">To</span>
         <NodeCard node={to} size="full" label={`Open ${to.title}`} onActivate={() => props.onFollow(to.id)} />
       </section>
-      <dl className="cai-detail-props">
+      <dl className="corpdex-detail-props">
         <div>
           <dt>State</dt>
           <dd>{edge.state}</dd>
@@ -536,17 +536,17 @@ function EdgeDetail(props: {
           </div>
         ) : null}
       </dl>
-      <section aria-labelledby="cai-detail-evidence">
-        <h3 id="cai-detail-evidence">Evidence</h3>
+      <section aria-labelledby="corpdex-detail-evidence">
+        <h3 id="corpdex-detail-evidence">Evidence</h3>
         {edge.evidence === null ? (
-          <p className="cai-detail-empty">{EVIDENCE_NOT_AVAILABLE}</p>
+          <p className="corpdex-detail-empty">{EVIDENCE_NOT_AVAILABLE}</p>
         ) : edge.evidence.length === 0 ? (
-          <p className="cai-detail-empty">{NO_EVIDENCE}</p>
+          <p className="corpdex-detail-empty">{NO_EVIDENCE}</p>
         ) : (
-          <ul className="cai-detail-files">
+          <ul className="corpdex-detail-files">
             {edge.evidence.map((item) => (
               <li key={item}>
-                <span className="cai-detail-path">{item}</span>
+                <span className="corpdex-detail-path">{item}</span>
               </li>
             ))}
           </ul>

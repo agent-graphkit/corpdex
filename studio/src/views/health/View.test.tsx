@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { installCaidBridge, resetCaidBridge } from "../../caid/browser.ts";
+import { installGraphkitdBridge, resetGraphkitdBridge } from "../../graphkitd/browser.ts";
 import { SAMPLE_LABEL } from "../../ui/kit/index.tsx";
 import { View } from "./View.tsx";
 import { healthFixture } from "./fixture.ts";
 
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
 });
 
 const CHECKS = [
@@ -53,9 +53,9 @@ describe("Health overview", () => {
     const warn = document.querySelector('[data-check="note-coverage"]');
     const ok = document.querySelector('[data-check="orphan-nodes"]');
     expect(fail?.getAttribute("data-band")).toBe("fail");
-    expect(fail?.classList.contains("cai-band-fail")).toBe(true);
-    expect(warn?.classList.contains("cai-band-warn")).toBe(true);
-    expect(ok?.classList.contains("cai-band-ok")).toBe(true);
+    expect(fail?.classList.contains("corpdex-band-fail")).toBe(true);
+    expect(warn?.classList.contains("corpdex-band-warn")).toBe(true);
+    expect(ok?.classList.contains("corpdex-band-ok")).toBe(true);
     expect(screen.getAllByText("fail").length).toBeGreaterThan(0);
     expect(screen.getAllByText("warn").length).toBeGreaterThan(0);
     expect(screen.getAllByText("ok").length).toBeGreaterThan(0);
@@ -104,24 +104,24 @@ describe("Health overview", () => {
 
   it("asks the host to open a node note or the Viewpoints view when the mount passes no handler", () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     render(<View connection="offline" />);
     fireEvent.click(screen.getByRole("button", { name: /AP-a1b2c3d4-e5f1 points at a missing entity/ }));
     fireEvent.click(screen.getByRole("button", { name: "Show problems for Viewpoint validity" }));
     fireEvent.click(screen.getByRole("button", { name: "orphan-processes names a missing domain." }));
     expect(postMessage.mock.calls.map(([message]) => message)).toEqual([
-      { type: "cai-open-note", node: "AP-a1b2c3d4-e5f1" },
-      { type: "cai-open-view", view: "viewpoints", filter: "orphan-processes" },
+      { type: "corpdex-open-note", node: "AP-a1b2c3d4-e5f1" },
+      { type: "corpdex-open-view", view: "viewpoints", filter: "orphan-processes" },
     ]);
   });
 
   it("asks the host to focus the Problems panel with the check id", () => {
     // covers: AC-042.7
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     render(<View connection="offline" />);
     fireEvent.click(screen.getByRole("button", { name: "Show Dangling references in Problems" }));
-    expect(postMessage).toHaveBeenCalledWith({ type: "cai-show-problems", check: "dangling-references" });
+    expect(postMessage).toHaveBeenCalledWith({ type: "corpdex-show-problems", check: "dangling-references" });
   });
 
   it("does not open a Git view", () => {
@@ -204,7 +204,7 @@ describe("Health overview", () => {
     expect(screen.getByRole("button", { name: "Hide problems for Edges missing evidence" })).toBeTruthy();
   });
 
-  it("reads GET /health when caid answers and shows its checks, counts and score", async () => {
+  it("reads GET /health when graphkitd answers and shows its checks, counts and score", async () => {
     // covers: AC-042.1, AC-042.10
     const call = vi.fn(async () => ({
       checked_at: "2026-12-10T07:00:00Z",
@@ -272,7 +272,7 @@ describe("Health overview", () => {
   it.each([
     ["does not know the operation", () => Promise.reject(new Error("not-found"))],
     ["answers something else", () => Promise.resolve(REPORT)],
-  ])("leaves the row out when caid %s", async (_name, usage) => {
+  ])("leaves the row out when graphkitd %s", async (_name, usage) => {
     // covers: AC-080.20
     render(<View connection="live" call={answering(usage)} />);
     expect(await screen.findByText("Orphan nodes")).toBeTruthy();
@@ -280,9 +280,9 @@ describe("Health overview", () => {
     expect(screen.getByLabelText("Workspace score").textContent).toContain("73");
   });
 
-  it("shows the sample when caid is down", async () => {
-    const { CaidUnreachableError } = await import("../../caid/browser.ts");
-    render(<View call={() => Promise.reject(new CaidUnreachableError("down"))} />);
+  it("shows the sample when graphkitd is down", async () => {
+    const { GraphkitdUnreachableError } = await import("../../graphkitd/browser.ts");
+    render(<View call={() => Promise.reject(new GraphkitdUnreachableError("down"))} />);
     expect(await screen.findByText(new RegExp(SAMPLE_LABEL))).toBeTruthy();
   });
 });

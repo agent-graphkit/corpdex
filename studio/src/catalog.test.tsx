@@ -38,7 +38,7 @@ describe("studio catalog", () => {
     expect(VIEW_IDS).not.toContain("automations");
   });
 
-  it("lists Relation vocabulary under Domains; the domains themselves come from caid's model", () => {
+  it("lists Relation vocabulary under Domains; the domains themselves come from graphkitd's model", () => {
     const domains = SHELL_GROUPS.find((group) => group.id === "domains");
     expect(domains?.entries.map((entry) => entry.label)).toEqual(["Relation vocabulary"]);
     expect(entryHref({ id: "organization", label: "Organization", viewId: "domains", enabled: true })).toBe("?view=domains&domain=organization");
@@ -46,9 +46,9 @@ describe("studio catalog", () => {
   });
 
   it("maps the command palette to views", () => {
-    expect(commandView("cai.runCheck")).toBe("health");
-    expect(commandView("cai.switchWorkspace")).toBeUndefined();
-    expect(commandView("cai.openDomain")).toBe("domains");
+    expect(commandView("corpdex.runCheck")).toBe("health");
+    expect(commandView("corpdex.switchWorkspace")).toBeUndefined();
+    expect(commandView("corpdex.openDomain")).toBe("domains");
   });
 
   it("accepts a hex accent and keeps theme on the focus border", () => {
@@ -69,7 +69,7 @@ describe("studio catalog", () => {
         configuration: { title: string; properties: Record<string, { default: unknown; enum?: string[] }> }[];
       };
     };
-    expect(manifest.name).toBe("cai-studio");
+    expect(manifest.name).toBe("corpdex-studio");
     expect(manifest.contributes.viewsContainers.activitybar.map((item) => item.id)).toEqual([
       ACTIVITY_CONTAINER_ID,
     ]);
@@ -78,15 +78,15 @@ describe("studio catalog", () => {
     ]);
     expect(manifest.contributes.commands.map((command) => command.title)).toEqual(
       expect.arrayContaining([
-        "CAI: Run check",
-        "CAI: Switch workspace",
-        "CAI: Open domain",
-        "CAI: Open settings",
+        "Corpdex: Run check",
+        "Corpdex: Switch workspace",
+        "Corpdex: Open domain",
+        "Corpdex: Open settings",
       ]),
     );
     expect(manifest.contributes.menus["view/title"]).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ command: "cai.openSettings", when: "view == cai.views" }),
+        expect.objectContaining({ command: "corpdex.openSettings", when: "view == corpdex.views" }),
       ]),
     );
     const properties = Object.assign(
@@ -94,18 +94,18 @@ describe("studio catalog", () => {
       ...manifest.contributes.configuration.map((section) => section.properties),
     ) as Record<string, { default: unknown; enum?: string[] }>;
     expect(properties["studio.highlight_color"]?.default).toBe("theme");
-    expect(properties["cai.autoStart"]?.default).toBe(true);
-    expect(properties["cai.workspace.path"]?.default).toBe("");
-    expect(properties["cai.connectors.vault.root"]?.default).toBe("vault/");
-    expect(properties["cai.classifier.sureScore"]?.default).toBe(0.7);
-    expect(properties["cai.minimumConfidence.expectations"]?.default).toBe(0);
-    expect(properties["cai.confidence.trusted"]).toBeUndefined();
-    expect(properties["cai.ranking.core.halfLifeDays"]?.default).toBe(180);
-    expect(properties["cai.autonomy.working.merge"]?.enum).not.toContain("auto");
-    expect(properties["cai.autonomy.external.write"]?.enum).toEqual(["blocked"]);
-    expect(properties["cai.ingest.bulkLimit"]?.default).toBe(25);
-    expect(properties["cai.embedding.provider"]?.default).toBe("local");
-    expect(properties["cai.ports.caid"]?.default).toBe(7421);
+    expect(properties["corpdex.autoStart"]?.default).toBe(true);
+    expect(properties["corpdex.workspace.path"]?.default).toBe("");
+    expect(properties["corpdex.connectors.vault.root"]?.default).toBe("vault/");
+    expect(properties["corpdex.classifier.sureScore"]?.default).toBe(0.7);
+    expect(properties["corpdex.minimumConfidence.expectations"]?.default).toBe(0);
+    expect(properties["corpdex.confidence.trusted"]).toBeUndefined();
+    expect(properties["corpdex.ranking.core.halfLifeDays"]?.default).toBe(180);
+    expect(properties["corpdex.autonomy.working.merge"]?.enum).not.toContain("auto");
+    expect(properties["corpdex.autonomy.external.write"]?.enum).toEqual(["blocked"]);
+    expect(properties["corpdex.ingest.bulkLimit"]?.default).toBe(25);
+    expect(properties["corpdex.embedding.provider"]?.default).toBe("local");
+    expect(properties["corpdex.ports.graphkitd"]?.default).toBe(7421);
   });
 
   it("offers the four levels for an agent's ingest run, with propose as the default (AC-075.8)", () => {
@@ -113,7 +113,7 @@ describe("studio catalog", () => {
       contributes: { configuration: { properties: Record<string, { default: unknown; enum?: string[] }> }[] };
     };
     const properties = Object.assign({}, ...manifest.contributes.configuration.map((section) => section.properties)) as Record<string, { default: unknown; enum?: string[] }>;
-    expect(properties["cai.autonomy.ingest.run"]?.enum).toEqual(["auto", "notify", "propose", "blocked"]);
-    expect(properties["cai.autonomy.ingest.run"]?.default).toBe("propose");
+    expect(properties["corpdex.autonomy.ingest.run"]?.enum).toEqual(["auto", "notify", "propose", "blocked"]);
+    expect(properties["corpdex.autonomy.ingest.run"]?.default).toBe("propose");
   });
 });

@@ -1,16 +1,16 @@
 /** Messages between a Studio webview and the extension host. The webview does not read the session token. */
 
-export type CaidMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+export type GraphkitdMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export interface CaidCallMessage {
-  type: "cai-call";
+export interface GraphkitdCallMessage {
+  type: "corpdex-call";
   id: number;
-  method: CaidMethod;
+  method: GraphkitdMethod;
   path: string;
   body?: unknown;
 }
 
-export type CaidResultKind =
+export type GraphkitdResultKind =
   | "ok"
   | "http_error"
   | "timeout"
@@ -29,10 +29,10 @@ const RESULT_KINDS = new Set<string>([
   "host_error",
 ]);
 
-export interface CaidResultMessage {
-  type: "cai-result";
+export interface GraphkitdResultMessage {
+  type: "corpdex-result";
   id: number;
-  kind?: CaidResultKind;
+  kind?: GraphkitdResultKind;
   down: boolean;
   status: number;
   body: unknown;
@@ -44,21 +44,21 @@ export interface CaidResultMessage {
  * The webview asks the host to open a note in an editor: a vault path, or the note of a node id.
  * A vault path is vault-relative or starts with `vault/`.
  */
-export type OpenNoteMessage = { type: "cai-open-note"; path: string } | { type: "cai-open-note"; node: string };
+export type OpenNoteMessage = { type: "corpdex-open-note"; path: string } | { type: "corpdex-open-note"; node: string };
 
 /**
  * The webview asks the host to open another Studio view.
  * The optional filter is a domain id for Domains and Completeness, and a viewpoint id for Viewpoints.
  */
 export interface OpenViewMessage {
-  type: "cai-open-view";
+  type: "corpdex-open-view";
   view: string;
   filter?: string;
 }
 
 /** The webview asks the host to focus the Problems panel for one Health check. */
 export interface ShowProblemsMessage {
-  type: "cai-show-problems";
+  type: "corpdex-show-problems";
   check: string;
 }
 
@@ -69,33 +69,33 @@ function filled(value: unknown): boolean {
 export function isOpenNote(value: unknown): value is OpenNoteMessage {
   if (typeof value !== "object" || value === null) return false;
   const message = value as { type?: unknown; path?: unknown; node?: unknown };
-  return message.type === "cai-open-note" && filled(message.path) !== filled(message.node);
+  return message.type === "corpdex-open-note" && filled(message.path) !== filled(message.node);
 }
 
 export function isOpenView(value: unknown): value is OpenViewMessage {
   if (typeof value !== "object" || value === null) return false;
   const message = value as Partial<OpenViewMessage>;
-  return message.type === "cai-open-view" && filled(message.view) && (message.filter === undefined || filled(message.filter));
+  return message.type === "corpdex-open-view" && filled(message.view) && (message.filter === undefined || filled(message.filter));
 }
 
 export function isShowProblems(value: unknown): value is ShowProblemsMessage {
   if (typeof value !== "object" || value === null) return false;
   const message = value as Partial<ShowProblemsMessage>;
-  return message.type === "cai-show-problems" && filled(message.check);
+  return message.type === "corpdex-show-problems" && filled(message.check);
 }
 
-export function isCaidCall(value: unknown): value is CaidCallMessage {
+export function isGraphkitdCall(value: unknown): value is GraphkitdCallMessage {
   if (typeof value !== "object" || value === null) return false;
-  const message = value as Partial<CaidCallMessage>;
-  if (message.type !== "cai-call" || typeof message.id !== "number") return false;
+  const message = value as Partial<GraphkitdCallMessage>;
+  if (message.type !== "corpdex-call" || typeof message.id !== "number") return false;
   if (message.method !== "GET" && message.method !== "POST" && message.method !== "PUT" && message.method !== "PATCH" && message.method !== "DELETE") return false;
   return typeof message.path === "string";
 }
 
-export function isCaidResult(value: unknown): value is CaidResultMessage {
+export function isGraphkitdResult(value: unknown): value is GraphkitdResultMessage {
   if (typeof value !== "object" || value === null) return false;
-  const message = value as Partial<CaidResultMessage>;
-  if (message.type !== "cai-result" || typeof message.id !== "number" || typeof message.down !== "boolean") {
+  const message = value as Partial<GraphkitdResultMessage>;
+  if (message.type !== "corpdex-result" || typeof message.id !== "number" || typeof message.down !== "boolean") {
     return false;
   }
   return message.kind === undefined || (typeof message.kind === "string" && RESULT_KINDS.has(message.kind));

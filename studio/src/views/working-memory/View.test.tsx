@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { CaidUnreachableError } from "../../caid/browser.ts";
-import type { CaidCall } from "./caid.ts";
+import { GraphkitdUnreachableError } from "../../graphkitd/browser.ts";
+import type { GraphkitdCall } from "./graphkitd.ts";
 import { UNUSED_PREFERENCE } from "./fixture.ts";
 import { View } from "./View.tsx";
 
@@ -16,7 +16,7 @@ function row(title: string): HTMLTableRowElement {
   return found;
 }
 
-function workspaceCall(handler: CaidCall, list: unknown = { items: [], edges: [], promotion_level: "propose" }): CaidCall {
+function workspaceCall(handler: GraphkitdCall, list: unknown = { items: [], edges: [], promotion_level: "propose" }): GraphkitdCall {
   return async (method, path, body) => {
     if (method === "GET" && path === "/working") return list;
     return handler(method, path, body);
@@ -24,11 +24,11 @@ function workspaceCall(handler: CaidCall, list: unknown = { items: [], edges: []
 }
 
 describe("Working memory view", () => {
-  it("shows ranked fixture rows when caid is down", () => {
+  it("shows ranked fixture rows when graphkitd is down", () => {
     // covers: AC-040.1
     render(<View connection="offline" />);
     expect(screen.getByRole("banner").textContent).toContain("propose");
-    expect(screen.getByText("caid is down. The rows are fixture data.")).toBeTruthy();
+    expect(screen.getByText("graphkitd is down. The rows are fixture data.")).toBeTruthy();
     const cells = row(TOP_ITEM).querySelectorAll("td");
     expect(cells[0]?.textContent).toBe("1");
     expect(cells[3]?.textContent).toContain("0.92");
@@ -39,12 +39,12 @@ describe("Working memory view", () => {
     expect(unused[0]?.textContent).toBe("7");
   });
 
-  it("shows the fixture when the probe cannot reach caid", async () => {
+  it("shows the fixture when the probe cannot reach graphkitd", async () => {
     // covers: AC-040.1
-    const call: CaidCall = () => Promise.reject(new CaidUnreachableError("caid is down"));
+    const call: GraphkitdCall = () => Promise.reject(new GraphkitdUnreachableError("graphkitd is down"));
     render(<View connection="probe" call={call} />);
     expect(await screen.findByText(TOP_ITEM)).toBeTruthy();
-    expect(screen.getByText("caid is down. The rows are fixture data.")).toBeTruthy();
+    expect(screen.getByText("graphkitd is down. The rows are fixture data.")).toBeTruthy();
   });
 
   it("shows each autonomy level in the header", () => {
@@ -172,20 +172,20 @@ describe("Working memory view", () => {
 
   it("shows LoadingState while the view waits", () => {
     // covers: AC-040.10
-    const call: CaidCall = () => new Promise(() => {});
+    const call: GraphkitdCall = () => new Promise(() => {});
     render(<View connection="live" call={call} />);
     expect(screen.getByText("Loading working memory")).toBeTruthy();
   });
 
-  it("shows ErrorState when caid answers with a failure", async () => {
+  it("shows ErrorState when graphkitd answers with a failure", async () => {
     // covers: AC-040.11
-    const call: CaidCall = () => Promise.reject(new Error("caid answered 500."));
+    const call: GraphkitdCall = () => Promise.reject(new Error("graphkitd answered 500."));
     render(<View connection="live" call={call} />);
     expect(await screen.findByText("The call failed.")).toBeTruthy();
     expect(screen.queryByText(TOP_ITEM)).toBeNull();
   });
 
-  it("shows EmptyState when caid is up and has no items", async () => {
+  it("shows EmptyState when graphkitd is up and has no items", async () => {
     // covers: AC-040.12
     const call = workspaceCall(async () => {
       throw new Error("unexpected call");

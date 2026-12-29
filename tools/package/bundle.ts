@@ -1,4 +1,4 @@
-// Bundles an app's entry points as ES modules, for the npm package (build.ts) and the Life Hub's container image.
+// Bundles an app's entry points as ES modules, for the npm package (build.ts) and Housedex's container image.
 // What `keep` names, and Node's built-ins, stay imports, so they must be installed next to the bundle.
 import { builtinModules } from "node:module";
 import { build, type BuildOptions } from "rolldown";

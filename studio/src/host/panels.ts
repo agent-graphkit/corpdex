@@ -1,16 +1,16 @@
 import * as vscode from "vscode";
-import { isCaidCall, isOpenNote, isOpenView, isShowProblems, type OpenNoteMessage } from "../caid/protocol.ts";
+import { isGraphkitdCall, isOpenNote, isOpenView, isShowProblems, type OpenNoteMessage } from "../graphkitd/protocol.ts";
 import { accentColor, CREATE_VIEWPOINT_FILTER, isViewId, viewTitle, type ViewId } from "../catalog.ts";
-import { forwardCaidCall } from "./caid-call.ts";
+import { forwardGraphkitdCall } from "./graphkitd-call.ts";
 import { viewErrorDocument, webviewDocument } from "./html.ts";
 import { activeEditorPath } from "./active-file.ts";
-import { connectedCaid, locateOpenWorkspace, onLiveWorkspaceCacheClear, type ConnectedCaid } from "./live-workspace.ts";
+import { connectedGraphkitd, locateOpenWorkspace, onLiveWorkspaceCacheClear, type ConnectedGraphkitd } from "./live-workspace.ts";
 import { PROBLEMS_COMMAND } from "./lifecycle-core.ts";
 import { notePathOf, trustedFile } from "./open-note.ts";
 import { studioPanelKey } from "./route.ts";
 
-/** Views that read the running caid. Fixture-only views stay out of this set. */
-const CAID_VIEWS = new Set([
+/** Views that read the running graphkitd. Fixture-only views stay out of this set. */
+const GRAPHKITD_VIEWS = new Set([
   "ingest",
   "domains",
   "relation-vocabulary",
@@ -46,7 +46,7 @@ const activeListeners = new Set<(activeId: string | undefined) => void>();
 const writeListeners = new Set<() => void>();
 let currentActiveId: string | undefined;
 
-/** Invalidate cached caid sessions on every open panel. */
+/** Invalidate cached graphkitd sessions on every open panel. */
 export function resetPanelSessions(): void {
   for (const session of panelSessions) session.reset();
 }
@@ -73,10 +73,10 @@ export function onActivePanelChange(listener: (activeId: string | undefined) => 
 }
 
 /**
- * Called after a view's write to caid succeeded, such as marking notifications seen or deciding a
+ * Called after a view's write to graphkitd succeeded, such as marking notifications seen or deciding a
  * review item, so the side panel can read its counts again (FEAT-062).
  */
-export function onCaidWrite(listener: () => void): () => void {
+export function onGraphkitdWrite(listener: () => void): () => void {
   writeListeners.add(listener);
   return () => {
     writeListeners.delete(listener);
@@ -96,7 +96,7 @@ export function clearOpenViews(): void {
 export function broadcastAccent(accent: string | undefined): void {
   for (const panel of openPanels.values()) {
     try {
-      void panel.webview.postMessage({ type: "cai-accent", accent });
+      void panel.webview.postMessage({ type: "corpdex-accent", accent });
     } catch {
       // Panel disposed.
     }
@@ -140,7 +140,7 @@ export function openStudioView(
       return;
     }
     const title = studioTabTitle(viewId, routedDomain, domainTitle);
-    const panel = vscode.window.createWebviewPanel("cai.view", title, vscode.ViewColumn.Active, {
+    const panel = vscode.window.createWebviewPanel("corpdex.view", title, vscode.ViewColumn.Active, {
       enableScripts: true,
       retainContextWhenHidden: retainsContext(viewId),
       localResourceRoots: [context.extensionUri],
@@ -152,13 +152,13 @@ export function openStudioView(
     const starts = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
     const session = openSession(starts);
     panelSessions.add(session);
-    const reads = CAID_VIEWS.has(viewId);
+    const reads = GRAPHKITD_VIEWS.has(viewId);
     if (reads) void session.get();
     const listener = panel.webview.onDidReceiveMessage((message: unknown) => {
       if (isOpenNote(message)) return openNote(session, starts, message);
       if (isOpenView(message)) return openFromView(context, message.view, message.filter);
       if (isShowProblems(message)) return showProblems();
-      return answerCaid(panel, reads ? session : undefined, message);
+      return answerGraphkitd(panel, reads ? session : undefined, message);
     });
     context.subscriptions.push(listener);
     const viewStateListener = panel.onDidChangeViewState?.((event) => {
@@ -212,18 +212,18 @@ function studioTabTitle(viewId: ViewId, domainId: string | undefined, domainTitl
 }
 
 interface SessionHandle {
-  get: () => Promise<ConnectedCaid | undefined>;
+  get: () => Promise<ConnectedGraphkitd | undefined>;
   reset: () => void;
 }
 
 /** Read the shared session. Read again when the previous read missed or was reset. */
 function openSession(starts: readonly string[]): SessionHandle {
-  let pending: Promise<ConnectedCaid | undefined> | undefined;
+  let pending: Promise<ConnectedGraphkitd | undefined> | undefined;
   return {
     get() {
       if (pending) return pending;
-      let run: Promise<ConnectedCaid | undefined>;
-      run = connectedCaid(starts, activeEditorPath())
+      let run: Promise<ConnectedGraphkitd | undefined>;
+      run = connectedGraphkitd(starts, activeEditorPath())
         .catch(() => undefined)
         .then((live) => {
           if (pending === run && !live) pending = undefined;
@@ -238,7 +238,7 @@ function openSession(starts: readonly string[]): SessionHandle {
   };
 }
 
-/** Open a note from the connected workspace, or from the open folder when caid is down. A node id needs caid. */
+/** Open a note from the connected workspace, or from the open folder when graphkitd is down. A node id needs graphkitd. */
 async function openNote(
   session: SessionHandle,
   starts: readonly string[],
@@ -250,14 +250,14 @@ async function openNote(
     if ("path" in message) {
       path = message.path;
     } else {
-      const answer = await forwardCaidCall(live, "GET", `/node/${encodeURIComponent(message.node)}`, undefined);
+      const answer = await forwardGraphkitdCall(live, "GET", `/node/${encodeURIComponent(message.node)}`, undefined);
       path = answer.kind === "ok" ? notePathOf(answer.body) : undefined;
       if (!path) {
         void vscode.window.showWarningMessage(
           answer.kind === "timeout"
-            ? `caid did not respond in time. The note of ${message.node} did not open.`
+            ? `graphkitd did not respond in time. The note of ${message.node} did not open.`
             : answer.down
-              ? `caid is down. The note of ${message.node} did not open.`
+              ? `graphkitd is down. The note of ${message.node} did not open.`
               : `${message.node} has no note in the vault.`,
         );
         return;
@@ -286,28 +286,28 @@ async function openReadOnly(path: string): Promise<void> {
   }
 }
 
-async function answerCaid(
+async function answerGraphkitd(
   panel: vscode.WebviewPanel,
   session: SessionHandle | undefined,
   message: unknown,
 ): Promise<void> {
-  if (!isCaidCall(message)) return;
+  if (!isGraphkitdCall(message)) return;
   try {
     const live = session ? await session.get() : undefined;
-    let result = await forwardCaidCall(live, message.method, message.path, message.body);
-    // Only reset and retry when caid was actually unreachable; never reset on timeout or blocked path.
+    let result = await forwardGraphkitdCall(live, message.method, message.path, message.body);
+    // Only reset and retry when graphkitd was actually unreachable; never reset on timeout or blocked path.
     if (session && live && result.kind === "unreachable") {
       session.reset();
       const refreshed = await session.get();
       if (refreshed && refreshed.baseUrl !== live.baseUrl) {
-        result = await forwardCaidCall(refreshed, message.method, message.path, message.body);
+        result = await forwardGraphkitdCall(refreshed, message.method, message.path, message.body);
       }
     }
     if (result.kind === "ok" && message.method !== "GET") {
       for (const listener of writeListeners) listener();
     }
     await panel.webview.postMessage({
-      type: "cai-result",
+      type: "corpdex-result",
       id: message.id,
       kind: result.kind,
       down: result.down,
@@ -319,7 +319,7 @@ async function answerCaid(
   } catch (error) {
     try {
       await panel.webview.postMessage({
-        type: "cai-result",
+        type: "corpdex-result",
         id: message.id,
         kind: "host_error",
         down: false,

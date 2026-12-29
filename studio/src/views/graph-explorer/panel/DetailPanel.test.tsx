@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { forwardRef, useImperativeHandle, type ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { installCaidBridge, resetCaidBridge } from "../../../caid/browser.ts";
+import { installGraphkitdBridge, resetGraphkitdBridge } from "../../../graphkitd/browser.ts";
 import type { CanvasHandle, GraphCanvasProps } from "../canvas/GraphCanvas.tsx";
 import { FIXTURE, GATEWAY_ID, LEDGER_DB_ID, LEDGER_ID } from "../fixture.ts";
 import { initialExplorerState } from "../state.ts";
@@ -38,7 +38,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -50,7 +50,7 @@ function panel(): HTMLElement {
 function edgeTo(title: string): HTMLElement {
   const found = within(panel())
     .getAllByRole("button")
-    .find((button) => button.classList.contains("cai-edge-card") && button.textContent?.includes(title));
+    .find((button) => button.classList.contains("corpdex-edge-card") && button.textContent?.includes(title));
   if (!found) throw new Error(`no edge to ${title}`);
   return found;
 }
@@ -70,7 +70,7 @@ describe("Node detail panel", () => {
     render(<View initialNodeId={GATEWAY_ID} />);
     const aside = panel();
     expect(within(aside).getByRole("heading", { level: 2 }).textContent).toBe("Payments Gateway");
-    expect(aside.querySelector(".cai-detail-head .cai-id")).toBeNull();
+    expect(aside.querySelector(".corpdex-detail-head .corpdex-id")).toBeNull();
     expect(aside.textContent).toContain("Application · ");
     expect(within(aside).getByText("Confidence").nextElementSibling?.textContent).toMatch(/^\d\.\d\d$|^unknown$/);
     expect(within(aside).getByText("Outgoing · DEPENDS_ON")).toBeTruthy();
@@ -163,10 +163,10 @@ describe("Node detail panel", () => {
   // covers: AC-053.6
   it("AC-053.6 opens the node's note in the editor", () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     render(<View initialNodeId={GATEWAY_ID} />);
     fireEvent.click(within(panel()).getByRole("button", { name: OPEN_NOTE_LABEL }));
-    expect(postMessage).toHaveBeenCalledWith({ type: "cai-open-note", path: "vault/systems/payments-gateway.md" });
+    expect(postMessage).toHaveBeenCalledWith({ type: "corpdex-open-note", path: "vault/systems/payments-gateway.md" });
   });
 
   it("AC-053.6 says where the note opens when no editor is bound", () => {
@@ -207,7 +207,7 @@ describe("Node detail panel", () => {
     expect(names).not.toContain("Open in Graph explorer");
   });
 
-  it("reads the summary and edge evidence from caid on live data", async () => {
+  it("reads the summary and edge evidence from graphkitd on live data", async () => {
     const read = vi.fn(async (_method: string, path: string) =>
       path === "/model"
         ? { types: [], domains: [], relations: [], vocabulary: [] }

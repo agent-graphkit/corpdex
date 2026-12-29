@@ -1,18 +1,18 @@
 /* The change graph (FEAT-064): the drawing, then its edges as edge cards. */
 
-.cai-change-graph {
+.corpdex-change-graph {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 0;
 }
 
-.cai-change-graph-drawing {
+.corpdex-change-graph-drawing {
   display: flex;
   min-height: 240px;
 }
 
-.cai-change-edges {
+.corpdex-change-edges {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -21,28 +21,28 @@
   list-style: none;
 }
 
-.cai-change-edge {
+.corpdex-change-edge {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.cai-change-edge-from {
+.corpdex-change-edge-from {
   flex: none;
   max-width: 40%;
   overflow: hidden;
-  color: var(--cai-graph-text);
+  color: var(--corpdex-graph-text);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cai-change-edge > .cai-edge-card {
+.corpdex-change-edge > .corpdex-edge-card {
   flex: 1;
 }
 
-.cai-change-edge > .cai-graph-badge {
+.corpdex-change-edge > .corpdex-graph-badge {
   flex: none;
   font-family: var(--vscode-editor-font-family, monospace);
 }

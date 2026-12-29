@@ -77,7 +77,7 @@ function flowNode(id: string): HTMLElement {
 }
 
 function card(id: string): HTMLElement {
-  return flowNode(id).querySelector(".cai-node-card") as HTMLElement;
+  return flowNode(id).querySelector(".corpdex-node-card") as HTMLElement;
 }
 
 describe("GraphCanvas", () => {

@@ -22,7 +22,7 @@ export interface ReviewItem {
   path: string | null;
   /** An edge proposal can carry `retire: true` and, on a note link, `role` (FEAT-072). */
   proposal: Record<string, unknown> | null;
-  /** FEAT-059 detail. Optional so an older caid still renders. */
+  /** FEAT-059 detail. Optional so an older graphkitd still renders. */
   proposed_by?: string | null;
   recorded_at?: string | null;
   nodes?: ReviewNodeRef[];
@@ -31,7 +31,7 @@ export interface ReviewItem {
   follows?: { id: string; relation: string; direction: "out" | "in"; other: string }[];
   /** FEAT-060: the current item an edge or node proposal changes, with a note link's `role`. Null for a new item. */
   original?: Record<string, unknown> | null;
-  /** FEAT-069: the review batch that holds the item, or null for a single change. Optional so an older caid still renders. */
+  /** FEAT-069: the review batch that holds the item, or null for a single change. Optional so an older graphkitd still renders. */
   batch?: string | null;
 }
 

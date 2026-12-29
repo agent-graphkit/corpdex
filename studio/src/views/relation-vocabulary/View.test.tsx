@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { CaidUnreachableError } from "../../caid/browser.ts";
-import type { CaidCall } from "./caid.ts";
+import { GraphkitdUnreachableError } from "../../graphkitd/browser.ts";
+import type { GraphkitdCall } from "./graphkitd.ts";
 import { DEFAULT_NODE } from "./fixture.ts";
 import { View } from "./View.tsx";
 
@@ -53,7 +53,7 @@ describe("Relation vocabulary view", () => {
   it("runs impact through POST /graph/query", async () => {
     // covers: AC-036.24
     const calls: { method: string; path: string; body?: unknown }[] = [];
-    const call: CaidCall = async (method, path, body) => {
+    const call: GraphkitdCall = async (method, path, body) => {
       calls.push({ method, path, body });
       if (method === "GET" && path === "/model") return TERM_MODEL;
       if (method === "POST" && path === "/graph/query") {
@@ -74,34 +74,34 @@ describe("Relation vocabulary view", () => {
     expect(calls.every((item) => item.path === "/model" || item.path === "/graph/query")).toBe(true);
   });
 
-  it("shows fixture impact and a dashed target when caid is down", async () => {
+  it("shows fixture impact and a dashed target when graphkitd is down", async () => {
     // covers: AC-036.25
-    const call: CaidCall = () => Promise.reject(new CaidUnreachableError("caid is down"));
+    const call: GraphkitdCall = () => Promise.reject(new GraphkitdUnreachableError("graphkitd is down"));
     render(<View connection="probe" call={call} />);
     expect(await screen.findByText("Realtime Rails")).toBeTruthy();
-    expect(screen.getByText("caid is down. The rows are fixture data.")).toBeTruthy();
+    expect(screen.getByText("graphkitd is down. The rows are fixture data.")).toBeTruthy();
     const row = screen.getByText("Realtime Rails").closest("li");
     expect(row?.getAttribute("data-state")).toBe("target");
     expect((row as HTMLElement).style.outline).toContain("dashed");
   });
 
   it("keeps live catalog intact when impact query fails", async () => {
-    const call: CaidCall = async (method, path) => {
+    const call: GraphkitdCall = async (method, path) => {
       if (method === "GET" && path === "/model") return TERM_MODEL;
-      throw new CaidUnreachableError("impact call failed");
+      throw new GraphkitdUnreachableError("impact call failed");
     };
     render(<View connection="probe" call={call} />);
     expect((await screen.findAllByText("composition")).length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText("Impact node"), { target: { value: DEFAULT_NODE } });
     fireEvent.click(screen.getByRole("button", { name: "Run impact" }));
     expect(await screen.findByText("impact call failed")).toBeTruthy();
-    expect(screen.queryByText("caid is down. The rows are fixture data.")).toBeNull();
+    expect(screen.queryByText("graphkitd is down. The rows are fixture data.")).toBeNull();
     expect(screen.queryByText("Realtime Rails")).toBeNull();
   });
 
   it("says when no relation is unmapped", async () => {
     // covers: AC-036.26
-    const call: CaidCall = async () => TERM_MODEL;
+    const call: GraphkitdCall = async () => TERM_MODEL;
     render(<View connection="live" call={call} />);
     expect(await screen.findByText("No unmapped relations.")).toBeTruthy();
   });
@@ -109,7 +109,7 @@ describe("Relation vocabulary view", () => {
   it("does not call impact for a bad id", async () => {
     // covers: AC-036.27
     const calls: string[] = [];
-    const call: CaidCall = async (method, path) => {
+    const call: GraphkitdCall = async (method, path) => {
       calls.push(`${method} ${path}`);
       if (path === "/model") return TERM_MODEL;
       throw new Error(`unexpected ${method} ${path}`);
@@ -124,14 +124,14 @@ describe("Relation vocabulary view", () => {
 
   it("shows LoadingState while the catalog loads", () => {
     // covers: AC-036.28
-    const call: CaidCall = () => new Promise(() => undefined);
+    const call: GraphkitdCall = () => new Promise(() => undefined);
     render(<View connection="live" call={call} />);
     expect(screen.getByText("Loading relation vocabulary")).toBeTruthy();
   });
 
   it("shows ErrorState when the catalog load fails", async () => {
     // covers: AC-036.29
-    const call: CaidCall = () => Promise.reject(new Error("The model is invalid."));
+    const call: GraphkitdCall = () => Promise.reject(new Error("The model is invalid."));
     render(<View connection="live" call={call} />);
     expect(await screen.findByRole("heading", { name: "Relation vocabulary did not load" })).toBeTruthy();
     expect(screen.getByText("The model is invalid.")).toBeTruthy();
@@ -139,7 +139,7 @@ describe("Relation vocabulary view", () => {
 
   it("shows EmptyState when the catalog is empty", async () => {
     // covers: AC-036.30
-    const call: CaidCall = async () => ({ domains: [], types: [], relations: [], unmapped: [], vocabulary: [] });
+    const call: GraphkitdCall = async () => ({ domains: [], types: [], relations: [], unmapped: [], vocabulary: [] });
     render(<View connection="live" call={call} />);
     expect(await screen.findByRole("heading", { name: "No relation catalog" })).toBeTruthy();
   });
@@ -147,7 +147,7 @@ describe("Relation vocabulary view", () => {
   it("sends direction dependencies", async () => {
     // covers: AC-036.31
     const calls: { method: string; path: string; body?: unknown }[] = [];
-    const call: CaidCall = async (method, path, body) => {
+    const call: GraphkitdCall = async (method, path, body) => {
       calls.push({ method, path, body });
       if (path === "/model") return TERM_MODEL;
       return { rows: [] };

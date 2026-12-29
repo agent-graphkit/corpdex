@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Starts the installed cai-mcp for the CAI Claude Code plugin (FEAT-076). Node only, no dependencies.
-// Claude Code passes the plugin settings as CAI_PLUGIN_WORKSPACE and CAI_PLUGIN_PROFILE, and the
-// project folder as CLAUDE_PROJECT_DIR. stdio is inherited: cai-mcp speaks MCP to Claude Code directly.
+// Starts the installed corpdex-mcp for the Corpdex Claude Code plugin (FEAT-076). Node only, no dependencies.
+// Claude Code passes the plugin settings as CORPDEX_PLUGIN_WORKSPACE and CORPDEX_PLUGIN_PROFILE, and the
+// project folder as CLAUDE_PROJECT_DIR. stdio is inherited: corpdex-mcp speaks MCP to Claude Code directly.
 import { spawn } from "node:child_process";
 import { accessSync, constants, existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const INSTALL_HINT = "Install the CAI engine: npm install -g @benvdbergh/cai";
+export const INSTALL_HINT = "Install the Corpdex engine: npm install -g @benvdbergh/corpdex";
 
 /** A setting's value, or undefined when it is empty or still an unresolved `${...}` reference. */
 export function setting(value) {
@@ -17,11 +17,11 @@ export function setting(value) {
   return trimmed;
 }
 
-/** The cai-mcp arguments and the working folder for an environment. */
+/** The corpdex-mcp arguments and the working folder for an environment. */
 export function launchArgs(env) {
   const args = [];
-  const workspace = setting(env.CAI_PLUGIN_WORKSPACE);
-  const profile = setting(env.CAI_PLUGIN_PROFILE);
+  const workspace = setting(env.CORPDEX_PLUGIN_WORKSPACE);
+  const profile = setting(env.CORPDEX_PLUGIN_PROFILE);
   if (workspace) args.push("--workspace", workspace);
   if (profile) args.push("--profile", profile);
   return { args, cwd: setting(env.CLAUDE_PROJECT_DIR) };
@@ -62,13 +62,13 @@ function quoteForCmd(value) {
 }
 
 /**
- * How to start the cai-mcp that was found. On Windows npm installs a `.cmd` shim, which Node starts
+ * How to start the corpdex-mcp that was found. On Windows npm installs a `.cmd` shim, which Node starts
  * only through cmd.exe. When the package script sits next to the shim, run it with this Node
- * instead, so stop signals reach cai-mcp itself.
+ * instead, so stop signals reach corpdex-mcp itself.
  */
 export function startPlan(command, args, platform = process.platform, execPath = process.execPath) {
   if (platform === "win32" && /\.(cmd|bat)$/i.test(command)) {
-    const script = join(dirname(command), "node_modules", "@benvdbergh", "cai", "dist", "mcp.js");
+    const script = join(dirname(command), "node_modules", "@benvdbergh", "corpdex", "dist", "mcp.js");
     if (existsSync(script)) return { file: execPath, args: [script, ...args], shell: false };
     return { file: [command, ...args].map(quoteForCmd).join(" "), args: [], shell: true };
   }
@@ -76,9 +76,9 @@ export function startPlan(command, args, platform = process.platform, execPath =
 }
 
 export function main(env = process.env) {
-  const command = findOnPath("cai-mcp", env);
+  const command = findOnPath("corpdex-mcp", env);
   if (!command) {
-    process.stderr.write(`cai-mcp is not on PATH. ${INSTALL_HINT}\n`);
+    process.stderr.write(`corpdex-mcp is not on PATH. ${INSTALL_HINT}\n`);
     process.exitCode = 1;
     return;
   }
@@ -96,7 +96,7 @@ export function main(env = process.env) {
     });
   }
   child.on("error", (error) => {
-    process.stderr.write(`cai-mcp did not start: ${error.message}\n`);
+    process.stderr.write(`corpdex-mcp did not start: ${error.message}\n`);
     process.exit(1);
   });
   child.on("exit", (code, signal) => {

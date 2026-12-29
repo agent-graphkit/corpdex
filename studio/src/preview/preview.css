@@ -55,18 +55,18 @@ body,
   margin: 0;
 }
 
-.cai-preview {
+.corpdex-preview {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   min-height: 100%;
 }
 
-.cai-preview-nav {
+.corpdex-preview-nav {
   background: var(--vscode-sideBar-background);
   color: var(--vscode-sideBar-foreground);
   border-right: 1px solid var(--vscode-panel-border, #1a1a1a);
 }
 
-.cai-preview-main {
+.corpdex-preview-main {
   padding: 16px;
 }

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CaidError, installCaidBridge, resetCaidBridge, type CaidCall } from "../../caid/browser.ts";
+import { GraphkitdError, installGraphkitdBridge, resetGraphkitdBridge, type GraphkitdCall } from "../../graphkitd/browser.ts";
 import { formatConfidence } from "../EdgeCard.tsx";
 import { readModelLabels } from "../model.ts";
 import { fromNodeRead, noteToOpen } from "./data.ts";
@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
   vi.unstubAllGlobals();
 });
 
@@ -96,18 +96,18 @@ const NODES: Record<string, unknown> = {
   },
 };
 
-function caid(nodes: Record<string, unknown> = NODES): CaidCall & ReturnType<typeof vi.fn> {
+function graphkitd(nodes: Record<string, unknown> = NODES): GraphkitdCall & ReturnType<typeof vi.fn> {
   return vi.fn(async (_method: string, path: string) => {
     if (path === "/model") return MODEL;
     const id = decodeURIComponent(path.replace(/^\/node\//, "").split("?")[0]!);
     const body = nodes[id];
-    if (!body) throw new CaidError(404, `There is no node ${id}.`);
+    if (!body) throw new GraphkitdError(404, `There is no node ${id}.`);
     return body;
-  }) as CaidCall & ReturnType<typeof vi.fn>;
+  }) as GraphkitdCall & ReturnType<typeof vi.fn>;
 }
 
 async function open(id = "AP-1", props: Partial<Parameters<typeof NodeDetailPanel>[0]> = {}) {
-  const call = props.call ?? caid();
+  const call = props.call ?? graphkitd();
   render(<NodeDetailPanel nodeId={id} call={call} onClose={() => undefined} {...props} />);
   await screen.findByRole("heading", { level: 2 });
   // Let the panel's mount effects and the snippet's layout settle before the test clicks.
@@ -120,7 +120,7 @@ function panel(): HTMLElement {
 }
 
 function edgeRow(title: string): HTMLElement {
-  return within(panel()).getAllByRole("button").find((b) => b.classList.contains("cai-edge-card") && b.textContent?.includes(title))!;
+  return within(panel()).getAllByRole("button").find((b) => b.classList.contains("corpdex-edge-card") && b.textContent?.includes(title))!;
 }
 
 describe("Shared detail panel", () => {
@@ -141,7 +141,7 @@ describe("Shared detail panel", () => {
   // covers: AC-063.2
   it("AC-063.2 says target and the deprecated status in text", async () => {
     await open();
-    const marks = [...panel().querySelectorAll(".cai-detail-title .cai-graph-badge")].map((el) => el.textContent);
+    const marks = [...panel().querySelectorAll(".corpdex-detail-title .corpdex-graph-badge")].map((el) => el.textContent);
     expect(marks).toEqual(["target", "deprecated"]);
   });
 
@@ -189,7 +189,7 @@ describe("Shared detail panel", () => {
   });
 
   // covers: AC-063.14
-  it("AC-063.14 says the evidence is not available when caid sends none", async () => {
+  it("AC-063.14 says the evidence is not available when graphkitd sends none", async () => {
     await open();
     fireEvent.click(within(panel()).getByRole("button", { name: "Details of TALKS_TO from Legacy box" }));
     expect(screen.getByText(EVIDENCE_NOT_AVAILABLE)).toBeTruthy();
@@ -198,29 +198,29 @@ describe("Shared detail panel", () => {
   // covers: AC-063.7
   it("AC-063.7 opens the explorer's local view of the node from another view", async () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     await open();
     fireEvent.click(within(panel()).getByRole("button", { name: "Open in Graph explorer" }));
-    expect(postMessage).toHaveBeenCalledWith({ type: "cai-open-view", view: "graph-explorer", filter: "AP-1" });
+    expect(postMessage).toHaveBeenCalledWith({ type: "corpdex-open-view", view: "graph-explorer", filter: "AP-1" });
   });
 
   // covers: AC-063.9
   it("AC-063.9 opens the primary note, and asks which note when there is no primary", async () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     const noPrimary = structuredClone(NODES) as Record<string, { notes: { role: string | null }[] }>;
     for (const note of noPrimary["AP-1"]!.notes) note.role = null;
 
     await open();
     fireEvent.click(within(panel()).getByRole("button", { name: "Open note" }));
-    expect(postMessage).toHaveBeenLastCalledWith({ type: "cai-open-note", path: "vault/systems/ticketing.md" });
+    expect(postMessage).toHaveBeenLastCalledWith({ type: "corpdex-open-note", path: "vault/systems/ticketing.md" });
     cleanup();
 
-    await open("AP-1", { call: caid(noPrimary) });
+    await open("AP-1", { call: graphkitd(noPrimary) });
     fireEvent.click(within(panel()).getByRole("button", { name: "Open note" }));
     const pick = screen.getByRole("region", { name: PICK_NOTE });
     fireEvent.click(within(pick).getByRole("button", { name: "vault/systems/ops.md" }));
-    expect(postMessage).toHaveBeenLastCalledWith({ type: "cai-open-note", path: "vault/systems/ops.md" });
+    expect(postMessage).toHaveBeenLastCalledWith({ type: "corpdex-open-note", path: "vault/systems/ops.md" });
   });
 
   // covers: AC-063.10
@@ -245,22 +245,22 @@ describe("Shared detail panel", () => {
 
   it("shows a node's ID only when the node has no title (02 · node IDs)", async () => {
     await open();
-    expect(panel().querySelector(".cai-detail-head .cai-id")).toBeNull();
+    expect(panel().querySelector(".corpdex-detail-head .corpdex-id")).toBeNull();
     cleanup();
     const untitled = { ...(NODES["TM-1"] as Record<string, unknown>), node: { ...(NODES["TM-1"] as { node: object }).node, id: "TM-9", title: "" } };
-    await open("TM-9", { call: caid({ "TM-9": untitled }) });
-    expect(screen.getByRole("heading", { level: 2 }).querySelector(".cai-id")?.textContent).toBe("TM-9");
+    await open("TM-9", { call: graphkitd({ "TM-9": untitled }) });
+    expect(screen.getByRole("heading", { level: 2 }).querySelector(".corpdex-id")?.textContent).toBe("TM-9");
   });
 
   // covers: AC-063.12
-  it("AC-063.12 shows the ID of a node caid does not find and says it is not in the graph", async () => {
-    render(<NodeDetailPanel nodeId="AP-404" call={caid()} onClose={() => undefined} />);
+  it("AC-063.12 shows the ID of a node graphkitd does not find and says it is not in the graph", async () => {
+    render(<NodeDetailPanel nodeId="AP-404" call={graphkitd()} onClose={() => undefined} />);
     expect(await screen.findByText(NOT_IN_GRAPH)).toBeTruthy();
     expect(panel().textContent).toContain("AP-404");
   });
 
   // covers: AC-063.13
-  it("AC-063.13 names the other end by caid's type label, else the model's label, else the type name", async () => {
+  it("AC-063.13 names the other end by graphkitd's type label, else the model's label, else the type name", async () => {
     await open();
     expect(edgeRow("Cloud").textContent).toContain("Cloud platform · Systems and applications");
     expect(edgeRow("Ferry operations").textContent).toContain("Team · Organization");
@@ -281,12 +281,12 @@ describe("Shared detail panel", () => {
   it("AC-063.17 shows a loading state, then an error state with a retry that loads again", async () => {
     let fail = true;
     const call = vi.fn(async (_method: string, path: string) => {
-      if (fail) throw new CaidError(500, "caid broke.");
+      if (fail) throw new GraphkitdError(500, "graphkitd broke.");
       return path === "/model" ? MODEL : NODES["AP-1"];
     });
     render(<NodeDetailPanel nodeId="AP-1" call={call} onClose={() => undefined} />);
     expect(screen.getByRole("status").textContent).toContain("Loading the node.");
-    expect(await screen.findByText("caid broke.")).toBeTruthy();
+    expect(await screen.findByText("graphkitd broke.")).toBeTruthy();
     fail = false;
     fireEvent.click(screen.getByRole("button", { name: /^Try again/ }));
     expect(await screen.findByRole("heading", { level: 2, name: "Ticketing portal" })).toBeTruthy();
@@ -373,8 +373,8 @@ describe("current links (FEAT-074)", () => {
   });
 
   // covers: AC-074.7
-  it("AC-074.7 asks caid for current links, lists only those, and shows the replaced edge's ID without a link", async () => {
-    const call = caid({ "AP-5": moved(null) });
+  it("AC-074.7 asks graphkitd for current links, lists only those, and shows the replaced edge's ID without a link", async () => {
+    const call = graphkitd({ "AP-5": moved(null) });
     await open("AP-5", { call });
     const reads = call.mock.calls.map((args: unknown[]) => String(args[1])).filter((path: string) => path.startsWith("/node/AP-5"));
     expect(reads.length).toBeGreaterThan(0);

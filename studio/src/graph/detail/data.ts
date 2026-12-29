@@ -2,7 +2,7 @@
  * What the shared detail panel shows (FEAT-063), and the adapter from `GET /node/{id}` with
  * `GET /model`. The Graph explorer builds the same shape from its own graph.
  */
-import { CaidError, type CaidCall } from "../../caid/browser.ts";
+import { GraphkitdError, type GraphkitdCall } from "../../graphkitd/browser.ts";
 import { readModelLabels, termOf, toNodeView, type EdgeView, type ModelLabels, type NodeView } from "../model.ts";
 
 export type Direction = "out" | "in";
@@ -158,18 +158,18 @@ export function nodeReadPath(id: string, options: { include_working?: boolean; i
 export type NodeDetailLoad = { found: true; detail: NodeDetail } | { found: false; id: string };
 
 /**
- * Read one node for the panel: `GET /node/{id}` and `GET /model` side by side. A node caid does
+ * Read one node for the panel: `GET /node/{id}` and `GET /model` side by side. A node graphkitd does
  * not find is not an error: the panel says so (AC-063.12).
  */
 export async function loadNodeDetail(
-  call: CaidCall,
+  call: GraphkitdCall,
   id: string,
   options: { include_working?: boolean; include_target?: boolean } = {},
 ): Promise<NodeDetailLoad> {
   const [model, read] = await Promise.all([
     call("GET", "/model"),
     call("GET", nodeReadPath(id, options)).catch((error: unknown) => {
-      if (error instanceof CaidError && error.status === 404) return null;
+      if (error instanceof GraphkitdError && error.status === 404) return null;
       throw error;
     }),
   ]);

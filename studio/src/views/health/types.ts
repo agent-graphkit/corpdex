@@ -1,5 +1,5 @@
-import type { CaidCall } from "../../caid/browser.ts";
-import type { ConnectionMode } from "../../ui/useCaidLoad.ts";
+import type { GraphkitdCall } from "../../graphkitd/browser.ts";
+import type { ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 
 export type HealthBand = "ok" | "warn" | "fail";
 
@@ -43,7 +43,7 @@ export type AgentContextUse = {
 
 export type HealthSnapshot = {
   lastCheck: string;
-  /** The weighted workspace score caid computed; the view computes one from the checks when absent. */
+  /** The weighted workspace score graphkitd computed; the view computes one from the checks when absent. */
   score?: number;
   coreNodes: number;
   confirmedEdges: number;
@@ -52,15 +52,15 @@ export type HealthSnapshot = {
   byDomain: ScoreRow[];
   trend: number[];
   checks: HealthCheck[];
-  /** Left out when caid does not report it. It is no part of the score. */
+  /** Left out when graphkitd does not report it. It is no part of the score. */
   agentContext?: AgentContextUse;
 };
 
 export type ViewProps = {
   snapshot?: HealthSnapshot | null;
   /** A caller for tests. The extension host forwards the call when this is omitted. */
-  call?: CaidCall;
-  /** Used when no snapshot is given: `offline` shows the sample; the default reads `GET /health` and falls back when caid is down. */
+  call?: GraphkitdCall;
+  /** Used when no snapshot is given: `offline` shows the sample; the default reads `GET /health` and falls back when graphkitd is down. */
   connection?: ConnectionMode;
   status?: "loading" | "error" | "ready";
   errorDetail?: string;

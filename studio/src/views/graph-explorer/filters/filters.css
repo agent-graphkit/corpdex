@@ -118,14 +118,14 @@
 }
 
 .graph-filters-chip[aria-pressed="true"] {
-  border-color: var(--cai-highlight, var(--vscode-focusBorder));
+  border-color: var(--corpdex-highlight, var(--vscode-focusBorder));
   color: var(--vscode-foreground);
-  background: color-mix(in srgb, var(--cai-highlight, var(--vscode-focusBorder)) 20%, transparent);
+  background: color-mix(in srgb, var(--corpdex-highlight, var(--vscode-focusBorder)) 20%, transparent);
 }
 
 .graph-filters button:focus-visible,
 .graph-filters input:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: 1px;
 }
 
@@ -137,7 +137,7 @@
 }
 
 .graph-filters-field input[type="range"] {
-  accent-color: var(--cai-highlight, var(--vscode-focusBorder));
+  accent-color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .graph-filters-asof {
@@ -234,7 +234,7 @@
   min-height: 0;
 }
 
-.graph-filters .cai-button:disabled {
+.graph-filters .corpdex-button:disabled {
   opacity: 0.5;
 }
 

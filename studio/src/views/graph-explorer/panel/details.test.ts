@@ -89,7 +89,7 @@ describe("Explorer data for the shared detail panel", () => {
     expect(nodeDetails(GRAPH, GRAPH, "missing")).toBeNull();
   });
 
-  it("adds the summary, edge evidence and the primary note from caid's node read, keeping the filtered edges", () => {
+  it("adds the summary, edge evidence and the primary note from graphkitd's node read, keeping the filtered edges", () => {
     const base = nodeDetails(GRAPH, GRAPH, "A")!;
     const read: NodeDetail = {
       ...base,

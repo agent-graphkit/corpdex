@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { installCaidBridge, resetCaidBridge } from "../../caid/browser.ts";
+import { installGraphkitdBridge, resetGraphkitdBridge } from "../../graphkitd/browser.ts";
 import { AGNOSTIC_REPORT, EMPTY_REPORT, FIXTURE } from "./fixture.ts";
 import { headlines } from "./types.ts";
 import { View } from "./View.tsx";
 
-/** caid's answers for the detail panel: the model and one node read. */
+/** graphkitd's answers for the detail panel: the model and one node read. */
 const nodeCall = vi.fn(async (_method: string, path: string): Promise<unknown> => {
   if (path === "/model") return { domains: [{ id: "systems", title: "Systems and applications" }], types: [{ name: "App", label: "Application" }], relations: [], vocabulary: [] };
   return {
@@ -23,7 +23,7 @@ function strongText(label: string): string {
 
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
 });
 
 describe("Completeness view", () => {
@@ -43,10 +43,10 @@ describe("Completeness view", () => {
     render(<View />);
     const ok = screen.getByRole("button", { name: "Epic, Reaches a Theme: 19 of 27, ok" });
     expect(ok.textContent).toContain("19/27");
-    expect(ok.classList.contains("cai-band-ok")).toBe(true);
+    expect(ok.classList.contains("corpdex-band-ok")).toBe(true);
     const warn = screen.getByRole("button", { name: "Epic, Has a Business case: 16 of 27, warn" });
     expect(warn.textContent).toContain("16/27");
-    expect(warn.classList.contains("cai-band-warn")).toBe(true);
+    expect(warn.classList.contains("corpdex-band-warn")).toBe(true);
   });
 
   it("leaves a cell empty when the type has no nodes", () => {
@@ -54,9 +54,9 @@ describe("Completeness view", () => {
     render(<View />);
     const empty = screen.getByRole("button", { name: "Initiative, Reaches a Goal: empty" });
     expect(empty.textContent).toContain("Empty");
-    expect(empty.classList.contains("cai-band-ok")).toBe(false);
-    expect(empty.classList.contains("cai-band-warn")).toBe(false);
-    expect(empty.classList.contains("cai-band-fail")).toBe(false);
+    expect(empty.classList.contains("corpdex-band-ok")).toBe(false);
+    expect(empty.classList.contains("corpdex-band-warn")).toBe(false);
+    expect(empty.classList.contains("corpdex-band-fail")).toBe(false);
     expect(empty.parentElement?.querySelector("a")).toBeNull();
   });
 
@@ -77,7 +77,7 @@ describe("Completeness view", () => {
     expect(caption?.textContent).toContain("flat domain counts its roots");
     const diagonal = screen.getByRole("button", { name: "Strategy and governance populated: 84%, ok" });
     expect(diagonal.textContent).toContain("84%");
-    expect(diagonal.classList.contains("cai-band-ok")).toBe(true);
+    expect(diagonal.classList.contains("corpdex-band-ok")).toBe(true);
     expect(screen.getAllByText("Organization").length).toBeGreaterThan(0);
     expect(screen.queryByText("Organisation")).toBeNull();
   });
@@ -92,7 +92,7 @@ describe("Completeness view", () => {
       name: "Customers and markets to Systems and applications linked: 4%, fail",
     });
     expect(cell.textContent).toContain("4%");
-    expect(cell.classList.contains("cai-band-fail")).toBe(true);
+    expect(cell.classList.contains("corpdex-band-fail")).toBe(true);
   });
 
   it("names a failing node on the jump link", async () => {
@@ -115,7 +115,7 @@ describe("Completeness view", () => {
       name: "Open failing nodes SEG-00000002-e5f6, Customers and markets to Systems and applications",
     });
     expect(matrix.getAttribute("href")).toContain("SEG-00000002-e5f6");
-    expect(matrix.closest("td")?.querySelector(".cai-band-fail")).toBeTruthy();
+    expect(matrix.closest("td")?.querySelector(".corpdex-band-fail")).toBeTruthy();
   });
 
   it("marks a broken trace and a complete trace", () => {
@@ -166,8 +166,8 @@ describe("Completeness view", () => {
     // covers: AC-044.13
     const onRetry = vi.fn();
     render(<View status="error" onRetry={onRetry} />);
-    expect(screen.getByRole("heading", { name: "caid is unreachable" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Try again: caid is unreachable" }));
+    expect(screen.getByRole("heading", { name: "graphkitd is unreachable" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again: graphkitd is unreachable" }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
@@ -200,26 +200,26 @@ describe("Completeness view", () => {
 
   it("asks the host to open a jump target and keeps the webview in place", async () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     render(<View call={nodeCall} />);
     const node = screen.getByRole("link", { name: "Open failing nodes APP-00000060-e5f6, Has a source link" });
     expect(fireEvent.click(node)).toBe(false);
     fireEvent.click(await screen.findByRole("button", { name: "Open in Graph explorer" }));
     expect(fireEvent.click(screen.getAllByRole("link", { name: "Open expectations.yaml" })[0]!)).toBe(false);
     expect(postMessage.mock.calls.map(([message]) => message)).toEqual([
-      { type: "cai-open-view", view: "graph-explorer", filter: "APP-00000060-e5f6" },
-      { type: "cai-open-note", path: "model/expectations.yaml" },
+      { type: "corpdex-open-view", view: "graph-explorer", filter: "APP-00000060-e5f6" },
+      { type: "corpdex-open-note", path: "model/expectations.yaml" },
     ]);
   });
 
   it("opens the Graph explorer, not the note, from the first failing node's Open in Graph explorer in VS Code", () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     render(<View call={nodeCall} />);
     const link = screen.getAllByRole("link", { name: /^Open in Graph explorer / })[0]!;
     const id = link.getAttribute("aria-label")!.replace("Open in Graph explorer ", "");
     expect(fireEvent.click(link)).toBe(false);
-    expect(postMessage).toHaveBeenCalledWith({ type: "cai-open-view", view: "graph-explorer", filter: id });
+    expect(postMessage).toHaveBeenCalledWith({ type: "corpdex-open-view", view: "graph-explorer", filter: id });
     expect(screen.queryByRole("complementary", { name: "Node details" })).toBeNull();
   });
 
@@ -251,7 +251,7 @@ describe("Completeness view", () => {
     expect(screen.getByRole("status").textContent).toContain("Realization candidates are noted for review.");
   });
 
-  it("reads the Gap lens from the gap named query when caid answers", async () => {
+  it("reads the Gap lens from the gap named query when graphkitd answers", async () => {
     // covers: AC-044.10
     const call = vi.fn(async () => ({
       rows: [

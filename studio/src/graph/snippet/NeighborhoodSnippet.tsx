@@ -5,9 +5,9 @@
  * the panel's edge rows stay the keyboard path through the neighbors.
  */
 import { useCallback, useMemo, useState, type ReactElement } from "react";
-import type { CaidCall } from "../../caid/browser.ts";
+import type { GraphkitdCall } from "../../graphkitd/browser.ts";
 import { ErrorState, LoadingState } from "../../ui/states.tsx";
-import { useCaidLoad } from "../../ui/useCaidLoad.ts";
+import { useGraphkitdLoad } from "../../ui/useGraphkitdLoad.ts";
 import type { ChangeSet } from "../change/model.ts";
 import { directionLabel, loadNodeDetail, type DetailEdge } from "../detail/data.ts";
 import { GraphCanvas } from "../flow/GraphCanvas.tsx";
@@ -28,7 +28,7 @@ export interface NeighborhoodSnippetProps {
   start: NodeView;
   /** The start node's direct edges, as the shared detail panel reads them. */
   edges: readonly DetailEdge[];
-  /** What the host view shows beyond caid's default read (AC-065.10). */
+  /** What the host view shows beyond graphkitd's default read (AC-065.10). */
   include?: Include;
   /** Opens the explorer's local view with the start node selected (AC-065.3, AC-055.4). */
   onOpenInExplorer(id: string): void;
@@ -73,17 +73,17 @@ function SnippetDrawing(props: { starts: readonly Neighborhood[]; change?: Chang
   }
 
   return (
-    <section className="cai-snippet" aria-label={summary}>
-      <div className="cai-snippet-head">
+    <section className="corpdex-snippet" aria-label={summary}>
+      <div className="corpdex-snippet-head">
         <h3>{SNIPPET_HEADING}</h3>
         {first ? (
-          <button type="button" className="cai-button" onClick={() => onOpenInExplorer(first.id)}>
+          <button type="button" className="corpdex-button" onClick={() => onOpenInExplorer(first.id)}>
             {OPEN_SNIPPET_IN_EXPLORER}
           </button>
         ) : null}
       </div>
       {snippet.edges.length === 0 ? (
-        <p className="cai-detail-empty">{SNIPPET_NO_EDGES}</p>
+        <p className="corpdex-detail-empty">{SNIPPET_NO_EDGES}</p>
       ) : (
         <GraphCanvas
           nodes={snippet.nodes}
@@ -97,10 +97,10 @@ function SnippetDrawing(props: { starts: readonly Neighborhood[]; change?: Chang
         />
       )}
       {snippet.groups.length > 0 ? (
-        <ul className="cai-snippet-groups" aria-label="Groups">
+        <ul className="corpdex-snippet-groups" aria-label="Groups">
           {snippet.groups.map((group) => (
             <li key={group.id}>
-              <button type="button" className="cai-detail-link" aria-expanded={group.unfolded} onClick={() => toggle(group.id)}>
+              <button type="button" className="corpdex-detail-link" aria-expanded={group.unfolded} onClick={() => toggle(group.id)}>
                 {`${group.unfolded ? "Fold" : "Unfold"} ${groupLabel(group)}`}
               </button>
             </li>
@@ -113,8 +113,8 @@ function SnippetDrawing(props: { starts: readonly Neighborhood[]; change?: Chang
 
 export interface NodeSnippetProps {
   nodeId: string;
-  /** How the snippet calls caid. Defaults to the extension host. */
-  call?: CaidCall;
+  /** How the snippet calls graphkitd. Defaults to the extension host. */
+  call?: GraphkitdCall;
   include?: Include;
   onOpenInExplorer(id: string): void;
 }
@@ -130,7 +130,7 @@ export interface ChangeSnippetProps {
   nodeIds: readonly string[];
   /** The proposed change, drawn in its change tone over the current edges (AC-065.8). */
   change?: ChangeSet;
-  call?: CaidCall;
+  call?: GraphkitdCall;
   include?: Include;
   onOpenInExplorer(id: string): void;
 }
@@ -142,11 +142,11 @@ export function ChangeSnippet(props: ChangeSnippetProps): ReactElement {
   const includeWorking = props.include?.include_working === true;
   const includeTarget = props.include?.include_target === true;
   const load = useCallback(
-    (caid: CaidCall) =>
-      Promise.all(key.split("\n").map((id) => loadNodeDetail(caid, id, { include_working: includeWorking, include_target: includeTarget }))),
+    (graphkitd: GraphkitdCall) =>
+      Promise.all(key.split("\n").map((id) => loadNodeDetail(graphkitd, id, { include_working: includeWorking, include_target: includeTarget }))),
     [key, includeWorking, includeTarget],
   );
-  const loaded = useCaidLoad({ connection: "live", call, load });
+  const loaded = useGraphkitdLoad({ connection: "live", call, load });
   const starts = useMemo(
     () => (loaded.data ?? []).flatMap((read): Neighborhood[] => (read.found ? [{ start: read.detail.node, edges: read.detail.edges }] : [])),
     [loaded.data],
@@ -154,22 +154,22 @@ export function ChangeSnippet(props: ChangeSnippetProps): ReactElement {
 
   if (loaded.status === "error") {
     return (
-      <section className="cai-snippet" aria-label={SNIPPET_HEADING}>
+      <section className="corpdex-snippet" aria-label={SNIPPET_HEADING}>
         <ErrorState title={SNIPPET_LOAD_FAILED} detail={loaded.detail} onRetry={loaded.reload} />
       </section>
     );
   }
   if (loaded.data === undefined) {
     return (
-      <section className="cai-snippet" aria-label={SNIPPET_HEADING}>
+      <section className="corpdex-snippet" aria-label={SNIPPET_HEADING}>
         <LoadingState label={SNIPPET_LOADING} />
       </section>
     );
   }
   if (starts.length === 0) {
     return (
-      <section className="cai-snippet" aria-label={SNIPPET_HEADING}>
-        <p className="cai-detail-empty">{SNIPPET_NOT_IN_GRAPH}</p>
+      <section className="corpdex-snippet" aria-label={SNIPPET_HEADING}>
+        <p className="corpdex-detail-empty">{SNIPPET_NOT_IN_GRAPH}</p>
       </section>
     );
   }

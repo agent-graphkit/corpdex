@@ -56,7 +56,7 @@
 }
 
 .org-stage:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: -2px;
 }
 
@@ -107,7 +107,7 @@
   color: var(--vscode-foreground);
   background: var(--vscode-editorWidget-background, var(--vscode-sideBar-background));
   border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, var(--vscode-contrastBorder, transparent)));
-  border-left: 4px solid var(--org-accent, var(--vscode-charts-purple, var(--cai-highlight, var(--vscode-focusBorder))));
+  border-left: 4px solid var(--org-accent, var(--vscode-charts-purple, var(--corpdex-highlight, var(--vscode-focusBorder))));
   overflow: hidden;
   transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
@@ -117,17 +117,17 @@
 }
 
 .org-card:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: 2px;
 }
 
 .org-card[aria-pressed="true"] {
-  border-color: var(--cai-highlight, var(--vscode-focusBorder));
-  border-left-color: var(--cai-highlight, var(--vscode-focusBorder));
-  box-shadow: 0 0 0 1px var(--cai-highlight, var(--vscode-focusBorder));
+  border-color: var(--corpdex-highlight, var(--vscode-focusBorder));
+  border-left-color: var(--corpdex-highlight, var(--vscode-focusBorder));
+  box-shadow: 0 0 0 1px var(--corpdex-highlight, var(--vscode-focusBorder));
   background: color-mix(
     in srgb,
-    var(--cai-highlight, var(--vscode-focusBorder)) 10%,
+    var(--corpdex-highlight, var(--vscode-focusBorder)) 10%,
     var(--vscode-editorWidget-background, var(--vscode-sideBar-background))
   );
 }
@@ -145,7 +145,7 @@
 }
 
 .org-card[aria-pressed="true"] .org-card-type {
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .org-card-title {
@@ -169,7 +169,7 @@
   text-overflow: ellipsis;
 }
 
-.org-card-sub .cai-id {
+.org-card-sub .corpdex-id {
   font-size: 11px;
 }
 
@@ -196,12 +196,12 @@
 }
 
 .org-card-toggle:hover {
-  border-color: var(--cai-highlight, var(--vscode-focusBorder));
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+  border-color: var(--corpdex-highlight, var(--vscode-focusBorder));
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .org-card-toggle:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: 1px;
 }
 
@@ -238,7 +238,7 @@
 }
 
 .org-camera-button:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .org-camera-zoom {
@@ -347,7 +347,7 @@
 }
 
 .org-panel-nav-row:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: -2px;
 }
 
@@ -360,6 +360,6 @@
 }
 
 .org-panel-owns-id {
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
   flex: none;
 }

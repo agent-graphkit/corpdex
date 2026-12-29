@@ -13,11 +13,11 @@ vi.mock("./process-commands.ts", async () => {
   return { ...actual, listProcessCommands: commands.list };
 });
 
-import { installCaidBridge, resetCaidBridge } from "../caid/browser.ts";
-import type { CaidMethod } from "../caid/protocol.ts";
+import { installGraphkitdBridge, resetGraphkitdBridge } from "../graphkitd/browser.ts";
+import type { GraphkitdMethod } from "../graphkitd/protocol.ts";
 import { FIXTURE_BANNER, View } from "../views/domains/View.tsx";
-import { forwardCaidCall } from "./caid-call.ts";
-import { connectedCaid } from "./live-workspace.ts";
+import { forwardGraphkitdCall } from "./graphkitd-call.ts";
+import { connectedGraphkitd } from "./live-workspace.ts";
 
 const temps: string[] = [];
 
@@ -39,7 +39,7 @@ const LIVE_MODEL = {
 
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
   vi.unstubAllGlobals();
   commands.list.mockReset();
   commands.list.mockImplementation(async () => []);
@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 function folder(withWorkspace: boolean): string {
-  const dir = mkdtempSync(join(tmpdir(), "cai-live-"));
+  const dir = mkdtempSync(join(tmpdir(), "corpdex-live-"));
   temps.push(dir);
   if (withWorkspace) writeFileSync(join(dir, "workspace.yaml"), "name: Example\n");
   return dir;
@@ -56,7 +56,7 @@ function folder(withWorkspace: boolean): string {
 function session(dir: string, port: number): void {
   mkdirSync(join(dir, ".state"), { recursive: true });
   writeFileSync(
-    join(dir, ".state", "caid.json"),
+    join(dir, ".state", "graphkitd.json"),
     JSON.stringify({ pid: process.pid, port, token: "abc123token", started_at: "2026-11-25T00:00:00.000Z" }),
   );
 }
@@ -79,14 +79,14 @@ describe("domains live session", () => {
           : { node: { id: "OU-11111111-2222", state: "baseline" }, notes: [], edges: [] };
       return { status: 200, text: async () => JSON.stringify(body) };
     });
-    installCaidBridge({
+    installGraphkitdBridge({
       postMessage(message) {
-        const call = message as { id: number; method: CaidMethod; path: string; body?: unknown };
-        void connectedCaid([open]).then(async (live) => {
-          const result = await forwardCaidCall(live, call.method, call.path, call.body);
+        const call = message as { id: number; method: GraphkitdMethod; path: string; body?: unknown };
+        void connectedGraphkitd([open]).then(async (live) => {
+          const result = await forwardGraphkitdCall(live, call.method, call.path, call.body);
           window.dispatchEvent(
             new MessageEvent("message", {
-              data: { type: "cai-result", id: call.id, down: result.down, status: result.status, body: result.body },
+              data: { type: "corpdex-result", id: call.id, down: result.down, status: result.status, body: result.body },
             }),
           );
         });

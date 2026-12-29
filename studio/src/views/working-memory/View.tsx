@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Meter, Notice, OfflineFixtureNotice, Page as StudioPage, Pill, Toolbar } from "../../ui/kit/index.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
-import { useCaidLoad, type ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import "./view.css";
 import {
   browserCall,
@@ -10,8 +10,8 @@ import {
   readPromote,
   readRemember,
   readWorkingList,
-  type CaidCall,
-} from "./caid.ts";
+  type GraphkitdCall,
+} from "./graphkitd.ts";
 import {
   fixtureEdges,
   fixtureItems,
@@ -30,10 +30,10 @@ const CORE_ID = /^[A-Za-z][A-Za-z0-9]*-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}$/;
 
 export interface ViewProps {
   /** A caller for tests. The extension host forwards the call when this is omitted. */
-  call?: CaidCall;
+  call?: GraphkitdCall;
   /** `offline` skips the probe. Tests use `live` with a caller. */
   connection?: ConnectionMode;
-  /** Level for promotion when caid is down. A live view shows the level `GET /working` returns. */
+  /** Level for promotion when graphkitd is down. A live view shows the level `GET /working` returns. */
   promoteLevel?: string;
 }
 
@@ -62,8 +62,8 @@ function priorityTone(priority: number | null): "ok" | "warn" {
 
 export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
   const fixture = useMemo<WorkingData | undefined>(() => (SAMPLES ? { items: fixtureItems(), edges: fixtureEdges() } : undefined), []);
-  const loadWorkspace = useCallback(async (run: CaidCall): Promise<WorkingData> => readWorkingList(await run("GET", "/working")), []);
-  const loaded = useCaidLoad<WorkingData>({
+  const loadWorkspace = useCallback(async (run: GraphkitdCall): Promise<WorkingData> => readWorkingList(await run("GET", "/working")), []);
+  const loaded = useGraphkitdLoad<WorkingData>({
     connection,
     call,
     load: loadWorkspace,
@@ -149,7 +149,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
         return;
       }
       if (!result.node_id) {
-        setNotice("caid did not return a node ID.");
+        setNotice("graphkitd did not return a node ID.");
         return;
       }
       if (result.outcome === "core") {
@@ -278,7 +278,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
     <StudioPage
       banner
       title="Working memory"
-      actions={<p className="cai-muted">Autonomy, promote to core: <span>{level}</span>. Ranked by priority.</p>}
+      actions={<p className="corpdex-muted">Autonomy, promote to core: <span>{level}</span>. Ranked by priority.</p>}
     >
       {loaded.status === "loading" ? <LoadingState label="Loading working memory" /> : null}
       {loaded.status === "error" ? (
@@ -286,7 +286,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
       ) : null}
       {loaded.status === "ready" ? (
         <>
-          <p className="cai-muted">
+          <p className="corpdex-muted">
             Free-form notes and links sit beside the typed core. Priority falls with age and rises with use. Nothing expires. A low-priority item ranks last.
           </p>
           {loaded.source === "fixture" ? <OfflineFixtureNotice /> : null}
@@ -295,8 +295,8 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
             <EmptyState title="No working items." detail="Add an item to record free-form knowledge." />
           ) : (
             <div className="work-scroll">
-              <table className="cai-list">
-                <caption className="cai-muted">Working nodes by priority</caption>
+              <table className="corpdex-list">
+                <caption className="corpdex-muted">Working nodes by priority</caption>
                 <thead>
                   <tr>
                     <th>Rank</th>
@@ -316,7 +316,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
                       <td>{item.id}</td>
                       <td>
                         <div>{item.title}</div>
-                        {item.label !== "" ? <div className="cai-muted">{item.label}</div> : null}
+                        {item.label !== "" ? <div className="corpdex-muted">{item.label}</div> : null}
                       </td>
                       <td>
                         <Meter
@@ -336,7 +336,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
                           <Toolbar>
                             <button
                               type="button"
-                              className="cai-button"
+                              className="corpdex-button"
                               onClick={() => {
                                 setDraft({ id: item.id, mode: "promote" });
                                 setNotice("");
@@ -346,7 +346,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
                             </button>
                             <button
                               type="button"
-                              className="cai-button"
+                              className="corpdex-button"
                               onClick={() => {
                                 setDraft({ id: item.id, mode: "merge" });
                                 setNotice("");
@@ -354,7 +354,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
                             >
                               Merge
                             </button>
-                            <button type="button" className="cai-button" onClick={() => void onArchive(item)}>
+                            <button type="button" className="corpdex-button" onClick={() => void onArchive(item)}>
                               Archive
                             </button>
                           </Toolbar>
@@ -375,38 +375,38 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
                 if (draft.mode === "promote") void onPromote(item);
                 else void onMerge(item);
               }}
-              className="cai-toolbar"
+              className="corpdex-toolbar"
             >
               {draft.mode === "promote" ? (
                 <>
                   <input
-                    className="cai-input"
+                    className="corpdex-input"
                     aria-label="Entity type"
                     value={typeName}
                     onChange={(event) => setTypeName(event.target.value)}
                     placeholder="Entity type"
                   />
                   <input
-                    className="cai-input"
+                    className="corpdex-input"
                     aria-label="Confidence"
                     value={confidence}
                     onChange={(event) => setConfidence(event.target.value)}
                     inputMode="decimal"
                   />
-                  <button type="submit" className="cai-button-primary">
+                  <button type="submit" className="corpdex-button-primary">
                     Promote item
                   </button>
                 </>
               ) : (
                 <>
                   <input
-                    className="cai-input"
+                    className="corpdex-input"
                     aria-label="Core node ID"
                     value={mergeId}
                     onChange={(event) => setMergeId(event.target.value)}
                     placeholder="APP-a1b2c3d4-e5f6"
                   />
-                  <button type="submit" className="cai-button-primary">
+                  <button type="submit" className="corpdex-button-primary">
                     Merge into core
                   </button>
                 </>
@@ -418,46 +418,46 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
               event.preventDefault();
               void onAdd();
             }}
-            className="cai-toolbar"
+            className="corpdex-toolbar"
           >
             <input
-              className="cai-input work-title"
+              className="corpdex-input work-title"
               aria-label="New working item"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Add a working item, for example: Vendor X renews in Q2"
             />
             <input
-              className="cai-input"
+              className="corpdex-input"
               aria-label="Label"
               value={label}
               onChange={(event) => setLabel(event.target.value)}
               placeholder="Label, for example preference"
             />
             <input
-              className="cai-input"
+              className="corpdex-input"
               aria-label="Relation"
               value={relation}
               onChange={(event) => setRelation(event.target.value)}
               placeholder="Relation, for example prefers"
             />
             <input
-              className="cai-input"
+              className="corpdex-input"
               aria-label="Relation target"
               value={target}
               onChange={(event) => setTarget(event.target.value)}
               placeholder="APP-a1b2c3d4-e5f6"
             />
-            <button type="submit" className="cai-button-primary">
+            <button type="submit" className="corpdex-button-primary">
               Add item
             </button>
           </form>
           <h2>Working edges</h2>
-          {edges.length === 0 ? <p className="cai-muted">No working edges.</p> : null}
+          {edges.length === 0 ? <p className="corpdex-muted">No working edges.</p> : null}
           {edges.length > 0 ? (
             <div className="work-scroll">
-              <table className="cai-list">
-                <caption className="cai-muted">Working edges</caption>
+              <table className="corpdex-list">
+                <caption className="corpdex-muted">Working edges</caption>
                 <thead>
                   <tr>
                     <th>From</th>
@@ -483,7 +483,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
               </table>
             </div>
           ) : null}
-          <p className="cai-muted">
+          <p className="corpdex-muted">
             A promotion candidate needs at least 2 evidence references and confidence 0.4. At level auto, a candidate at or above 0.85 is promoted with no review. A merge into a core node is never automatic. A working edge stays free text until both ends are core.
           </p>
         </>

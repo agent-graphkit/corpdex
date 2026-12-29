@@ -1,4 +1,4 @@
-/** The side panel's state before caid answers: the open workspace, if any, and no counts. */
+/** The side panel's state before graphkitd answers: the open workspace, if any, and no counts. */
 import type { SidebarState, SidebarWorkspace } from "./types.ts";
 
 export const NO_WORKSPACE: SidebarWorkspace = { name: "No workspace", path: "" };

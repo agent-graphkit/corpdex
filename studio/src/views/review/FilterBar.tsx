@@ -81,7 +81,7 @@ export function FilterBar({ items, filter, onChange }: FilterBarProps) {
           value={filter.text}
           onChange={(event) => onChange({ ...filter, text: event.target.value })}
         />
-        <button type="button" className="cai-button" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((v) => !v)}>
+        <button type="button" className="corpdex-button" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((v) => !v)}>
           + Filter
         </button>
       </div>
@@ -124,7 +124,7 @@ export function FilterBar({ items, filter, onChange }: FilterBarProps) {
               </div>
             ) : facet === "nodes" ? (
               <>
-                <input className="cai-input" aria-label="Find a node" placeholder="Find a node by name" value={nodeText} onChange={(e) => setNodeText(e.target.value)} />
+                <input className="corpdex-input" aria-label="Find a node" placeholder="Find a node by name" value={nodeText} onChange={(e) => setNodeText(e.target.value)} />
                 {list(
                   "nodes",
                   options.nodes.filter((o) => nodeText === "" || o.label.toLowerCase().includes(nodeText.toLowerCase()) || filter.nodes.includes(o.value)).slice(0, 12),

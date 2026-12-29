@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CaidCall } from "./browser.ts";
+import type { GraphkitdCall } from "./browser.ts";
 import { callOperation, operationRequest } from "./operations.ts";
 
-describe("typed caid operations", () => {
+describe("typed graphkitd operations", () => {
   it("fills path parameters and sends the rest as the body", () => {
     expect(operationRequest("viewpoints.run", { id: "cap map" })).toEqual({ method: "POST", path: "/viewpoints/cap%20map/run", body: {} });
     expect(operationRequest("viewpoints.save", { id: "cap-map", viewpoint: { title: "Capabilities" } })).toEqual({
@@ -17,7 +17,7 @@ describe("typed caid operations", () => {
   });
 
   it("calls through the view's caller", async () => {
-    const run = vi.fn<CaidCall>(async () => ({ viewpoints: [] }));
+    const run = vi.fn<GraphkitdCall>(async () => ({ viewpoints: [] }));
     const answer = await callOperation(run, "viewpoints.list");
     expect(run).toHaveBeenCalledWith("GET", "/viewpoints", undefined);
     expect(answer.viewpoints).toEqual([]);

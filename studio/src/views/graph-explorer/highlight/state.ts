@@ -31,7 +31,7 @@ export interface Highlight {
 export type HighlightState = Highlight | null;
 
 /**
- * `token` marks the answer to an asynchronous request, such as impact from caid. The explorer drops
+ * `token` marks the answer to an asynchronous request, such as impact from graphkitd. The explorer drops
  * it when that request is no longer the one waiting (see `analysis/state.ts`).
  */
 export type HighlightAction =

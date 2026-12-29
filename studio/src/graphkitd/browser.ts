@@ -1,14 +1,14 @@
-/** One caid caller for Studio views. The extension host forwards the call when the bridge is installed. */
-import { isCaidResult, type CaidMethod, type CaidResultMessage, type OpenNoteMessage, type OpenViewMessage, type ShowProblemsMessage } from "./protocol.ts";
+/** One graphkitd caller for Studio views. The extension host forwards the call when the bridge is installed. */
+import { isGraphkitdResult, type GraphkitdMethod, type GraphkitdResultMessage, type OpenNoteMessage, type OpenViewMessage, type ShowProblemsMessage } from "./protocol.ts";
 
-export type { CaidMethod };
+export type { GraphkitdMethod };
 
 /** Preview fallback when no extension host is present. */
-export const CAID_ORIGIN = "http://127.0.0.1:7421";
+export const GRAPHKITD_ORIGIN = "http://127.0.0.1:7421";
 
 const BRIDGE_MS = 20_000;
 
-export type CaidCall = (method: CaidMethod, path: string, body?: unknown) => Promise<unknown>;
+export type GraphkitdCall = (method: GraphkitdMethod, path: string, body?: unknown) => Promise<unknown>;
 
 export interface VsCodeApi {
   postMessage(message: unknown): void;
@@ -17,39 +17,39 @@ export interface VsCodeApi {
   setState?(state: unknown): void;
 }
 
-export class CaidError extends Error {
+export class GraphkitdError extends Error {
   readonly status: number;
-  /** The error body caid answered with, when there was one: `{error: {code, message, details?}}`. */
+  /** The error body graphkitd answered with, when there was one: `{error: {code, message, details?}}`. */
   readonly body?: unknown;
 
   constructor(status: number, message: string, body?: unknown) {
     super(message);
-    this.name = "CaidError";
+    this.name = "GraphkitdError";
     this.status = status;
     if (body !== undefined) this.body = body;
   }
 }
 
-export class CaidTimeoutError extends Error {
+export class GraphkitdTimeoutError extends Error {
   readonly elapsedMs?: number;
 
-  constructor(message = "caid did not respond in time.", elapsedMs?: number) {
+  constructor(message = "graphkitd did not respond in time.", elapsedMs?: number) {
     super(message);
-    this.name = "CaidTimeoutError";
+    this.name = "GraphkitdTimeoutError";
     this.elapsedMs = elapsedMs;
   }
 }
 
-export class CaidUnreachableError extends Error {
-  constructor(message = "caid is down") {
+export class GraphkitdUnreachableError extends Error {
+  constructor(message = "graphkitd is down") {
     super(message);
-    this.name = "CaidUnreachableError";
+    this.name = "GraphkitdUnreachableError";
   }
 }
 
-/** Only a verified unreachable error means caid is down. Timeouts, HTTP errors, and JS TypeErrors do not. */
-export function isCaidDown(error: unknown): boolean {
-  return error instanceof CaidUnreachableError;
+/** Only a verified unreachable error means graphkitd is down. Timeouts, HTTP errors, and JS TypeErrors do not. */
+export function isGraphkitdDown(error: unknown): boolean {
+  return error instanceof GraphkitdUnreachableError;
 }
 
 export function errorText(error: unknown): string {
@@ -73,7 +73,7 @@ let nextId = 1;
 const pending = new Map<number, Waiter>();
 
 /** Bind the webview to the extension host. Call this once, before a view loads. */
-export function installCaidBridge(next: VsCodeApi): void {
+export function installGraphkitdBridge(next: VsCodeApi): void {
   api = next;
   if (listening || typeof window === "undefined") return;
   listening = true;
@@ -81,9 +81,9 @@ export function installCaidBridge(next: VsCodeApi): void {
 }
 
 /** Drop the bridge. Tests call this between cases. */
-export function resetCaidBridge(): void {
+export function resetGraphkitdBridge(): void {
   api = undefined;
-  for (const waiter of pending.values()) waiter.reject(new CaidUnreachableError("caid is down"));
+  for (const waiter of pending.values()) waiter.reject(new GraphkitdUnreachableError("graphkitd is down"));
   pending.clear();
 }
 
@@ -102,30 +102,30 @@ function postOpen(message: OpenNoteMessage | OpenViewMessage | ShowProblemsMessa
  * The host refuses a file outside the vault root and the model root. False when no host is bound, as in the preview.
  */
 export function openVaultNote(path: string): boolean {
-  return postOpen({ type: "cai-open-note", path });
+  return postOpen({ type: "corpdex-open-note", path });
 }
 
 /** Ask the extension host to open the note that describes a node. */
 export function openNodeNote(node: string): boolean {
-  return postOpen({ type: "cai-open-note", node });
+  return postOpen({ type: "corpdex-open-note", node });
 }
 
 /** Ask the extension host to open another Studio view. The filter is a domain id or a viewpoint id. */
 export function openStudioView(view: string, filter?: string): boolean {
-  return postOpen(filter ? { type: "cai-open-view", view, filter } : { type: "cai-open-view", view });
+  return postOpen(filter ? { type: "corpdex-open-view", view, filter } : { type: "corpdex-open-view", view });
 }
 
 /** Ask the extension host to focus the Problems panel for one Health check. */
 export function showProblems(check: string): boolean {
-  return postOpen({ type: "cai-show-problems", check });
+  return postOpen({ type: "corpdex-show-problems", check });
 }
 
-export async function browserCall(method: CaidMethod, path: string, body?: unknown): Promise<unknown> {
+export async function browserCall(method: GraphkitdMethod, path: string, body?: unknown): Promise<unknown> {
   if (api) return bridgeCall(method, path, body);
   return directCall(method, path, body);
 }
 
-function bridgeCall(method: CaidMethod, path: string, body?: unknown): Promise<unknown> {
+function bridgeCall(method: GraphkitdMethod, path: string, body?: unknown): Promise<unknown> {
   const id = nextId++;
   const current = api;
   if (!current) return directCall(method, path, body);
@@ -133,8 +133,8 @@ function bridgeCall(method: CaidMethod, path: string, body?: unknown): Promise<u
     const timer = setTimeout(() => {
       pending.delete(id);
       reject(
-        new CaidTimeoutError(
-          `caid did not respond to ${method} ${path} within ${Math.round(BRIDGE_MS / 1000)}s.`,
+        new GraphkitdTimeoutError(
+          `graphkitd did not respond to ${method} ${path} within ${Math.round(BRIDGE_MS / 1000)}s.`,
           BRIDGE_MS,
         ),
       );
@@ -150,17 +150,17 @@ function bridgeCall(method: CaidMethod, path: string, body?: unknown): Promise<u
       },
     });
     try {
-      current.postMessage({ type: "cai-call", id, method, path, body });
+      current.postMessage({ type: "corpdex-call", id, method, path, body });
     } catch {
       pending.delete(id);
       clearTimeout(timer);
-      reject(new CaidUnreachableError("The extension host bridge is unavailable."));
+      reject(new GraphkitdUnreachableError("The extension host bridge is unavailable."));
     }
   });
 }
 
 function onBridgeMessage(event: MessageEvent): void {
-  if (!isCaidResult(event.data)) return;
+  if (!isGraphkitdResult(event.data)) return;
   const waiter = pending.get(event.data.id);
   if (!waiter) return;
   pending.delete(event.data.id);
@@ -171,50 +171,50 @@ function onBridgeMessage(event: MessageEvent): void {
   }
 }
 
-function settle(message: CaidResultMessage): unknown {
+function settle(message: GraphkitdResultMessage): unknown {
   if (message.kind === "timeout") {
-    throw new CaidTimeoutError(message.message ?? "caid did not respond in time.", message.elapsedMs);
+    throw new GraphkitdTimeoutError(message.message ?? "graphkitd did not respond in time.", message.elapsedMs);
   }
   if (message.kind === "unreachable" || message.kind === "no_session") {
-    throw new CaidUnreachableError(message.message ?? "caid is down");
+    throw new GraphkitdUnreachableError(message.message ?? "graphkitd is down");
   }
   if (message.kind === "blocked_path" || message.kind === "host_error") {
-    throw new CaidError(
+    throw new GraphkitdError(
       message.status,
       message.message ?? "The extension host could not complete the request.",
     );
   }
   if (message.kind === "http_error") {
-    throw new CaidError(
+    throw new GraphkitdError(
       message.status,
-      message.message ?? messageFromBody(message.body) ?? `caid answered ${message.status}.`,
+      message.message ?? messageFromBody(message.body) ?? `graphkitd answered ${message.status}.`,
       message.body,
     );
   }
   if (message.kind === "ok") {
     if (message.status >= 200 && message.status < 300) return message.body;
-    throw new CaidError(message.status, messageFromBody(message.body) ?? `caid answered ${message.status}.`, message.body);
+    throw new GraphkitdError(message.status, messageFromBody(message.body) ?? `graphkitd answered ${message.status}.`, message.body);
   }
-  if (message.down) throw new CaidUnreachableError(message.message ?? "caid is down");
+  if (message.down) throw new GraphkitdUnreachableError(message.message ?? "graphkitd is down");
   if (message.status < 200 || message.status >= 300) {
-    throw new CaidError(message.status, messageFromBody(message.body) ?? `caid answered ${message.status}.`, message.body);
+    throw new GraphkitdError(message.status, messageFromBody(message.body) ?? `graphkitd answered ${message.status}.`, message.body);
   }
   return message.body;
 }
 
 interface DirectHost {
-  __CAI_CAID__?: string;
-  __CAI_TOKEN__?: string;
+  __CORPDEX_GRAPHKITD__?: string;
+  __CORPDEX_TOKEN__?: string;
 }
 
-async function directCall(method: CaidMethod, path: string, body?: unknown): Promise<unknown> {
+async function directCall(method: GraphkitdMethod, path: string, body?: unknown): Promise<unknown> {
   const host = globalThis as DirectHost;
-  const origin = host.__CAI_CAID__ && host.__CAI_CAID__ !== "" ? host.__CAI_CAID__ : CAID_ORIGIN;
+  const origin = host.__CORPDEX_GRAPHKITD__ && host.__CORPDEX_GRAPHKITD__ !== "" ? host.__CORPDEX_GRAPHKITD__ : GRAPHKITD_ORIGIN;
   const headers: Record<string, string> = {
     accept: "application/json",
-    "cai-api-version": "1",
+    "graphkit-api-version": "1",
   };
-  if (host.__CAI_TOKEN__) headers.authorization = `Bearer ${host.__CAI_TOKEN__}`;
+  if (host.__CORPDEX_TOKEN__) headers.authorization = `Bearer ${host.__CORPDEX_TOKEN__}`;
   if (body !== undefined) headers["content-type"] = "application/json";
   let response: Response;
   try {
@@ -225,9 +225,9 @@ async function directCall(method: CaidMethod, path: string, body?: unknown): Pro
     });
   } catch (error) {
     if (isTimeoutError(error)) {
-      throw new CaidTimeoutError(`caid did not respond to ${method} ${path} in time.`);
+      throw new GraphkitdTimeoutError(`graphkitd did not respond to ${method} ${path} in time.`);
     }
-    throw new CaidUnreachableError(error instanceof Error && error.message !== "" ? error.message : "caid is down");
+    throw new GraphkitdUnreachableError(error instanceof Error && error.message !== "" ? error.message : "graphkitd is down");
   }
   const text = await response.text();
   let parsed: unknown = {};
@@ -235,10 +235,10 @@ async function directCall(method: CaidMethod, path: string, body?: unknown): Pro
     try {
       parsed = JSON.parse(text) as unknown;
     } catch {
-      throw new CaidError(response.status, `caid answered ${response.status} with a body that is not JSON.`);
+      throw new GraphkitdError(response.status, `graphkitd answered ${response.status} with a body that is not JSON.`);
     }
   }
-  if (!response.ok) throw new CaidError(response.status, messageFromBody(parsed) ?? `caid answered ${response.status}.`, parsed);
+  if (!response.ok) throw new GraphkitdError(response.status, messageFromBody(parsed) ?? `graphkitd answered ${response.status}.`, parsed);
   return parsed;
 }
 

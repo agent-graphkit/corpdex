@@ -12,7 +12,7 @@ import {
   type WheelEvent,
 } from "react";
 import { Id, Pill, SectionLabel } from "../../ui/kit/index.tsx";
-import { openVaultNote } from "./caid.ts";
+import { openVaultNote } from "./graphkitd.ts";
 import {
   assignments,
   childrenOf,
@@ -33,10 +33,10 @@ const ZOOM_STEP = 1.2;
 const PAN_STEP = 64;
 
 const TYPE_ACCENT_VARS = [
-  "var(--vscode-charts-purple, var(--cai-highlight, var(--vscode-focusBorder)))",
-  "var(--vscode-charts-blue, var(--cai-highlight, var(--vscode-focusBorder)))",
-  "var(--vscode-charts-green, var(--cai-highlight, var(--vscode-focusBorder)))",
-  "var(--vscode-charts-orange, var(--cai-highlight, var(--vscode-focusBorder)))",
+  "var(--vscode-charts-purple, var(--corpdex-highlight, var(--vscode-focusBorder)))",
+  "var(--vscode-charts-blue, var(--corpdex-highlight, var(--vscode-focusBorder)))",
+  "var(--vscode-charts-green, var(--corpdex-highlight, var(--vscode-focusBorder)))",
+  "var(--vscode-charts-orange, var(--corpdex-highlight, var(--vscode-focusBorder)))",
 ] as const;
 
 function targetStyle(state: NodeState): CSSProperties | undefined {
@@ -392,13 +392,13 @@ export function OrgChart({
 
             <div className="org-panel-actions" role="toolbar" aria-label="Unit actions">
               {directReports.length > 0 ? (
-                <button type="button" className="cai-button" onClick={() => onToggle(current.id)}>
+                <button type="button" className="corpdex-button" onClick={() => onToggle(current.id)}>
                   {currentOpen ? "Collapse" : "Expand"}
                 </button>
               ) : null}
               <button
                 type="button"
-                className="cai-button"
+                className="corpdex-button"
                 disabled={!current.notePath}
                 title={current.notePath || "No note linked to this unit."}
                 onClick={() => {
@@ -409,7 +409,7 @@ export function OrgChart({
               >
                 Open note
               </button>
-              <button type="button" className="cai-button" onClick={() => void copyId(current.id)}>
+              <button type="button" className="corpdex-button" onClick={() => void copyId(current.id)}>
                 Copy ID
               </button>
             </div>
@@ -421,9 +421,9 @@ export function OrgChart({
             <div className="org-panel-section">
               <SectionLabel as="h3">Owns (from other domains)</SectionLabel>
               {owns.length === 0 ? (
-                <p className="cai-muted">Nothing is assigned to this element.</p>
+                <p className="corpdex-muted">Nothing is assigned to this element.</p>
               ) : (
-                <ul className="cai-list">
+                <ul className="corpdex-list">
                   {owns.map((link) => (
                     <li key={`${link.fromId}-${link.relation}`} className="org-panel-owns-row">
                       <span className="org-panel-owns-id">
@@ -437,7 +437,7 @@ export function OrgChart({
             </div>
           </>
         ) : (
-          <p className="cai-muted">Select a unit on the chart to inspect its details.</p>
+          <p className="corpdex-muted">Select a unit on the chart to inspect its details.</p>
         )}
       </aside>
     </div>

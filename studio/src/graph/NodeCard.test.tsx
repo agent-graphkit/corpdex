@@ -25,7 +25,7 @@ const APP: NodeView = {
 const EDGE: EdgeView = { id: "E1", relation: "OWNED_BY", term: "assignment", from: "AP-1", to: "TM-1", layer: "core", state: "baseline", status: "active", confidence: 0.5 };
 
 function card(): HTMLElement {
-  return document.querySelector(".cai-node-card") as HTMLElement;
+  return document.querySelector(".corpdex-node-card") as HTMLElement;
 }
 
 describe("NodeCard", () => {
@@ -58,7 +58,7 @@ describe("NodeCard", () => {
         <NodeCard node={{ ...APP, id: "S", kind: "source" }} />
       </>,
     );
-    const shapes = [...document.querySelectorAll(".cai-node-card")].map((el) => el.getAttribute("data-shape"));
+    const shapes = [...document.querySelectorAll(".corpdex-node-card")].map((el) => el.getAttribute("data-shape"));
     expect(shapes).toEqual(["rounded", "square", "diamond"]);
   });
 
@@ -70,7 +70,7 @@ describe("NodeCard", () => {
         <NodeCard node={{ ...APP, id: "B", domain: "org", domainTitle: "Organization", typeLabel: "Team" }} />
       </>,
     );
-    const [a, b] = [...container.querySelectorAll<HTMLElement>(".cai-node-card")];
+    const [a, b] = [...container.querySelectorAll<HTMLElement>(".corpdex-node-card")];
     expect(a!.getAttribute("style")).toBeNull();
     expect(b!.getAttribute("style")).toBeNull();
     expect(a!.className).toBe(b!.className);
@@ -87,9 +87,9 @@ describe("NodeCard", () => {
         ))}
       </>,
     );
-    const cards = [...document.querySelectorAll(".cai-node-card")];
+    const cards = [...document.querySelectorAll(".corpdex-node-card")];
     expect(cards.map((el) => el.getAttribute("data-change"))).toEqual(tones);
-    expect(cards.map((el) => el.querySelector(".cai-graph-badge")?.textContent)).toEqual(tones);
+    expect(cards.map((el) => el.querySelector(".corpdex-graph-badge")?.textContent)).toEqual(tones);
   });
 
   it("is a named button when the host makes it one", () => {
@@ -104,10 +104,10 @@ describe("NodeCard", () => {
         <NodeCard node={{ ...APP, id: "F", status: null, badge: "chosen" }} size="full" />
       </>,
     );
-    const [compact, full] = [...document.querySelectorAll(".cai-node-card")];
+    const [compact, full] = [...document.querySelectorAll(".corpdex-node-card")];
     expect(compact!.getAttribute("aria-label")).toBe("Ticketing portal, Application, Systems and applications, unchanged, chosen");
-    expect([...compact!.querySelectorAll(".cai-graph-badge")].map((el) => el.textContent)).toEqual(["unchanged", "chosen"]);
-    expect(full!.querySelector(".cai-graph-badge")?.textContent).toBe("chosen");
+    expect([...compact!.querySelectorAll(".corpdex-graph-badge")].map((el) => el.textContent)).toEqual(["unchanged", "chosen"]);
+    expect(full!.querySelector(".corpdex-graph-badge")?.textContent).toBe("chosen");
   });
 
   it("says if a choice card is the one picked, and says nothing when it is not a choice", () => {
@@ -129,13 +129,13 @@ describe("EdgeCard", () => {
     const team: NodeView = { ...APP, id: "TM-1", title: "Ferry operations", typeLabel: "Team", domainTitle: "Organization" };
     render(<EdgeCard edge={{ ...EDGE, status: "proposed" }} other={team} direction="out" showConfidence onActivate={() => undefined} />);
     const button = screen.getByRole("button", { name: "OWNED_BY to Ferry operations, Team, Organization, proposed, confidence 0.50" });
-    expect(button.querySelector(".cai-edge-card-line")?.getAttribute("data-dashed")).toBe("true");
+    expect(button.querySelector(".corpdex-edge-card-line")?.getAttribute("data-dashed")).toBe("true");
   });
 
   it("draws a weak current edge with a solid line and no confidence unless asked", () => {
     render(<EdgeCard edge={{ ...EDGE, confidence: 0.2 }} />);
-    expect(document.querySelector(".cai-edge-card-line")?.getAttribute("data-dashed")).toBeNull();
-    expect(document.querySelector(".cai-edge-card")?.textContent).not.toContain("0.20");
+    expect(document.querySelector(".corpdex-edge-card-line")?.getAttribute("data-dashed")).toBeNull();
+    expect(document.querySelector(".corpdex-edge-card")?.textContent).not.toContain("0.20");
   });
 });
 

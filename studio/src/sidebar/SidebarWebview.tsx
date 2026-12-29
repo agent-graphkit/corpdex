@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from "react";
-import type { VsCodeApi } from "../caid/browser.ts";
+import type { VsCodeApi } from "../graphkitd/browser.ts";
 import { emptySidebarState } from "./model.ts";
 import { Sidebar } from "./Sidebar.tsx";
 import { isHostToSidebarMessage, type SidebarState, type SidebarToHostMessage } from "./types.ts";
@@ -42,7 +42,7 @@ export function SidebarWebview({ hostApi, initialState }: SidebarWebviewProps): 
       }
     }
     window.addEventListener("message", onMessage);
-    post({ type: "cai-sidebar-ready" });
+    post({ type: "corpdex-sidebar-ready" });
     return () => {
       window.removeEventListener("message", onMessage);
     };
@@ -53,15 +53,15 @@ export function SidebarWebview({ hostApi, initialState }: SidebarWebviewProps): 
       state={state}
       onOpenView={(viewId, options) => {
         post({
-          type: "cai-sidebar-open",
+          type: "corpdex-sidebar-open",
           viewId,
           domainId: options?.domainId,
           domainTitle: options?.domainTitle,
           filter: options?.filter,
         });
       }}
-      onSwitchWorkspace={() => post({ type: "cai-sidebar-switch-workspace" })}
-      onCreateViewpoint={() => post({ type: "cai-sidebar-create-viewpoint" })}
+      onSwitchWorkspace={() => post({ type: "corpdex-sidebar-switch-workspace" })}
+      onCreateViewpoint={() => post({ type: "corpdex-sidebar-create-viewpoint" })}
       initialCollapsed={initialCollapsed}
       onCollapsedChange={(collapsed) => {
         try {

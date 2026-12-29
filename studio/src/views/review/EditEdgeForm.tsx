@@ -14,7 +14,7 @@ export interface EditEdgeFormProps {
   onChange: (draft: EdgeDraft) => void;
   /** Search nodes for an end. Without it the ends cannot be changed. */
   search?: (text: string) => Promise<ReviewNodeRef[]>;
-  /** A refusal from caid, on the field it concerns (AC-061.7). */
+  /** A refusal from graphkitd, on the field it concerns (AC-061.7). */
   refusal?: { field: EditField; message: string } | null;
 }
 
@@ -62,7 +62,7 @@ function EndPicker({
       {search ? (
         <div className="rq-edit-search">
           <input
-            className="cai-input"
+            className="corpdex-input"
             aria-label={`Find a node for ${label.toLowerCase()}`}
             placeholder="Find another node"
             value={text}
@@ -74,7 +74,7 @@ function EndPicker({
               }
             }}
           />
-          <button type="button" className="cai-button" onClick={() => void find()} disabled={text.trim() === ""}>
+          <button type="button" className="corpdex-button" onClick={() => void find()} disabled={text.trim() === ""}>
             Find
           </button>
         </div>
@@ -86,7 +86,7 @@ function EndPicker({
             <li key={hit.id}>
               <button
                 type="button"
-                className="cai-button"
+                className="corpdex-button"
                 onClick={() => {
                   onPick(hit);
                   setHits(null);
@@ -123,7 +123,7 @@ export function EditEdgeForm({ draft, relations, onChange, search, refusal }: Ed
       />
       <div className="rq-edit-relation">
         <Field label="Relation">
-          <select className="cai-input" aria-label="Relation" value={draft.type} onChange={(e) => onChange({ ...draft, type: e.target.value })}>
+          <select className="corpdex-input" aria-label="Relation" value={draft.type} onChange={(e) => onChange({ ...draft, type: e.target.value })}>
             {options.map((type) => (
               <option key={type} value={type} disabled={!choice.allowed.includes(type)}>
                 {choice.allowed.includes(type) ? type : `${type} (not allowed here)`}
@@ -131,7 +131,7 @@ export function EditEdgeForm({ draft, relations, onChange, search, refusal }: Ed
             ))}
           </select>
         </Field>
-        <button type="button" className="cai-button" onClick={() => onChange(swapEnds(draft, relations))}>
+        <button type="button" className="corpdex-button" onClick={() => onChange(swapEnds(draft, relations))}>
           Swap direction
         </button>
         {choice.hint ? <p className="rq-muted rq-small">{choice.hint}</p> : null}
@@ -155,7 +155,7 @@ export function EditEdgeForm({ draft, relations, onChange, search, refusal }: Ed
       <div className="rq-edit-row">
         <Field label="State">
           <select
-            className="cai-input"
+            className="corpdex-input"
             aria-label="State"
             value={draft.state}
             onChange={(e) => onChange({ ...draft, state: e.target.value === "target" ? "target" : "baseline" })}
@@ -166,7 +166,7 @@ export function EditEdgeForm({ draft, relations, onChange, search, refusal }: Ed
         </Field>
         <Field label="Confidence">
           <input
-            className="cai-input"
+            className="corpdex-input"
             aria-label="Confidence"
             type="number"
             min={0}

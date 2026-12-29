@@ -49,9 +49,9 @@ describe("Front matter view", () => {
   it("shows ok, warn, and fail bands", async () => {
     // covers: AC-043.2
     await openFixture();
-    expect(within(typeRow("Record")).getByText("ok").className).toContain("cai-band-ok");
-    expect(within(typeRow("Epic")).getByText("warn").className).toContain("cai-band-warn");
-    expect(within(typeRow("Process")).getByText("fail").className).toContain("cai-band-fail");
+    expect(within(typeRow("Record")).getByText("ok").className).toContain("corpdex-band-ok");
+    expect(within(typeRow("Epic")).getByText("warn").className).toContain("corpdex-band-warn");
+    expect(within(typeRow("Process")).getByText("fail").className).toContain("corpdex-band-fail");
   });
 
   it("shows a summary diff before Apply fix", async () => {
@@ -116,11 +116,11 @@ describe("Front matter view", () => {
     // covers: AC-043.8
     const load = vi
       .fn<() => Promise<FrontMatterReport>>()
-      .mockRejectedValueOnce(new Error("caid is unreachable"))
+      .mockRejectedValueOnce(new Error("graphkitd is unreachable"))
       .mockResolvedValueOnce(fixtureReport);
     render(<View load={load} />);
     expect(await screen.findByRole("heading", { name: "The front matter report did not load" })).toBeTruthy();
-    expect(screen.getByText("caid is unreachable")).toBeTruthy();
+    expect(screen.getByText("graphkitd is unreachable")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Try again|Retry/ }));
     expect(await screen.findByRole("heading", { name: "Front matter" })).toBeTruthy();
     expect(load).toHaveBeenCalledTimes(2);

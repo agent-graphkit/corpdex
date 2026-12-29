@@ -10,7 +10,7 @@ import { generate, OUTPUT } from "./generate.ts";
 import { MANIFEST, stampVersion } from "./stamp-version.ts";
 
 const ROOT = process.cwd();
-const LAUNCHER = join(ROOT, "apps", "cai", "plugin", "scripts", "cai-mcp.mjs");
+const LAUNCHER = join(ROOT, "apps", "corpdex", "plugin", "scripts", "corpdex-mcp.mjs");
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8")) as Record<string, any>;
 
 interface Launcher {
@@ -28,20 +28,20 @@ afterEach(() => {
 });
 
 function temp(name: string): string {
-  const dir = join(mkdtempSync(join(tmpdir(), "cai-plugin-")), name);
+  const dir = join(mkdtempSync(join(tmpdir(), "corpdex-plugin-")), name);
   temps.push(join(dir, ".."));
   mkdirSync(dir, { recursive: true });
   return dir;
 }
 
-/** A stub cai-mcp in a folder whose name has a space. It prints its arguments and folder, then exits 7. */
-function stubCaiMcp(): string {
+/** A stub corpdex-mcp in a folder whose name has a space. It prints its arguments and folder, then exits 7. */
+function stubCorpdexMcp(): string {
   const dir = temp("bin dir");
   writeFileSync(join(dir, "stub.mjs"), "process.stdout.write(JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd() }));\nprocess.exitCode = 7;\n");
   if (process.platform === "win32") {
-    writeFileSync(join(dir, "cai-mcp.cmd"), `@echo off\r\n"${process.execPath}" "%~dp0stub.mjs" %*\r\n`);
+    writeFileSync(join(dir, "corpdex-mcp.cmd"), `@echo off\r\n"${process.execPath}" "%~dp0stub.mjs" %*\r\n`);
   } else {
-    const file = join(dir, "cai-mcp");
+    const file = join(dir, "corpdex-mcp");
     writeFileSync(file, `#!/bin/sh\nexec "${process.execPath}" "${join(dir, "stub.mjs")}" "$@"\n`);
     chmodSync(file, 0o755);
   }
@@ -51,7 +51,7 @@ function stubCaiMcp(): string {
 function envWith(path: string, extra: Record<string, string>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (!/^(path|cai_plugin_.*|claude_project_dir)$/i.test(key)) env[key] = value;
+    if (!/^(path|corpdex_plugin_.*|claude_project_dir)$/i.test(key)) env[key] = value;
   }
   return { ...env, PATH: path, ...extra };
 }
@@ -61,21 +61,21 @@ function runLauncher(env: NodeJS.ProcessEnv) {
 }
 
 describe("FEAT-076 Claude Code plugin", () => {
-  it("AC-076.1: the marketplace lists one plugin cai from ./apps/cai/plugin, and the manifest is named cai", () => {
+  it("AC-076.1: the marketplace lists one plugin corpdex from ./apps/corpdex/plugin, and the manifest is named corpdex", () => {
     // covers: AC-076.1
     const market = readJson(join(ROOT, ".claude-plugin", "marketplace.json"));
-    expect(market.name).toBe("benvdbergh-cai");
+    expect(market.name).toBe("agent-graphkit");
     expect(market.owner).toEqual({ name: "benvdbergh" });
-    expect(market.plugins).toEqual([expect.objectContaining({ name: "cai", source: "./apps/cai/plugin" })]);
+    expect(market.plugins).toEqual([expect.objectContaining({ name: "corpdex", source: "./apps/corpdex/plugin" })]);
     expect(market.plugins[0]).not.toHaveProperty("version");
-    expect(readJson(MANIFEST).name).toBe("cai");
+    expect(readJson(MANIFEST).name).toBe("corpdex");
   });
 
   it("AC-076.2: the plugin skill equals the generator output from the agent guide (run npm run gen:plugin)", () => {
     // covers: AC-076.2
     const text = readFileSync(OUTPUT, "utf8").replaceAll("\r\n", "\n");
     expect(text).toBe(generate());
-    expect(text).toMatch(/^---\nname: cai\ndescription: "[^"\n]+"\n---\n/);
+    expect(text).toMatch(/^---\nname: corpdex\ndescription: "[^"\n]+"\n---\n/);
     expect(text).toContain(readFileSync(join(ROOT, "packages", "agent-kit", "methods", "agent-guide.md"), "utf8").replaceAll("\r\n", "\n").trim());
     expect(text).not.toContain("## This workspace");
   });
@@ -85,11 +85,11 @@ describe("FEAT-076 Claude Code plugin", () => {
     const manifest = readJson(MANIFEST);
     expect(manifest).not.toHaveProperty("version");
     expect(manifest).not.toHaveProperty("engines");
-    expect(Object.keys(manifest.mcpServers)).toEqual(["cai"]);
-    expect(manifest.mcpServers.cai).toEqual({
+    expect(Object.keys(manifest.mcpServers)).toEqual(["corpdex"]);
+    expect(manifest.mcpServers.corpdex).toEqual({
       command: "node",
-      args: ["${CLAUDE_PLUGIN_ROOT}/scripts/cai-mcp.mjs"],
-      env: { CAI_PLUGIN_WORKSPACE: "${user_config.workspace}", CAI_PLUGIN_PROFILE: "${user_config.profile}" },
+      args: ["${CLAUDE_PLUGIN_ROOT}/scripts/corpdex-mcp.mjs"],
+      env: { CORPDEX_PLUGIN_WORKSPACE: "${user_config.workspace}", CORPDEX_PLUGIN_PROFILE: "${user_config.profile}" },
     });
     expect(manifest.userConfig).toEqual({
       workspace: { type: "directory", title: expect.any(String), description: expect.any(String), default: "" },
@@ -97,49 +97,49 @@ describe("FEAT-076 Claude Code plugin", () => {
     });
   });
 
-  it("AC-076.4: the launcher runs the installed cai-mcp with the workspace and the profile, or with neither in the project folder", () => {
+  it("AC-076.4: the launcher runs the installed corpdex-mcp with the workspace and the profile, or with neither in the project folder", () => {
     // covers: AC-076.4
-    const bin = stubCaiMcp();
+    const bin = stubCorpdexMcp();
     const workspace = temp("work space");
     const project = temp("project dir");
-    const set = runLauncher(envWith(bin, { CAI_PLUGIN_WORKSPACE: workspace, CAI_PLUGIN_PROFILE: "research" }));
+    const set = runLauncher(envWith(bin, { CORPDEX_PLUGIN_WORKSPACE: workspace, CORPDEX_PLUGIN_PROFILE: "research" }));
     expect(set.stderr).toBe("");
     expect(set.status).toBe(7);
     expect(JSON.parse(set.stdout).args).toEqual(["--workspace", workspace, "--profile", "research"]);
 
-    const empty = runLauncher(envWith(bin, { CAI_PLUGIN_WORKSPACE: "", CAI_PLUGIN_PROFILE: "${user_config.profile}", CLAUDE_PROJECT_DIR: project }));
+    const empty = runLauncher(envWith(bin, { CORPDEX_PLUGIN_WORKSPACE: "", CORPDEX_PLUGIN_PROFILE: "${user_config.profile}", CLAUDE_PROJECT_DIR: project }));
     expect(empty.status).toBe(7);
     const report = JSON.parse(empty.stdout) as { args: string[]; cwd: string };
     expect(report.args).toEqual([]);
     expect(realpathSync.native(report.cwd)).toBe(realpathSync.native(project));
 
-    expect(launcher.launchArgs({ CAI_PLUGIN_WORKSPACE: " ", CAI_PLUGIN_PROFILE: "" })).toEqual({ args: [], cwd: undefined });
+    expect(launcher.launchArgs({ CORPDEX_PLUGIN_WORKSPACE: " ", CORPDEX_PLUGIN_PROFILE: "" })).toEqual({ args: [], cwd: undefined });
     expect(launcher.setting("${user_config.workspace}")).toBeUndefined();
     const shim = temp("npm prefix");
-    mkdirSync(join(shim, "node_modules", "@benvdbergh", "cai", "dist"), { recursive: true });
-    writeFileSync(join(shim, "node_modules", "@benvdbergh", "cai", "dist", "mcp.js"), "");
-    expect(launcher.startPlan(join(shim, "cai-mcp.cmd"), ["--profile", "p"], "win32", "node.exe")).toEqual({
+    mkdirSync(join(shim, "node_modules", "@benvdbergh", "corpdex", "dist"), { recursive: true });
+    writeFileSync(join(shim, "node_modules", "@benvdbergh", "corpdex", "dist", "mcp.js"), "");
+    expect(launcher.startPlan(join(shim, "corpdex-mcp.cmd"), ["--profile", "p"], "win32", "node.exe")).toEqual({
       file: "node.exe",
-      args: [join(shim, "node_modules", "@benvdbergh", "cai", "dist", "mcp.js"), "--profile", "p"],
+      args: [join(shim, "node_modules", "@benvdbergh", "corpdex", "dist", "mcp.js"), "--profile", "p"],
       shell: false,
     });
-    expect(launcher.startPlan(join(bin, "cai-mcp.cmd"), ["--workspace", 'a "b"'], "win32")).toEqual({
-      file: `"${join(bin, "cai-mcp.cmd")}" "--workspace" "a ""b"""`,
+    expect(launcher.startPlan(join(bin, "corpdex-mcp.cmd"), ["--workspace", 'a "b"'], "win32")).toEqual({
+      file: `"${join(bin, "corpdex-mcp.cmd")}" "--workspace" "a ""b"""`,
       args: [],
       shell: true,
     });
-    expect(launcher.startPlan("/usr/bin/cai-mcp", ["--workspace", "w"], "linux")).toEqual({ file: "/usr/bin/cai-mcp", args: ["--workspace", "w"], shell: false });
+    expect(launcher.startPlan("/usr/bin/corpdex-mcp", ["--workspace", "w"], "linux")).toEqual({ file: "/usr/bin/corpdex-mcp", args: ["--workspace", "w"], shell: false });
   });
 
-  it("AC-076.5: with no cai-mcp on PATH, the launcher exits 1 and names the npm install", () => {
+  it("AC-076.5: with no corpdex-mcp on PATH, the launcher exits 1 and names the npm install", () => {
     // covers: AC-076.5
     const empty = temp("empty bin");
     const result = runLauncher(envWith(empty, {}));
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toContain("npm install -g @benvdbergh/cai");
-    expect(launcher.INSTALL_HINT).toContain("npm install -g @benvdbergh/cai");
-    expect(launcher.findOnPath("cai-mcp", { PATH: empty })).toBeUndefined();
+    expect(result.stderr).toContain("npm install -g @benvdbergh/corpdex");
+    expect(launcher.INSTALL_HINT).toContain("npm install -g @benvdbergh/corpdex");
+    expect(launcher.findOnPath("corpdex-mcp", { PATH: empty })).toBeUndefined();
   });
 
   it("AC-076.6: the release stamps the tag's version into the manifest and moves the release branch after npm publishes", () => {
@@ -154,7 +154,7 @@ describe("FEAT-076 Claude Code plugin", () => {
     expect(() => stampVersion(readFileSync(MANIFEST, "utf8"), "v1.2.3")).toThrow(/major/);
 
     const workflow = parse(readFileSync(join(ROOT, ".github", "workflows", "release.yml"), "utf8")) as { on: unknown; jobs: Record<string, any> };
-    expect(workflow.on).toEqual({ push: { tags: ["cai-v*"] } });
+    expect(workflow.on).toEqual({ push: { tags: ["corpdex-v*"] } });
     const job = workflow.jobs.plugin;
     expect(job.needs).toEqual(["build", "npm"]);
     expect(job.permissions).toEqual({ contents: "write" });

@@ -38,36 +38,36 @@ export interface SidebarState {
 
 /** Messages posted from the sidebar webview to the extension host. */
 export type SidebarToHostMessage =
-  | { type: "cai-sidebar-ready" }
+  | { type: "corpdex-sidebar-ready" }
   | {
-      type: "cai-sidebar-open";
+      type: "corpdex-sidebar-open";
       viewId: ViewId;
       domainId?: string;
       domainTitle?: string;
       filter?: string;
     }
-  | { type: "cai-sidebar-switch-workspace" }
-  | { type: "cai-sidebar-create-viewpoint" };
+  | { type: "corpdex-sidebar-switch-workspace" }
+  | { type: "corpdex-sidebar-create-viewpoint" };
 
 /** Messages posted from the extension host to the sidebar webview. */
 export interface HostToSidebarMessage {
-  type: "cai-sidebar-state";
+  type: "corpdex-sidebar-state";
   state: SidebarState;
 }
 
 export function isHostToSidebarMessage(value: unknown): value is HostToSidebarMessage {
   if (typeof value !== "object" || value === null) return false;
   const candidate = value as Partial<HostToSidebarMessage>;
-  return candidate.type === "cai-sidebar-state" && typeof candidate.state === "object" && candidate.state !== null;
+  return candidate.type === "corpdex-sidebar-state" && typeof candidate.state === "object" && candidate.state !== null;
 }
 
 export function isSidebarToHostMessage(value: unknown): value is SidebarToHostMessage {
   if (typeof value !== "object" || value === null) return false;
   const type = (value as { type?: unknown }).type;
   return (
-    type === "cai-sidebar-ready" ||
-    type === "cai-sidebar-open" ||
-    type === "cai-sidebar-switch-workspace" ||
-    type === "cai-sidebar-create-viewpoint"
+    type === "corpdex-sidebar-ready" ||
+    type === "corpdex-sidebar-open" ||
+    type === "corpdex-sidebar-switch-workspace" ||
+    type === "corpdex-sidebar-create-viewpoint"
   );
 }

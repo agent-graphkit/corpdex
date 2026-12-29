@@ -152,7 +152,7 @@ function makeContext(): { subscriptions: { dispose(): void }[]; dispose(): void 
 }
 
 function workspace(yaml: string, files: Record<string, string> = {}): string {
-  const dir = mkdtempSync(join(tmpdir(), "cai-status-"));
+  const dir = mkdtempSync(join(tmpdir(), "corpdex-status-"));
   temps.push(dir);
   writeFileSync(join(dir, "workspace.yaml"), yaml);
   for (const [name, text] of Object.entries(files)) {
@@ -166,7 +166,7 @@ function workspace(yaml: string, files: Record<string, string> = {}): string {
 function session(dir: string, pid: number, port = 9): void {
   mkdirSync(join(dir, ".state"), { recursive: true });
   writeFileSync(
-    join(dir, ".state", "caid.json"),
+    join(dir, ".state", "graphkitd.json"),
     JSON.stringify({ pid, port, token: "abc123token", started_at: "2026-11-25T00:00:00.000Z" }),
   );
 }
@@ -188,7 +188,7 @@ function codes(): string[] {
 }
 
 describe("FEAT-046 status bar", () => {
-  it("says caid is unreachable and does not start caid", async () => {
+  it("says graphkitd is unreachable and does not start graphkitd", async () => {
     // covers: AC-046.1
     const fetchMock = vi.fn(async () => {
       throw new Error("unexpected fetch");
@@ -196,9 +196,9 @@ describe("FEAT-046 status bar", () => {
     vi.stubGlobal("fetch", fetchMock);
     const dir = workspace("name: Example\n");
     const item = await show(dir);
-    expect(item.text).toBe("CAI: Example · caid unreachable");
-    expect(item.tooltip).toContain("caid is unreachable.");
-    expect(item.tooltip).not.toContain("does not start caid");
+    expect(item.text).toBe("Corpdex: Example · graphkitd unreachable");
+    expect(item.tooltip).toContain("graphkitd is unreachable.");
+    expect(item.tooltip).not.toContain("does not start graphkitd");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(item.show).toHaveBeenCalledOnce();
   });
@@ -209,36 +209,36 @@ describe("FEAT-046 status bar", () => {
     vi.stubGlobal("fetch", fetchMock);
     const dir = workspace("name: Example\n");
     session(dir, 2147483647);
-    const before = readFileSync(join(dir, ".state", "caid.json"), "utf8");
+    const before = readFileSync(join(dir, ".state", "graphkitd.json"), "utf8");
     const item = await show(dir);
-    expect(item.text).toBe("CAI: Example · caid unreachable");
+    expect(item.text).toBe("Corpdex: Example · graphkitd unreachable");
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(readFileSync(join(dir, ".state", "caid.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(dir, ".state", "graphkitd.json"), "utf8")).toBe(before);
   });
 
-  it("keeps the status when a listener throws after caid answers", async () => {
+  it("keeps the status when a listener throws after graphkitd answers", async () => {
     const fetchMock = vi.fn(async () => ({ status: 200, body: { cancel: async () => undefined } }));
     vi.stubGlobal("fetch", fetchMock);
     const dir = workspace("name: Example\n");
     session(dir, process.pid, 9);
     const item = await show(dir);
-    expect(item.text).toBe("CAI: Example · caid running");
+    expect(item.text).toBe("Corpdex: Example · graphkitd running");
     const seen: string[] = [];
     const ctx = open[0];
     if (!ctx) throw new Error("The status context is missing.");
     bindHost(ctx as never, () => {
-      throw new Error("caid answered 500.");
+      throw new Error("graphkitd answered 500.");
     });
     bindHost(ctx as never, (report) => {
       seen.push(report.text);
     });
     state.onSave?.({ uri: { fsPath: join(dir, "workspace.yaml") } });
     await vi.waitUntil(() => seen.length > 0, { timeout: 5000, interval: 10 });
-    expect(item.text).toBe("CAI: Example · caid running");
-    expect(seen.at(-1)).toBe("CAI: Example · caid running");
+    expect(item.text).toBe("Corpdex: Example · graphkitd running");
+    expect(seen.at(-1)).toBe("Corpdex: Example · graphkitd running");
   });
 
-  it("says caid is running when GET /workspace returns 200", async () => {
+  it("says graphkitd is running when GET /workspace returns 200", async () => {
     // covers: AC-046.2
     const fetchMock = vi.fn(async (_url: string, init?: { method?: string; headers?: Record<string, string> }) => {
       void init;
@@ -248,7 +248,7 @@ describe("FEAT-046 status bar", () => {
     const dir = workspace("name: Example\n");
     session(dir, process.pid, 9);
     const item = await show(dir);
-    expect(item.text).toBe("CAI: Example · caid running");
+    expect(item.text).toBe("Corpdex: Example · graphkitd running");
     expect(item.text).not.toContain("abc123token");
     expect(fetchMock).toHaveBeenCalled();
     for (const call of fetchMock.mock.calls) {
@@ -262,7 +262,7 @@ describe("FEAT-046 status bar", () => {
     // covers: AC-046.3
     const dir = workspace("name: Example\nembedding:\n  provider: openai\n");
     const item = await show(dir);
-    expect(item.text).toBe("CAI: Example · caid unreachable · hosted provider");
+    expect(item.text).toBe("Corpdex: Example · graphkitd unreachable · hosted provider");
     expect(codes()).toContain("embedding.provider");
     const found = [...state.diagnostics.values()].flat().find((entry) => entry.code === "embedding.provider");
     expect(found?.severity).toBe(vscode.DiagnosticSeverity.Error);
@@ -272,7 +272,7 @@ describe("FEAT-046 status bar", () => {
     // covers: AC-046.3
     const dir = workspace("name: Example\nagent:\n  provider: anthropic\n");
     const item = await show(dir);
-    expect(item.text).toBe("CAI: Example · caid unreachable · hosted provider");
+    expect(item.text).toBe("Corpdex: Example · graphkitd unreachable · hosted provider");
     const found = [...state.diagnostics.values()].flat().find((entry) => entry.code === "agent.provider");
     expect(found?.severity).toBe(vscode.DiagnosticSeverity.Warning);
     expect(found?.message).toBe("agent.provider names a hosted model provider.");
@@ -285,7 +285,7 @@ describe("FEAT-046 status bar", () => {
     await vi.waitUntil(() => codes().includes("type.domain-missing"), { timeout: 5000, interval: 10 });
     const found = [...state.diagnostics.values()].flat().find((entry) => entry.code === "type.domain-missing");
     expect(found?.message).toContain("Rule: type.domain-missing.");
-    expect(found?.source).toBe("CAI");
+    expect(found?.source).toBe("Corpdex");
     const paths = [...state.diagnostics.keys()].map((path) => path.replaceAll("\\", "/"));
     expect(paths.some((path) => path.endsWith("/model/types.yaml"))).toBe(true);
   });
@@ -299,13 +299,13 @@ describe("FEAT-046 status bar", () => {
     expect(found?.message).toBe("workspace.yaml cannot be parsed.");
   });
 
-  it("shows a bad ports.caid value", async () => {
+  it("shows a bad ports.graphkitd value", async () => {
     // covers: AC-046.5
-    const dir = workspace("name: Example\nports:\n  caid: 0\n");
+    const dir = workspace("name: Example\nports:\n  graphkitd: 0\n");
     await show(dir);
-    expect(codes()).toContain("ports.caid");
-    const found = [...state.diagnostics.values()].flat().find((entry) => entry.code === "ports.caid");
-    expect(found?.message).toBe("ports.caid must be a whole number from 1 to 65535.");
+    expect(codes()).toContain("ports.graphkitd");
+    const found = [...state.diagnostics.values()].flat().find((entry) => entry.code === "ports.graphkitd");
+    expect(found?.message).toBe("ports.graphkitd must be a whole number from 1 to 65535.");
     expect(found?.severity).toBe(vscode.DiagnosticSeverity.Error);
   });
 
@@ -327,7 +327,7 @@ describe("FEAT-046 status bar", () => {
   it("says no workspace when no folder is open", async () => {
     // covers: AC-046.7
     const item = await show();
-    expect(item.text).toBe("CAI: no workspace");
+    expect(item.text).toBe("Corpdex: no workspace");
     expect(item.tooltip).toBe("Open a folder with a workspace.yaml file.");
     expect(state.diagnostics.size).toBe(0);
   });
@@ -335,33 +335,33 @@ describe("FEAT-046 status bar", () => {
   it("returns the open folder when GET /workspace returns 200", async () => {
     const fetchMock = vi.fn(async () => ({ status: 200, body: { cancel: async () => undefined } }));
     vi.stubGlobal("fetch", fetchMock);
-    const dir = workspace("name: cai-vault\n");
+    const dir = workspace("name: corpdex-vault\n");
     session(dir, process.pid, 7421);
     const found = await connectedWorkspace([dir]);
     expect(found).toEqual({ name: basename(dir), path: resolve(dir) });
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("stays disconnected when caid does not answer", async () => {
+  it("stays disconnected when graphkitd does not answer", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ status: 500, body: { cancel: async () => undefined } })));
-    const dir = workspace("name: cai-vault\n");
+    const dir = workspace("name: corpdex-vault\n");
     session(dir, process.pid, 7421);
     expect(await connectedWorkspace([dir])).toBeUndefined();
   });
 
-  it("uses a running caid when no folder is open", async () => {
+  it("uses a running graphkitd when no folder is open", async () => {
     const fetchMock = vi.fn(async () => ({ status: 200, body: { cancel: async () => undefined } }));
     vi.stubGlobal("fetch", fetchMock);
     const dir = workspace("name: Example\n");
     session(dir, process.pid, 9);
     state.commands = [`node cli/main.ts serve ${dir}`];
     const item = await show();
-    expect(item.text).toBe("CAI: Example · caid running");
+    expect(item.text).toBe("Corpdex: Example · graphkitd running");
     expect(item.text).not.toContain("abc123token");
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("keeps an open workspace folder ahead of a running caid", async () => {
+  it("keeps an open workspace folder ahead of a running graphkitd", async () => {
     const fetchMock = vi.fn(async () => ({ status: 200, body: { cancel: async () => undefined } }));
     vi.stubGlobal("fetch", fetchMock);
     const openDir = workspace("name: OpenFolder\n");
@@ -369,29 +369,29 @@ describe("FEAT-046 status bar", () => {
     session(served, process.pid, 9);
     state.commands = [`node cli/main.ts serve ${served}`];
     const item = await show(openDir);
-    expect(item.text).toBe("CAI: OpenFolder · caid unreachable");
+    expect(item.text).toBe("Corpdex: OpenFolder · graphkitd unreachable");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("uses American spelling in the default text", async () => {
     // covers: AC-046.8
     const closed = await show();
-    expect(closed.text).toBe("CAI: no workspace");
+    expect(closed.text).toBe("Corpdex: no workspace");
     expect(closed.text).not.toMatch(BRITISH);
     expect(closed.tooltip).not.toMatch(BRITISH);
     const down = await show(workspace("name: Example\n"));
-    expect(down.text).toBe("CAI: Example · caid unreachable");
+    expect(down.text).toBe("Corpdex: Example · graphkitd unreachable");
     expect(down.tooltip).not.toMatch(BRITISH);
     const hosted = await show(workspace("name: Example\nembedding:\n  provider: openai\n"));
-    expect(hosted.text).toBe("CAI: Example · caid unreachable · hosted provider");
+    expect(hosted.text).toBe("Corpdex: Example · graphkitd unreachable · hosted provider");
     expect(hosted.text).not.toMatch(BRITISH);
   });
 
   it("opens service actions from the status item", async () => {
     // covers: AC-046.9 AC-048.10
     const item = await show(workspace("name: Example\n"));
-    expect(item.command).toBe("cai.serviceActions");
-    expect(item.name).toBe("CAI");
+    expect(item.command).toBe("corpdex.serviceActions");
+    expect(item.name).toBe("Corpdex");
     expect(item.accessibilityInformation?.label).toBe(item.text);
   });
 
@@ -400,12 +400,12 @@ describe("FEAT-046 status bar", () => {
     const ours = workspace("name: Example\n");
     const other = workspace("name: OtherCo\n");
     session(other, process.pid, 7421);
-    const before = readFileSync(join(other, ".state", "caid.json"), "utf8");
+    const before = readFileSync(join(other, ".state", "graphkitd.json"), "utf8");
     state.commands = [`node cli/main.ts serve --workspace ${other}`];
     const item = await show(ours);
-    expect(item.text).toBe("CAI: Example · caid serves OtherCo");
+    expect(item.text).toBe("Corpdex: Example · graphkitd serves OtherCo");
     expect(item.tooltip).toContain("OtherCo");
     expect(item.tooltip).toContain("Use this folder");
-    expect(readFileSync(join(other, ".state", "caid.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(other, ".state", "graphkitd.json"), "utf8")).toBe(before);
   });
 });

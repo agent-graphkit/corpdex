@@ -1,4 +1,4 @@
-// FEAT-048 Studio caid lifecycle. These tests do not start caid.
+// FEAT-048 Studio graphkitd lifecycle. These tests do not start graphkitd.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -16,7 +16,7 @@ import {
   installedScript,
   serviceActionItems,
   serviceActionLabel,
-  stopManagedCaid,
+  stopManagedGraphkitd,
 } from "./lifecycle-core.ts";
 
 const temps: string[] = [];
@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "cai-life-"));
+  const dir = mkdtempSync(join(tmpdir(), "corpdex-life-"));
   temps.push(dir);
   return dir;
 }
@@ -39,7 +39,7 @@ function workspace(name: string): string {
 
 function sessionFile(dir: string, pid: number): string {
   mkdirSync(join(dir, ".state"), { recursive: true });
-  const file = join(dir, ".state", "caid.json");
+  const file = join(dir, ".state", "graphkitd.json");
   writeFileSync(file, JSON.stringify({ pid, port: 7421, token: "abc123token" }));
   return file;
 }
@@ -112,7 +112,7 @@ describe("FEAT-048 auto-start", () => {
     expect(autoStartDecision({ trusted: true, autoStart: true, workspace: "/ws", livePid: false, foreign: true })).toBe("skip");
   });
 
-  it("defaults cai.autoStart to true", () => {
+  it("defaults corpdex.autoStart to true", () => {
     // covers: AC-048.19
     const manifest = JSON.parse(readFileSync(resolve("package.json"), "utf8")) as {
       contributes: {
@@ -128,21 +128,21 @@ describe("FEAT-048 auto-start", () => {
       string,
       { default: unknown }
     >;
-    expect(properties["cai.autoStart"]?.default).toBe(true);
+    expect(properties["corpdex.autoStart"]?.default).toBe(true);
   });
 });
 
 describe("FEAT-048 spawn and MCP commands", () => {
-  it("starts a checkout with node and apps/cai/program/cli.ts", () => {
+  it("starts a checkout with node and apps/corpdex/program/cli.ts", () => {
     // covers: AC-048.8
     const root = tempDir();
-    mkdirSync(join(root, "apps", "cai", "program"), { recursive: true });
-    writeFileSync(join(root, "apps", "cai", "program", "cli.ts"), "export {};\n");
-    const extension = join(root, "apps", "cai", "studio");
+    mkdirSync(join(root, "apps", "corpdex", "program"), { recursive: true });
+    writeFileSync(join(root, "apps", "corpdex", "program", "cli.ts"), "export {};\n");
+    const extension = join(root, "apps", "corpdex", "studio");
     mkdirSync(extension, { recursive: true });
     const launch = serveLaunch(extension, "C:/workspaces/acme");
     expect(launch.command).toBe(process.execPath);
-    expect(launch.args).toEqual([resolve(root, "apps", "cai", "program", "cli.ts"), "serve", "--workspace", "C:/workspaces/acme"]);
+    expect(launch.args).toEqual([resolve(root, "apps", "corpdex", "program", "cli.ts"), "serve", "--workspace", "C:/workspaces/acme"]);
   });
 
   it("uses the Node binary on PATH when the host is the editor", () => {
@@ -154,11 +154,11 @@ describe("FEAT-048 spawn and MCP commands", () => {
     expect(hostRuntime({ electron: false, execPath: "C:/node/node.exe", nodeOnPath: "C:/other/node.exe" })).toBe("C:/node/node.exe");
   });
 
-  it("starts an installed extension with cai serve", () => {
+  it("starts an installed extension with corpdex serve", () => {
     // covers: AC-048.9
     const extension = tempDir();
     expect(serveLaunch(extension, "C:/workspaces/acme", process.execPath, () => undefined)).toEqual({
-      command: "cai",
+      command: "corpdex",
       args: ["serve", "--workspace", "C:/workspaces/acme"],
     });
   });
@@ -166,24 +166,24 @@ describe("FEAT-048 spawn and MCP commands", () => {
   it("does not run a program script that sits above an installed extension", () => {
     // covers: AC-048.9
     const home = tempDir();
-    mkdirSync(join(home, "apps", "cai", "program"), { recursive: true });
-    writeFileSync(join(home, "apps", "cai", "program", "cli.ts"), "export {};\n");
-    const extension = join(home, ".vscode", "extensions", "benvdbergh.cai-studio-1.0.0");
+    mkdirSync(join(home, "apps", "corpdex", "program"), { recursive: true });
+    writeFileSync(join(home, "apps", "corpdex", "program", "cli.ts"), "export {};\n");
+    const extension = join(home, ".vscode", "extensions", "benvdbergh.corpdex-studio-1.0.0");
     mkdirSync(extension, { recursive: true });
-    for (const path of [extension, join(home, "benvdbergh.cai-studio-1.0.0")]) {
-      expect(serveLaunch(path, "C:/workspaces/acme", process.execPath, () => undefined).command).toBe("cai");
+    for (const path of [extension, join(home, "benvdbergh.corpdex-studio-1.0.0")]) {
+      expect(serveLaunch(path, "C:/workspaces/acme", process.execPath, () => undefined).command).toBe("corpdex");
     }
   });
 
-  it("runs the installed package's script with node when cai is on PATH", () => {
+  it("runs the installed package's script with node when corpdex is on PATH", () => {
     // covers: AC-048.9, AC-048.18
     const prefix = tempDir();
-    const dist = join(prefix, "node_modules", "@benvdbergh", "cai", "dist");
+    const dist = join(prefix, "node_modules", "@benvdbergh", "corpdex", "dist");
     mkdirSync(dist, { recursive: true });
     writeFileSync(join(dist, "cli.js"), "export {};\n");
     writeFileSync(join(dist, "mcp.js"), "export {};\n");
-    writeFileSync(join(prefix, "cai.cmd"), "");
-    writeFileSync(join(prefix, "cai-mcp.cmd"), "");
+    writeFileSync(join(prefix, "corpdex.cmd"), "");
+    writeFileSync(join(prefix, "corpdex-mcp.cmd"), "");
     const find = (name: string) => join(prefix, `${name}.cmd`);
     expect(installedScript("cli", find)).toBe(join(dist, "cli.js"));
     expect(installedScript("mcp", find)).toBe(join(dist, "mcp.js"));
@@ -197,23 +197,23 @@ describe("FEAT-048 spawn and MCP commands", () => {
     expect(mcpLaunch(extension, undefined, "node", installed)).toEqual({ command: "node", args: [join(dist, "mcp.js")] });
   });
 
-  it("registers node and apps/cai/program/mcp.ts for a checkout", () => {
+  it("registers node and apps/corpdex/program/mcp.ts for a checkout", () => {
     // covers: AC-048.17
     const root = tempDir();
-    mkdirSync(join(root, "apps", "cai", "program"), { recursive: true });
-    writeFileSync(join(root, "apps", "cai", "program", "mcp.ts"), "export {};\n");
-    const extension = join(root, "apps", "cai", "studio");
+    mkdirSync(join(root, "apps", "corpdex", "program"), { recursive: true });
+    writeFileSync(join(root, "apps", "corpdex", "program", "mcp.ts"), "export {};\n");
+    const extension = join(root, "apps", "corpdex", "studio");
     mkdirSync(extension, { recursive: true });
     const launch = mcpLaunch(extension, "C:/workspaces/chosen");
     expect(launch.command).toBe(process.execPath);
-    expect(launch.args).toEqual([resolve(root, "apps", "cai", "program", "mcp.ts"), "--workspace", "C:/workspaces/chosen"]);
+    expect(launch.args).toEqual([resolve(root, "apps", "corpdex", "program", "mcp.ts"), "--workspace", "C:/workspaces/chosen"]);
     expect(launch.args).not.toContain("--no-start");
   });
 
-  it("registers cai-mcp for an installed extension", () => {
+  it("registers corpdex-mcp for an installed extension", () => {
     // covers: AC-048.18
     const launch = mcpLaunch(tempDir(), "C:/workspaces/chosen", process.execPath, () => undefined);
-    expect(launch).toEqual({ command: "cai-mcp", args: ["--workspace", "C:/workspaces/chosen"] });
+    expect(launch).toEqual({ command: "corpdex-mcp", args: ["--workspace", "C:/workspaces/chosen"] });
     expect(launch.args).not.toContain("--no-start");
   });
 });
@@ -242,7 +242,7 @@ describe("FEAT-048 service actions", () => {
     expect(commands).toEqual([PROBLEMS_COMMAND]);
   });
 
-  it("stops the other caid and starts this workspace", async () => {
+  it("stops the other graphkitd and starts this workspace", async () => {
     // covers: AC-048.13
     const stopped: string[] = [];
     const started: string[] = [];
@@ -296,7 +296,7 @@ describe("FEAT-048 stop", () => {
     const file = sessionFile(dir, 4242);
     let living = true;
     const signals: string[] = [];
-    const result = await stopManagedCaid(dir, {
+    const result = await stopManagedGraphkitd(dir, {
       platform: "win32",
       graceMs: 0,
       killWaitMs: 0,
@@ -322,7 +322,7 @@ describe("FEAT-048 stop", () => {
     let living = true;
     const signals: string[] = [];
     const posts: string[] = [];
-    const result = await stopManagedCaid(dir, {
+    const result = await stopManagedGraphkitd(dir, {
       platform: "linux",
       graceMs: 0,
       killWaitMs: 0,
@@ -344,7 +344,7 @@ describe("FEAT-048 stop", () => {
     // covers: AC-048.15
     const dir = workspace("Dead");
     const file = sessionFile(dir, 4242);
-    const result = await stopManagedCaid(dir, {
+    const result = await stopManagedGraphkitd(dir, {
       platform: "win32",
       alive: () => false,
       requestStop: async () => {
@@ -364,7 +364,7 @@ describe("FEAT-048 stop", () => {
     const dir = workspace("Live");
     const file = sessionFile(dir, 4242);
     const before = readFileSync(file, "utf8");
-    const result = await stopManagedCaid(dir, {
+    const result = await stopManagedGraphkitd(dir, {
       platform: "win32",
       graceMs: 0,
       killWaitMs: 0,

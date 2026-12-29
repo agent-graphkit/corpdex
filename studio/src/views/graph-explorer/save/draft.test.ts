@@ -61,7 +61,7 @@ describe("draftViewpoint", () => {
     expect(draft.viewpoint.layer).toBe("core");
   });
 
-  it("uses the model's type names and catalog relations when caid gives them", () => {
+  it("uses the model's type names and catalog relations when graphkitd gives them", () => {
     const model: ModelHints = {
       typeLabels: new Map([["application", "Application"], ["platform", "Platform"], ["interface", "Interface"]]),
       terms: new Map<string, string | null>([["RUNS_ON", "serving"], ["CALLS", null], ["SUPPORTS", "influence"]]),

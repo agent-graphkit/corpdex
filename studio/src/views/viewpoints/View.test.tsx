@@ -1,4 +1,4 @@
-import { CaidUnreachableError, type CaidCall } from "../../caid/browser.ts";
+import { GraphkitdUnreachableError, type GraphkitdCall } from "../../graphkitd/browser.ts";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadViewpointBundle } from "./api.ts";
@@ -198,7 +198,7 @@ describe("Viewpoints view", () => {
     const diff = screen.getByRole("region", { name: "Diff" }).textContent ?? "";
     expect(diff).toContain("+ Platform");
     expect(screen.getByRole("button", { name: "Confirm write" })).toBeTruthy();
-    expect(screen.queryByText(/caid was not called/)).toBeNull();
+    expect(screen.queryByText(/graphkitd was not called/)).toBeNull();
   });
 
   it("lists only the moved position in the diagram diff", async () => {
@@ -228,12 +228,12 @@ describe("Viewpoints view", () => {
     expect(screen.getByRole("button", { name: /Payments Gateway/ }).getAttribute("data-y")).toBe(before);
   });
 
-  it("shows the fixture viewpoint when caid is down", async () => {
+  it("shows the fixture viewpoint when graphkitd is down", async () => {
     // covers: AC-037.21
-    const down: CaidCall = () => Promise.reject(new CaidUnreachableError("caid is down"));
+    const down: GraphkitdCall = () => Promise.reject(new GraphkitdUnreachableError("graphkitd is down"));
     render(<View connection="probe" call={down} />);
     expect(await screen.findByRole("heading", { name: "Capability heatmap" })).toBeTruthy();
-    expect(screen.getByText(`${SAMPLE_LABEL} caid is not connected, so edits stay on this sample list.`)).toBeTruthy();
+    expect(screen.getByText(`${SAMPLE_LABEL} graphkitd is not connected, so edits stay on this sample list.`)).toBeTruthy();
   });
 
   it("keeps dry-run true in the question pipeline hand-off", async () => {
@@ -304,7 +304,7 @@ describe("Viewpoints view", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Thin support" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm write" }));
-    expect(screen.getByRole("status").textContent).toBe("Saved on the sample list. caid is not connected.");
+    expect(screen.getByRole("status").textContent).toBe("Saved on the sample list. graphkitd is not connected.");
   });
 
   it("calls no viewpoint route when offline", async () => {
@@ -318,7 +318,7 @@ describe("Viewpoints view", () => {
   it("loads live viewpoints, saves with PUT and deletes with DELETE", async () => {
     // covers: AC-037.4, AC-037.27
     const calls: { method: string; path: string; body?: unknown }[] = [];
-    const call: CaidCall = async (method, path, body) => {
+    const call: GraphkitdCall = async (method, path, body) => {
       calls.push({ method, path, body });
       if (method === "GET" && path === "/model") {
         return {

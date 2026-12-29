@@ -1,4 +1,4 @@
-// Studio caid lifecycle decisions (FEAT-048). This module does not import VS Code.
+// Studio graphkitd lifecycle decisions (FEAT-048). This module does not import VS Code.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -6,8 +6,8 @@ import { parse } from "yaml";
 import { isUnder, toPosix } from "@graphkit/core/paths";
 
 export const PARENT_LIMIT = 8;
-export const DEFAULT_CAID_PORT = 7421;
-export const SERVICE_COMMAND = "cai.serviceActions";
+export const DEFAULT_GRAPHKITD_PORT = 7421;
+export const SERVICE_COMMAND = "corpdex.serviceActions";
 export const PROBLEMS_COMMAND = "workbench.action.problems.focus";
 export const CONTROL_STOP_PATH = "/control/stop";
 export const STOP_GRACE_MS = 5_000;
@@ -124,14 +124,14 @@ export function selectWorkspaceRoot(folders: readonly string[], activeFile?: str
   return roots[0];
 }
 
-/** The caid port from workspace.yaml, or undefined when the value is invalid. */
-export function readCaidPort(workspace: string): number | undefined {
+/** The graphkitd port from workspace.yaml, or undefined when the value is invalid. */
+export function readGraphkitdPort(workspace: string): number | undefined {
   try {
-    const doc = parse(readFileSync(join(workspace, "workspace.yaml"), "utf8")) as { ports?: { caid?: unknown } };
+    const doc = parse(readFileSync(join(workspace, "workspace.yaml"), "utf8")) as { ports?: { graphkitd?: unknown } };
     const ports = doc?.ports;
-    if (typeof ports !== "object" || ports === null || Array.isArray(ports)) return DEFAULT_CAID_PORT;
-    if (!Object.prototype.hasOwnProperty.call(ports, "caid")) return DEFAULT_CAID_PORT;
-    const port = ports.caid;
+    if (typeof ports !== "object" || ports === null || Array.isArray(ports)) return DEFAULT_GRAPHKITD_PORT;
+    if (!Object.prototype.hasOwnProperty.call(ports, "graphkitd")) return DEFAULT_GRAPHKITD_PORT;
+    const port = ports.graphkitd;
     if (typeof port === "number" && Number.isInteger(port) && port >= 1 && port <= 65535) return port;
     return undefined;
   } catch {
@@ -144,13 +144,13 @@ export function matchForeign(ourRoot: string, port: number, serves: readonly Liv
   return serves.find((item) => item.port === port && !samePath(item.workspace, ourRoot));
 }
 
-/** Spawn when the window may start caid and this workspace has no live session. */
+/** Spawn when the window may start graphkitd and this workspace has no live session. */
 export function autoStartDecision(input: AutoStartInput): "spawn" | "skip" {
   if (!input.trusted || !input.autoStart || !input.workspace || input.livePid || input.foreign) return "skip";
   return "spawn";
 }
 
-/** Missing and true both start caid. False keeps a manual start. */
+/** Missing and true both start graphkitd. False keeps a manual start. */
 export function autoStartEnabled(value: unknown): boolean {
   return value !== false;
 }
@@ -183,7 +183,7 @@ export async function handleServiceAction(action: ServiceAction, hooks: ActionHo
     return;
   }
   if ((action === "start" || action === "restart" || action === "use") && !hooks.trusted) {
-    hooks.warn("Trust this window before caid starts.");
+    hooks.warn("Trust this window before graphkitd starts.");
     return;
   }
   if (action === "start") {
@@ -212,14 +212,14 @@ export async function handleServiceAction(action: ServiceAction, hooks: ActionHo
 }
 
 /** The extension's folder in a checkout of the repository. */
-const STUDIO_IN_CHECKOUT = "apps/cai/studio";
+const STUDIO_IN_CHECKOUT = "apps/corpdex/studio";
 
 /** The CLI or MCP server script when the extension runs from a checkout, or undefined. */
 export function checkoutScript(extensionPath: string, kind: "cli" | "mcp"): string | undefined {
   // An installed extension must not pick up a stranger's apps/ folder that happens to sit above it.
   const root = resolve(extensionPath, ...STUDIO_IN_CHECKOUT.split("/").map(() => ".."));
   if (toPosix(relative(root, resolve(extensionPath))) !== STUDIO_IN_CHECKOUT) return undefined;
-  const script = join(root, "apps", "cai", "program", `${kind}.ts`);
+  const script = join(root, "apps", "corpdex", "program", `${kind}.ts`);
   return existsSync(script) ? script : undefined;
 }
 
@@ -251,15 +251,15 @@ export function nodeOnPath(): string | undefined {
   return commandOnPath("node");
 }
 
-/** The npm package that installs `cai` and `cai-mcp` (D52). */
-export const ENGINE_PACKAGE = "@benvdbergh/cai";
+/** The npm package that installs `corpdex` and `corpdex-mcp` (D52). */
+export const ENGINE_PACKAGE = "@benvdbergh/corpdex";
 
 /**
- * The installed engine package's script for `cai` or `cai-mcp`, found through the command on PATH.
+ * The installed engine package's script for `corpdex` or `corpdex-mcp`, found through the command on PATH.
  * The Studio runs it with node: Windows cannot spawn npm's `.cmd` shims without a shell.
  */
 export function installedScript(kind: "cli" | "mcp", find: (name: string) => string | undefined = commandOnPath): string | undefined {
-  const bin = find(kind === "cli" ? "cai" : "cai-mcp");
+  const bin = find(kind === "cli" ? "corpdex" : "corpdex-mcp");
   if (!bin) return undefined;
   const file = kind === "cli" ? "cli.js" : "mcp.js";
   // Windows: the shims sit in the npm prefix, next to node_modules. Elsewhere the command links to the script.
@@ -287,7 +287,7 @@ export function serveLaunch(
 ): { command: string; args: string[] } {
   const script = checkoutScript(extensionPath, "cli") ?? installed("cli");
   if (script) return { command, args: [script, "serve", "--workspace", workspace] };
-  return { command: "cai", args: ["serve", "--workspace", workspace] };
+  return { command: "corpdex", args: ["serve", "--workspace", workspace] };
 }
 
 /** The MCP registration for this extension folder and workspace. */
@@ -300,12 +300,12 @@ export function mcpLaunch(
   const args = workspace ? ["--workspace", workspace] : [];
   const script = checkoutScript(extensionPath, "mcp") ?? installed("mcp");
   if (script) return { command, args: [script, ...args] };
-  return { command: "cai-mcp", args };
+  return { command: "corpdex-mcp", args };
 }
 
 /** The session file, including a record whose pid is already dead. */
 export function readSessionRecord(workspace: string): SessionRecord | undefined {
-  const file = join(workspace, ".state", "caid.json");
+  const file = join(workspace, ".state", "graphkitd.json");
   try {
     const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<SessionRecord>;
     if (typeof raw.pid !== "number" || typeof raw.port !== "number" || typeof raw.token !== "string") return undefined;
@@ -318,8 +318,8 @@ export function readSessionRecord(workspace: string): SessionRecord | undefined 
   }
 }
 
-/** Stop caid. Remove the session file only after the pid is gone. */
-export async function stopManagedCaid(workspace: string, hooks: StopHooks = {}): Promise<StopResult> {
+/** Stop graphkitd. Remove the session file only after the pid is gone. */
+export async function stopManagedGraphkitd(workspace: string, hooks: StopHooks = {}): Promise<StopResult> {
   const record = (hooks.readRecord ?? readSessionRecord)(workspace);
   if (!record) return "absent";
   const alive = hooks.alive ?? processAlive;
@@ -364,7 +364,7 @@ async function gracefulStop(
     try {
       await requestStop(record);
     } catch {
-      // The server may close the socket while caid.stop() runs.
+      // The server may close the socket while graphkitd.stop() runs.
     }
     return;
   }
@@ -406,7 +406,7 @@ async function defaultRequestStop(record: SessionRecord): Promise<void> {
     method: "POST",
     headers: {
       authorization: `Bearer ${record.token}`,
-      "cai-api-version": "1",
+      "graphkit-api-version": "1",
     },
     signal: AbortSignal.timeout(STOP_GRACE_MS),
   });

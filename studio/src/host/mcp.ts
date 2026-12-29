@@ -35,7 +35,7 @@ function mcpApi(host: typeof vscode): FoundMcp | undefined {
   return { api: vendor.lm, Stdio: vendor.McpStdioServerDefinition };
 }
 
-/** cai-mcp can start caid, so an untrusted window registers nothing until trust is granted (AC-048.4). */
+/** corpdex-mcp can start graphkitd, so an untrusted window registers nothing until trust is granted (AC-048.4). */
 export function registerMcp(context: vscode.ExtensionContext): void {
   const found = mcpApi(vscode);
   if (!found) {
@@ -53,13 +53,13 @@ export function registerMcp(context: vscode.ExtensionContext): void {
 
 function provide(context: vscode.ExtensionContext, { api, Stdio }: FoundMcp): void {
   context.subscriptions.push(
-    api.registerMcpServerDefinitionProvider("cai", {
+    api.registerMcpServerDefinitionProvider("corpdex", {
       provideMcpServerDefinitions() {
         if (!vscode.workspace.isTrusted) return [];
         const folders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
         const workspace = selectWorkspaceRoot(folders, activeEditorPath());
         const launch = mcpLaunch(context.extensionUri.fsPath, workspace);
-        return [new Stdio("CAI", launch.command, launch.args)];
+        return [new Stdio("Corpdex", launch.command, launch.args)];
       },
     }),
   );

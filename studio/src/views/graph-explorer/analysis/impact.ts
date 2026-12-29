@@ -1,15 +1,15 @@
 /**
- * Impact (FEAT-056): what depends on the selected node, from caid's `impact` named query
+ * Impact (FEAT-056): what depends on the selected node, from graphkitd's `impact` named query
  * (`POST /graph/query`, packages/core/query/impact.ts). The Studio adds no impact rule (D21): it shows what
- * caid returns, dependents only (the spec's default).
+ * graphkitd returns, dependents only (the spec's default).
  */
-import { browserCall, errorText, type CaidCall } from "../../../caid/browser.ts";
+import { browserCall, errorText, type GraphkitdCall } from "../../../graphkitd/browser.ts";
 import { nodeIndex, type ExplorerGraph, type ExplorerNode } from "../graph.ts";
 import type { Highlight } from "../highlight/state.ts";
 import type { ExplorerSlotProps } from "../slots.ts";
 import { IMPACT_KIND, nextToken } from "./state.ts";
 
-/** One affected node, as a row of caid's impact answer. */
+/** One affected node, as a row of graphkitd's impact answer. */
 export interface ImpactHit {
   id: string;
   title: string;
@@ -21,7 +21,7 @@ export interface ImpactHit {
   edgeId: string;
 }
 
-/** Where impact comes from: caid for a live graph, the sample graph otherwise. */
+/** Where impact comes from: graphkitd for a live graph, the sample graph otherwise. */
 export type ImpactSource = (nodeId: string) => Promise<ImpactHit[]>;
 
 export const IMPACT_PENDING = (title: string) => `Finding what depends on ${title}.`;
@@ -62,11 +62,11 @@ export function readImpactHits(body: unknown): ImpactHit[] {
 }
 
 /**
- * Impact from caid. Target-state elements are included because the explorer can show them; the
+ * Impact from graphkitd. Target-state elements are included because the explorer can show them; the
  * filters then decide what shows, and the banner counts what they hide (AC-056.7). Depth, confidence
- * and terms stay caid's defaults.
+ * and terms stay graphkitd's defaults.
  */
-export function caidImpact(call: CaidCall = browserCall): ImpactSource {
+export function graphkitdImpact(call: GraphkitdCall = browserCall): ImpactSource {
   return async (nodeId) =>
     readImpactHits(
       await call("POST", "/graph/query", {
@@ -77,9 +77,9 @@ export function caidImpact(call: CaidCall = browserCall): ImpactSource {
 }
 
 /**
- * How impact travels over each term for dependents, for the sample graph only. It mirrors caid's
+ * How impact travels over each term for dependents, for the sample graph only. It mirrors graphkitd's
  * defaults (packages/core/query/impact.ts, 03 · Impact semantics) so the sample shows what a live answer
- * looks like; with a live graph the explorer always asks caid.
+ * looks like; with a live graph the explorer always asks graphkitd.
  */
 const SAMPLE_TRAVEL: Record<string, "forward" | "back"> = {
   serving: "forward",
@@ -93,7 +93,7 @@ const SAMPLE_TRAVEL: Record<string, "forward" | "back"> = {
 const SAMPLE_DEPTH = 3;
 const SAMPLE_MIN_CONFIDENCE = 0.7;
 
-/** Impact over the sample graph, by the same rules as caid's defaults. */
+/** Impact over the sample graph, by the same rules as graphkitd's defaults. */
 export function sampleImpact(graph: ExplorerGraph): ImpactSource {
   const byId = nodeIndex(graph);
   return async (nodeId) => {
@@ -141,7 +141,7 @@ export function impactHighlight(graph: ExplorerGraph, node: ExplorerNode, hits: 
 /** Ask for the impact of `node` and show it. A newer request, a clear or a new selection drops the answer. */
 export async function requestImpact(props: ExplorerSlotProps, node: ExplorerNode): Promise<void> {
   const { graph, dispatch } = props;
-  const source = props.impact ?? caidImpact();
+  const source = props.impact ?? graphkitdImpact();
   const token = nextToken();
   dispatch({ type: "analysis/pending", from: node.id, token });
   try {

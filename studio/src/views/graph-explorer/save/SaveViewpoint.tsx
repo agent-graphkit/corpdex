@@ -1,10 +1,10 @@
 // Save the explorer's filters as a viewpoint (FEAT-057). Nothing is written until the user confirms
-// the diff; caid validates and writes the file through the viewpoints route of FEAT-037.
+// the diff; graphkitd validates and writes the file through the viewpoints route of FEAT-037.
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { errorText, openStudioView, type CaidCall } from "../../../caid/browser.ts";
-import { callOperation } from "../../../caid/operations.ts";
+import { errorText, openStudioView, type GraphkitdCall } from "../../../graphkitd/browser.ts";
+import { callOperation } from "../../../graphkitd/operations.ts";
 import { DiffBlock, Field, Notice } from "../../../ui/kit/index.tsx";
-import { toCaid } from "../../viewpoints/api.ts";
+import { toGraphkitd } from "../../viewpoints/api.ts";
 import { unifiedDiff } from "../../viewpoints/model.ts";
 import { readModel } from "../live/read.ts";
 import type { ExplorerSlotProps } from "../slots.ts";
@@ -25,15 +25,15 @@ export const CLOSE_LABEL = "Close";
 export const OPEN_LABEL = "Open in Viewpoints";
 export const TITLE_NEEDED = "Type a title to write the file.";
 export const READING_MODEL = "Reading the model and the saved viewpoints.";
-export const SAMPLE_NOT_WRITTEN = "This is sample data and caid is not connected, so the file cannot be written.";
+export const SAMPLE_NOT_WRITTEN = "This is sample data and graphkitd is not connected, so the file cannot be written.";
 export const QUEUED = "The save is queued for approval. Nothing is written yet.";
-export const REFUSED = (reason: string) => `caid refused the viewpoint. Nothing was written. ${reason}`;
+export const REFUSED = (reason: string) => `graphkitd refused the viewpoint. Nothing was written. ${reason}`;
 export const SAVED = (path: string) => `Saved ${path}.`;
 
 export interface SaveViewpointProps extends Pick<ExplorerSlotProps, "graph" | "state"> {
   /** True for the live graph: the file can be written. The sample graph only shows the diff. */
   live: boolean;
-  call: CaidCall;
+  call: GraphkitdCall;
 }
 
 type Context = { status: "loading" } | { status: "ready"; model?: ModelHints; ids: string[] } | { status: "error"; detail: string };
@@ -42,7 +42,7 @@ type Outcome = { kind: "saved"; id: string; path: string } | { kind: "queued" } 
 const record = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
 
 /** The model's type names and catalog relations, and the ids already taken in `model/viewpoints/`. */
-async function readContext(call: CaidCall): Promise<{ model: ModelHints; ids: string[] }> {
+async function readContext(call: GraphkitdCall): Promise<{ model: ModelHints; ids: string[] }> {
   const [model, listed] = await Promise.all([call("GET", "/model"), call("GET", "/viewpoints")]);
   const viewpoints = record(listed).viewpoints;
   const ids = (Array.isArray(viewpoints) ? viewpoints : []).map((vp) => record(vp).id).filter((id): id is string => typeof id === "string");
@@ -54,7 +54,7 @@ export function SaveViewpoint(props: SaveViewpointProps): ReactElement {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="cai-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button type="button" className="corpdex-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         {SAVE_LABEL}
       </button>
       {open ? <SaveDialog {...props} onClose={() => setOpen(false)} /> : null}
@@ -110,7 +110,7 @@ function SaveDialog(props: SaveViewpointProps & { onClose: () => void }): ReactE
     setWriting(true);
     setOutcome(null);
     const { viewpoint, path } = draft;
-    callOperation(call, "viewpoints.save", { id: viewpoint.id, viewpoint: toCaid(viewpoint) }).then(
+    callOperation(call, "viewpoints.save", { id: viewpoint.id, viewpoint: toGraphkitd(viewpoint) }).then(
       (result) => {
         setWriting(false);
         if (record(result).status === "queued") setOutcome({ kind: "queued" });
@@ -134,7 +134,7 @@ function SaveDialog(props: SaveViewpointProps & { onClose: () => void }): ReactE
     >
       <section className="graph-save" role="dialog" aria-modal="true" aria-label={DIALOG_LABEL}>
         <h2>{DIALOG_TITLE}</h2>
-        <p className="cai-muted">{DIALOG_INTRO}</p>
+        <p className="corpdex-muted">{DIALOG_INTRO}</p>
         <div className="graph-save-fields">
           <Field label={TITLE_LABEL}>
             <input ref={titleInput} type="text" value={title} disabled={saved} onChange={(event) => setTitle(event.currentTarget.value)} />
@@ -162,7 +162,7 @@ function SaveDialog(props: SaveViewpointProps & { onClose: () => void }): ReactE
         {!live ? <Notice tone="info">{SAMPLE_NOT_WRITTEN}</Notice> : null}
         {live && context.status === "loading" ? <Notice tone="info">{READING_MODEL}</Notice> : null}
         {context.status === "error" ? <Notice tone="fail">{context.detail}</Notice> : null}
-        {live && context.status === "ready" && title.trim() === "" ? <p className="cai-muted">{TITLE_NEEDED}</p> : null}
+        {live && context.status === "ready" && title.trim() === "" ? <p className="corpdex-muted">{TITLE_NEEDED}</p> : null}
         {outcome?.kind === "refused" ? <Notice tone="fail">{REFUSED(outcome.reason)}</Notice> : null}
         {outcome?.kind === "queued" ? <Notice tone="warn">{QUEUED}</Notice> : null}
         {outcome?.kind === "saved" ? <Notice tone="ok">{SAVED(outcome.path)}</Notice> : null}
@@ -170,11 +170,11 @@ function SaveDialog(props: SaveViewpointProps & { onClose: () => void }): ReactE
         <div className="graph-save-actions">
           {outcome?.kind === "saved" ? (
             <>
-              <button type="button" className="cai-button" onClick={onClose}>
+              <button type="button" className="corpdex-button" onClick={onClose}>
                 {CLOSE_LABEL}
               </button>
               <a
-                className="cai-button-primary"
+                className="corpdex-button-primary"
                 href={`?view=viewpoints&filter=${encodeURIComponent(outcome.id)}`}
                 onClick={(event) => {
                   // In VS Code the host opens the Viewpoints tab; the preview follows the href.
@@ -186,10 +186,10 @@ function SaveDialog(props: SaveViewpointProps & { onClose: () => void }): ReactE
             </>
           ) : (
             <>
-              <button type="button" className="cai-button" onClick={onClose}>
+              <button type="button" className="corpdex-button" onClick={onClose}>
                 {CANCEL_LABEL}
               </button>
-              <button type="button" className="cai-button-primary" disabled={!canWrite} onClick={confirm}>
+              <button type="button" className="corpdex-button-primary" disabled={!canWrite} onClick={confirm}>
                 {CONFIRM_LABEL}
               </button>
             </>

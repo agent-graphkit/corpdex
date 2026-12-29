@@ -43,7 +43,7 @@ export interface EntityNode {
   expectedFolder: string;
   body: string[];
   retired: boolean;
-  /** The node's status column, when caid sent it. */
+  /** The node's status column, when graphkitd sent it. */
   status?: string;
   /** Vault-relative path to the primary linked note, when loaded from GET /node. */
   notePath?: string;

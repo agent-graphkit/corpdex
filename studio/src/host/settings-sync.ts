@@ -1,4 +1,4 @@
-// Native `cai.*` settings reach caid through workspace.yaml (FEAT-041).
+// Native `corpdex.*` settings reach graphkitd through workspace.yaml (FEAT-041).
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { activeEditorPath } from "./active-file.ts";
 import { selectWorkspaceRoot, SERVICE_COMMAND } from "./lifecycle-core.ts";
 import { applySettingChanges, configuredWorkspace, yamlPath, type SettingChange } from "./settings-sync-core.ts";
 
-/** Every `cai.*` setting that the Studio writes to workspace.yaml. */
+/** Every `corpdex.*` setting that the Studio writes to workspace.yaml. */
 function syncedKeys(context: vscode.ExtensionContext): string[] {
   const configuration = (context.extension?.packageJSON as { contributes?: { configuration?: unknown } } | undefined)?.contributes
     ?.configuration;
@@ -17,10 +17,10 @@ function syncedKeys(context: vscode.ExtensionContext): string[] {
     .filter((key) => yamlPath(key) !== undefined);
 }
 
-/** The workspace folder: `cai.workspace.path` when set, else the open folder that holds workspace.yaml. */
+/** The workspace folder: `corpdex.workspace.path` when set, else the open folder that holds workspace.yaml. */
 export function studioWorkspace(): string | undefined {
   const folders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
-  const configured = configuredWorkspace(vscode.workspace.getConfiguration("cai").get("workspace.path"), folders[0]);
+  const configured = configuredWorkspace(vscode.workspace.getConfiguration("corpdex").get("workspace.path"), folders[0]);
   if (configured && existsSync(join(configured, "workspace.yaml"))) return configured;
   return selectWorkspaceRoot(folders, activeEditorPath());
 }
@@ -54,7 +54,7 @@ async function writeSettings(changes: SettingChange[]): Promise<void> {
     before = readFileSync(file, "utf8");
     after = applySettingChanges(before, changes);
   } catch (error) {
-    void vscode.window.showWarningMessage(`CAI could not save the setting to workspace.yaml: ${(error as Error).message}`);
+    void vscode.window.showWarningMessage(`Corpdex could not save the setting to workspace.yaml: ${(error as Error).message}`);
     return;
   }
   if (after === before) return;
@@ -77,18 +77,18 @@ async function writeSettings(changes: SettingChange[]): Promise<void> {
     if (readFileSync(file, "utf8") !== before) throw new Error("the file changed since the diff was made. Change the setting again.");
     writeFileSync(file, after);
   } catch (error) {
-    void vscode.window.showWarningMessage(`CAI could not save the setting to workspace.yaml: ${(error as Error).message}`);
+    void vscode.window.showWarningMessage(`Corpdex could not save the setting to workspace.yaml: ${(error as Error).message}`);
     return;
   }
   const next = await vscode.window.showInformationMessage(
-    "CAI saved workspace.yaml. caid applies it on its next request; a port, embedding or backup setting applies after a restart. Reset the setting to undo.",
+    "Corpdex saved workspace.yaml. graphkitd applies it on its next request; a port, embedding or backup setting applies after a restart. Reset the setting to undo.",
     "Service actions",
   );
   if (next) await vscode.commands.executeCommand(SERVICE_COMMAND);
 }
 
 async function showDiff(file: string, proposed: string): Promise<void> {
-  const dir = mkdtempSync(join(tmpdir(), "cai-settings-"));
+  const dir = mkdtempSync(join(tmpdir(), "corpdex-settings-"));
   const preview = join(dir, "workspace.yaml");
   writeFileSync(preview, proposed);
   await vscode.commands.executeCommand(

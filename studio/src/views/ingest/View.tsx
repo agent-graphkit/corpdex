@@ -1,6 +1,6 @@
-// Ingest view (FEAT-035). Layout comes from apps/cai/studio/src/ui/kit.
+// Ingest view (FEAT-035). Layout comes from apps/corpdex/studio/src/ui/kit.
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { browserCall as caidBrowserCall, errorText, isCaidDown } from "../../caid/browser.ts";
+import { browserCall as graphkitdBrowserCall, errorText, isGraphkitdDown } from "../../graphkitd/browser.ts";
 import {
   Card,
   DataRow,
@@ -20,7 +20,7 @@ import {
   Toolbar,
 } from "../../ui/kit/index.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
-import type { ConnectionMode } from "../../ui/useCaidLoad.ts";
+import type { ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import {
   APPLY_LEVEL,
   COVERAGE_TARGET,
@@ -51,7 +51,7 @@ import {
   type Placement,
   type PlanNote,
 } from "./fixture.ts";
-import { CAID_DOWN_DETAIL, SAMPLES } from "../../samples.ts";
+import { GRAPHKITD_DOWN_DETAIL, SAMPLES } from "../../samples.ts";
 
 const STEPS = [
   { label: "Scan", note: "Inventory every note." },
@@ -61,12 +61,12 @@ const STEPS = [
   { label: "Graduate", note: "Graduate at the coverage target." },
 ];
 
-export type CaidMethod = "GET" | "POST";
-export type CaidCall = (method: CaidMethod, path: string, body?: unknown) => Promise<unknown>;
+export type GraphkitdMethod = "GET" | "POST";
+export type GraphkitdCall = (method: GraphkitdMethod, path: string, body?: unknown) => Promise<unknown>;
 
 export interface ViewProps {
   /** A caller for tests. The extension host forwards the call when this is omitted. */
-  call?: CaidCall;
+  call?: GraphkitdCall;
   /** `offline` skips the probe. Tests use `live` with a caller. */
   connection?: ConnectionMode;
 }
@@ -105,7 +105,7 @@ interface PlacementEdit {
 
 type TableEntry = { kind: "head"; title: string; notes: number } | { kind: "row"; row: FolderRow };
 
-/** The sample page in the preview; without samples, the "caid is not running" error. */
+/** The sample page in the preview; without samples, the "graphkitd is not running" error. */
 function fixturePage(): Page {
   if (SAMPLES) {
     return {
@@ -119,7 +119,7 @@ function fixturePage(): Page {
       needsText: 2,
     };
   }
-  return { ...loadingPage(), status: "error", detail: CAID_DOWN_DETAIL };
+  return { ...loadingPage(), status: "error", detail: GRAPHKITD_DOWN_DETAIL };
 }
 
 function loadingPage(): Page {
@@ -135,8 +135,8 @@ function loadingPage(): Page {
   };
 }
 
-export async function browserCall(method: CaidMethod, path: string, body?: unknown): Promise<unknown> {
-  return caidBrowserCall(method, path, body);
+export async function browserCall(method: GraphkitdMethod, path: string, body?: unknown): Promise<unknown> {
+  return graphkitdBrowserCall(method, path, body);
 }
 
 function confidenceTone(value: number): "ok" | "warn" {
@@ -157,7 +157,7 @@ function goesToReview(file: InboxFile): boolean {
   return !isTrusted(file.confidence);
 }
 
-async function loadLive(run: CaidCall, connection: ConnectionMode): Promise<Page> {
+async function loadLive(run: GraphkitdCall, connection: ConnectionMode): Promise<Page> {
   const [itemsR, batchesR, modelR, scanR, planR] = await Promise.allSettled([
     run("GET", "/ingest/items"),
     run("GET", "/ingest/batches"),
@@ -166,8 +166,8 @@ async function loadLive(run: CaidCall, connection: ConnectionMode): Promise<Page
     run("POST", "/ingest/plan", {}),
   ]);
   if (itemsR.status === "rejected") {
-    // Fixture fallback only when probing an unreachable caid; live mode and non-network errors surface ErrorState.
-    if (connection === "probe" && isCaidDown(itemsR.reason)) return fixturePage();
+    // Fixture fallback only when probing an unreachable graphkitd; live mode and non-network errors surface ErrorState.
+    if (connection === "probe" && isGraphkitdDown(itemsR.reason)) return fixturePage();
     return { ...loadingPage(), status: "error", detail: errorText(itemsR.reason) };
   }
   const warnings: string[] = [];
@@ -337,7 +337,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
 
   async function onIgnore(file: InboxFile) {
     if (page.source !== "live" || !file.noteId) {
-      setNotice(file.noteId ? "caid is down. Ignore makes no call." : "This file has no note id. Ignore makes no call.");
+      setNotice(file.noteId ? "graphkitd is down. Ignore makes no call." : "This file has no note id. Ignore makes no call.");
       return;
     }
     setActionError("");
@@ -494,14 +494,14 @@ export function View({ call, connection = "probe" }: ViewProps) {
   }
 
   return (
-    <div className="cai-shell">
+    <div className="corpdex-shell">
     <StudioPage
       banner
       title="Ingest"
       lede="Turn unsorted notes, meeting notes, emails, and whole folders into placed, linked knowledge. The view writes only after you apply."
       actions={
         <>
-          <p className="cai-muted">
+          <p className="corpdex-muted">
             Apply ingest items: <Id>{APPLY_LEVEL}</Id>
           </p>
           <Segmented
@@ -539,22 +539,22 @@ export function View({ call, connection = "probe" }: ViewProps) {
             <Card>
               <Toolbar>
                 <SectionLabel>Batch history</SectionLabel>
-                <button type="button" className="cai-button" aria-expanded={batchOpen} onClick={() => setBatchOpen((open) => !open)}>
+                <button type="button" className="corpdex-button" aria-expanded={batchOpen} onClick={() => setBatchOpen((open) => !open)}>
                   {batchOpen ? "Hide batch history" : "Show batch history"}
                 </button>
               </Toolbar>
               {batchOpen ? (
-                <ul className="cai-list" aria-label="Applied batches">
+                <ul className="corpdex-list" aria-label="Applied batches">
                   {page.batches.map((batch) => (
                     <li key={batch.id} aria-label={batch.id}>
                       <DataRow>
-                        <span className="cai-row">
+                        <span className="corpdex-row">
                           <Id>{batch.id}</Id>
                           <span>{`${batch.files.length} files`}</span>
-                          <span className="cai-muted">{batch.createdAt}</span>
+                          <span className="corpdex-muted">{batch.createdAt}</span>
                         </span>
                         {batch.revertedAt ? <Pill tone="warn">reverted</Pill> : (
-                          <button type="button" className="cai-button" onClick={() => void onRevert(batch)}>
+                          <button type="button" className="corpdex-button" onClick={() => void onRevert(batch)}>
                             Revert
                           </button>
                         )}
@@ -625,14 +625,14 @@ export function View({ call, connection = "probe" }: ViewProps) {
               <div role="region" aria-label="Graduation">
                 <SectionLabel as="h2">{graduation.done ? `${graduation.folder} is enforced` : "Settings diff"}</SectionLabel>
                 {graduation.done ? (
-                  <button type="button" className="cai-button" onClick={() => setGraduation({ ...graduation, done: false })}>
+                  <button type="button" className="corpdex-button" onClick={() => setGraduation({ ...graduation, done: false })}>
                     Undo graduation
                   </button>
                 ) : (
                   <>
                     <DiffBlock lines={graduation.lines} />
                     <p>workspace.yaml changes only when you confirm.</p>
-                    <button type="button" className="cai-button-primary" onClick={() => void onConfirmGraduation()}>
+                    <button type="button" className="corpdex-button-primary" onClick={() => void onConfirmGraduation()}>
                       {graduation.undo ? "Confirm undo" : "Confirm graduate"}
                     </button>
                   </>
@@ -649,7 +649,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
                 {diff.confirm ? (
                   <>
                     <p>The write waits until you confirm.</p>
-                    <button type="button" className="cai-button-primary" disabled={confirming} onClick={() => void onConfirm()}>
+                    <button type="button" className="corpdex-button-primary" disabled={confirming} onClick={() => void onConfirm()}>
                       Confirm apply
                     </button>
                   </>
@@ -713,10 +713,10 @@ function InboxPane(props: {
           <span>
             Drop files here, or paste text. Watching <Id>vault/TO BE SORTED</Id>.
           </span>
-          <button type="button" className="cai-button" onClick={props.onAddClick}>
+          <button type="button" className="corpdex-button" onClick={props.onAddClick}>
             Add files
           </button>
-          <button type="button" className="cai-button" aria-pressed={props.pasteOpen} onClick={props.onPasteToggle}>
+          <button type="button" className="corpdex-button" aria-pressed={props.pasteOpen} onClick={props.onPasteToggle}>
             Paste text
           </button>
           <input
@@ -736,25 +736,25 @@ function InboxPane(props: {
         <Toolbar>
           <input
             aria-label="Pasted note text"
-            className="cai-input"
+            className="corpdex-input"
             value={props.paste}
             onChange={(event) => props.onPasteChange(event.target.value)}
           />
-          <button type="button" className="cai-button" onClick={props.onPasteAdd}>
+          <button type="button" className="corpdex-button" onClick={props.onPasteAdd}>
             Add to inbox
           </button>
         </Toolbar>
       ) : null}
       <Toolbar>
-        <button type="button" className="cai-button" disabled={props.checked.length === 0} onClick={props.onApplySelected}>
+        <button type="button" className="corpdex-button" disabled={props.checked.length === 0} onClick={props.onApplySelected}>
           {`Apply selected (${props.checked.length})`}
         </button>
-        <button type="button" className="cai-button-primary" disabled={props.trustedCount === 0} onClick={props.onApplyTrusted}>
+        <button type="button" className="corpdex-button-primary" disabled={props.trustedCount === 0} onClick={props.onApplyTrusted}>
           {`Apply all sure (${props.trustedCount})`}
         </button>
-        <span className="cai-muted">{`Sure means a classifier score of 0.70 or higher (classifier.sure_score). Apply ingest items: ${APPLY_LEVEL}.`}</span>
+        <span className="corpdex-muted">{`Sure means a classifier score of 0.70 or higher (classifier.sure_score). Apply ingest items: ${APPLY_LEVEL}.`}</span>
         {props.needsText > 0 ? (
-          <span className="cai-muted">{`${props.needsText} files need text and are not classified in v1.`}</span>
+          <span className="corpdex-muted">{`${props.needsText} files need text and are not classified in v1.`}</span>
         ) : null}
       </Toolbar>
       {props.empty ? (
@@ -763,27 +763,27 @@ function InboxPane(props: {
         <Split
           main={
             <Card>
-              <ul className="cai-list" aria-label="Inbox files">
+              <ul className="corpdex-list" aria-label="Inbox files">
                 {props.files.map((file) => {
                   const rowPlace = props.placementOf(file);
                   const on = props.selected?.id === file.id;
                   return (
                     <li key={file.id}>
                       <DataRow selected={on}>
-                        <div className="cai-row">
+                        <div className="corpdex-row">
                           <input
                             type="checkbox"
                             aria-label={`Select ${file.name}`}
                             checked={props.checked.includes(file.id)}
                             onChange={() => props.onToggle(file.id)}
                           />
-                          <button type="button" className="cai-row" aria-pressed={on} onClick={() => props.onSelect(file.id)}>
+                          <button type="button" className="corpdex-row" aria-pressed={on} onClick={() => props.onSelect(file.id)}>
                             <Id>{file.name}</Id>
                             <Pill tone="neutral">{rowPlace.type}</Pill>
                             <span style={{ color: domainTint(tintIndex(props.domains, rowPlace.domain)) }}>{rowPlace.domainTitle}</span>
-                            <span className="cai-muted">{rowPlace.folder}</span>
+                            <span className="corpdex-muted">{rowPlace.folder}</span>
                             {goesToReview(file) ? <Pill tone="warn">goes to Review</Pill> : null}
-                            <span className="cai-muted">{file.sourceLabel}</span>
+                            <span className="corpdex-muted">{file.sourceLabel}</span>
                             {file.touched ? <span>touched this session</span> : null}
                             {props.held.includes(file.id) ? <span>left in inbox</span> : null}
                           </button>
@@ -858,14 +858,14 @@ function FileDetail(props: {
         <p>
           Links to <Pill tone="accent">{props.place.link}</Pill>
         </p>
-        {props.file.method !== "" ? <p className="cai-muted">{`Method: ${props.file.method}`}</p> : null}
+        {props.file.method !== "" ? <p className="corpdex-muted">{`Method: ${props.file.method}`}</p> : null}
         {goesToReview(props.file) ? <Pill tone="warn">goes to Review</Pill> : null}
       </div>
       {props.editing ? (
         <>
           <SectionLabel>Edit placement</SectionLabel>
           <Field label="Domain">
-            <select className="cai-input" value={props.place.domain} onChange={(event) => props.onDomain(event.target.value)}>
+            <select className="corpdex-input" value={props.place.domain} onChange={(event) => props.onDomain(event.target.value)}>
               {props.domains.map((domain) => (
                 <option key={domain.id} value={domain.id}>
                   {domain.title}
@@ -874,7 +874,7 @@ function FileDetail(props: {
             </select>
           </Field>
           <Field label="Type">
-            <select className="cai-input" value={props.place.type} onChange={(event) => props.onType(event.target.value)}>
+            <select className="corpdex-input" value={props.place.type} onChange={(event) => props.onType(event.target.value)}>
               {types.map((type) => (
                 <option key={type} value={type}>
                   {type}
@@ -883,12 +883,12 @@ function FileDetail(props: {
             </select>
           </Field>
           <Field label="Folder">
-            <input className="cai-input" value={props.place.folder} onChange={(event) => props.onFolder(event.target.value)} />
+            <input className="corpdex-input" value={props.place.folder} onChange={(event) => props.onFolder(event.target.value)} />
           </Field>
           <Field label="Link">
-            <input className="cai-input" value={props.place.link} onChange={(event) => props.onLink(event.target.value)} />
+            <input className="corpdex-input" value={props.place.link} onChange={(event) => props.onLink(event.target.value)} />
           </Field>
-          <button type="button" className="cai-button" onClick={props.onReset}>
+          <button type="button" className="corpdex-button" onClick={props.onReset}>
             Reset to proposal
           </button>
         </>
@@ -916,20 +916,20 @@ function FileDetail(props: {
         ))}
       </section>
       <Toolbar>
-        <button type="button" className="cai-button-primary" onClick={props.onApply}>
+        <button type="button" className="corpdex-button-primary" onClick={props.onApply}>
           Apply
         </button>
-        <button type="button" className="cai-button" aria-pressed={props.editing} onClick={props.onEditToggle}>
+        <button type="button" className="corpdex-button" aria-pressed={props.editing} onClick={props.onEditToggle}>
           Edit placement
         </button>
-        <button type="button" className="cai-button" onClick={props.onLeave}>
+        <button type="button" className="corpdex-button" onClick={props.onLeave}>
           Leave in inbox
         </button>
-        <button type="button" className="cai-button" onClick={props.onIgnore}>
+        <button type="button" className="corpdex-button" onClick={props.onIgnore}>
           Ignore
         </button>
       </Toolbar>
-      <p className="cai-muted">The edit stays on screen. The apply body has no placement fields.</p>
+      <p className="corpdex-muted">The edit stays on screen. The apply body has no placement fields.</p>
     </Card>
   );
 }
@@ -948,13 +948,13 @@ function BulkPane(props: {
   const entries = tableEntries(props.folders, props.group);
   return (
     <>
-      <ol className="cai-list cai-toolbar" aria-label="Bulk adoption steps">
+      <ol className="corpdex-list corpdex-toolbar" aria-label="Bulk adoption steps">
         {STEPS.map((step, index) => (
           <li key={step.label}>
             <Card>
               <span>{index + 1}</span>
               <span>{step.label}</span>
-              <span className="cai-muted">{step.note}</span>
+              <span className="corpdex-muted">{step.note}</span>
             </Card>
           </li>
         ))}
@@ -969,10 +969,10 @@ function BulkPane(props: {
           ]}
           onChange={(id) => props.onGroup(id === "domain" ? "domain" : "folder")}
         />
-        <button type="button" className="cai-button" onClick={props.onScan}>
+        <button type="button" className="corpdex-button" onClick={props.onScan}>
           Run scan
         </button>
-        <button type="button" className="cai-button" onClick={props.onPlan}>
+        <button type="button" className="corpdex-button" onClick={props.onPlan}>
           Build plan
         </button>
       </Toolbar>
@@ -1021,19 +1021,19 @@ function BulkPane(props: {
                 </td>
                 <td><Pill tone={entry.row.status === "Enforced" ? "ok" : entry.row.status === "Adoption" ? "warn" : "neutral"}>{entry.row.status}</Pill></td>
                 <td>
-                  <div className="cai-toolbar">
+                  <div className="corpdex-toolbar">
                     {canApplyFolder(entry.row) ? (
                       <>
-                        <button type="button" className="cai-button" onClick={() => props.onPreview(entry.row)}>
+                        <button type="button" className="corpdex-button" onClick={() => props.onPreview(entry.row)}>
                           Preview diff
                         </button>
-                        <button type="button" className="cai-button" onClick={() => props.onApplyPlan(entry.row)}>
+                        <button type="button" className="corpdex-button" onClick={() => props.onApplyPlan(entry.row)}>
                           Apply plan
                         </button>
                       </>
                     ) : null}
                     {canGraduateFolder(entry.row) ? (
-                      <button type="button" className="cai-button" onClick={() => void props.onGraduate(entry.row)}>
+                      <button type="button" className="corpdex-button" onClick={() => void props.onGraduate(entry.row)}>
                         Graduate
                       </button>
                     ) : null}
@@ -1045,7 +1045,7 @@ function BulkPane(props: {
         </tbody>
       </table>
       </Card>
-      <p className="cai-muted">A folder can graduate at the coverage target. Graduation turns on enforced validation there.</p>
+      <p className="corpdex-muted">A folder can graduate at the coverage target. Graduation turns on enforced validation there.</p>
     </>
   );
 }

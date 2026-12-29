@@ -2,13 +2,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  CaidError,
-  CaidTimeoutError,
-  CaidUnreachableError,
-  installCaidBridge,
-  resetCaidBridge,
-  type CaidCall,
-} from "../../caid/browser.ts";
+  GraphkitdError,
+  GraphkitdTimeoutError,
+  GraphkitdUnreachableError,
+  installGraphkitdBridge,
+  resetGraphkitdBridge,
+  type GraphkitdCall,
+} from "../../graphkitd/browser.ts";
 import { buttonName } from "../../ui/a11y.ts";
 import { OFFLINE_FIXTURE_LABEL, SAMPLE_LABEL } from "../../ui/kit/index.tsx";
 import { retryLabel } from "../../ui/states.tsx";
@@ -31,7 +31,7 @@ import {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  resetCaidBridge();
+  resetGraphkitdBridge();
 });
 
 function targetOf(kind: JumpTarget["kind"]): JumpTarget {
@@ -109,7 +109,7 @@ describe("Notifications list", () => {
 
   it("asks the host to open each jump target when the mount passes no handler", () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     render(<View connection="offline" />);
     fireEvent.click(screen.getAllByRole("button", { name: "+1 more" })[0]!);
     for (const kind of ["node", "edge", "note", "file"] as const) {
@@ -117,10 +117,10 @@ describe("Notifications list", () => {
     }
     // covers: AC-062.7, AC-062.8, AC-062.9
     expect(postMessage.mock.calls.map(([message]) => message)).toEqual([
-      { type: "cai-open-view", view: "graph-explorer", filter: "AP-0017a1b2-c3d4" },
-      { type: "cai-open-view", view: "graph-explorer", filter: "EDG-3f9a2c1d-0017" },
-      { type: "cai-open-note", node: "NOTE-9f0e1d2c-3b4a" },
-      { type: "cai-open-note", path: "vault/TO BE SORTED/digital-channels-team-page.md" },
+      { type: "corpdex-open-view", view: "graph-explorer", filter: "AP-0017a1b2-c3d4" },
+      { type: "corpdex-open-view", view: "graph-explorer", filter: "EDG-3f9a2c1d-0017" },
+      { type: "corpdex-open-note", node: "NOTE-9f0e1d2c-3b4a" },
+      { type: "corpdex-open-note", path: "vault/TO BE SORTED/digital-channels-team-page.md" },
     ]);
   });
 
@@ -154,7 +154,7 @@ describe("Notifications list", () => {
   });
 
   it("loads live notifications from GET /notifications with no SampleNotice", async () => {
-    const call: CaidCall = vi.fn(async (method, path) => {
+    const call: GraphkitdCall = vi.fn(async (method, path) => {
       expect(method).toBe("GET");
       expect(path).toBe("/notifications");
       return {
@@ -180,7 +180,7 @@ describe("Notifications list", () => {
   });
 
   it("shows EmptyState when GET /notifications returns an empty items list", async () => {
-    const call: CaidCall = vi.fn(async () => ({ items: [] }));
+    const call: GraphkitdCall = vi.fn(async () => ({ items: [] }));
     render(<View connection="probe" call={call} />);
     expect(await screen.findByText(EMPTY_TITLE)).toBeTruthy();
     expect(screen.queryByText(OFFLINE_FIXTURE_LABEL)).toBeNull();
@@ -188,8 +188,8 @@ describe("Notifications list", () => {
   });
 
   it("shows ErrorState on timeout or HTTP error and never falls back to fixtures", async () => {
-    const call: CaidCall = vi.fn(async () => {
-      throw new CaidTimeoutError("caid did not respond to GET /notifications within 15s.", 15_000);
+    const call: GraphkitdCall = vi.fn(async () => {
+      throw new GraphkitdTimeoutError("graphkitd did not respond to GET /notifications within 15s.", 15_000);
     });
     render(<View connection="probe" call={call} />);
     expect(await screen.findByText(ERROR_TITLE)).toBeTruthy();
@@ -197,8 +197,8 @@ describe("Notifications list", () => {
     expect(screen.queryByText("Inbox classification reported")).toBeNull();
 
     cleanup();
-    const httpCall: CaidCall = vi.fn(async () => {
-      throw new CaidError(500, "Notifications store failed.");
+    const httpCall: GraphkitdCall = vi.fn(async () => {
+      throw new GraphkitdError(500, "Notifications store failed.");
     });
     render(<View connection="probe" call={httpCall} />);
     expect(await screen.findByText("Notifications store failed.")).toBeTruthy();
@@ -206,8 +206,8 @@ describe("Notifications list", () => {
   });
 
   it("falls back to fixture rows with OfflineFixtureNotice only when unreachable in probe mode", async () => {
-    const call: CaidCall = vi.fn(async () => {
-      throw new CaidUnreachableError("caid is down");
+    const call: GraphkitdCall = vi.fn(async () => {
+      throw new GraphkitdUnreachableError("graphkitd is down");
     });
     render(<View connection="probe" call={call} />);
     expect(await screen.findByText(OFFLINE_FIXTURE_LABEL)).toBeTruthy();
@@ -233,9 +233,9 @@ describe("Notifications list", () => {
 
 });
 
-function liveFeed(): { call: CaidCall; posts: unknown[] } {
+function liveFeed(): { call: GraphkitdCall; posts: unknown[] } {
   const posts: unknown[] = [];
-  const call: CaidCall = vi.fn(async (method, path, body) => {
+  const call: GraphkitdCall = vi.fn(async (method, path, body) => {
     if (method === "POST" && path === "/notifications/seen") {
       posts.push(body);
       return { unseen: 0 };
@@ -264,7 +264,7 @@ describe("Notifications seen state and links (FEAT-062)", () => {
     expect(screen.getByRole("button", { name: "Show edge Payments DEPENDS_ON Ledger (EDG-1) in the Graph explorer" })).toBeTruthy();
   });
 
-  it("marks one notification seen and saves it in caid", async () => {
+  it("marks one notification seen and saves it in graphkitd", async () => {
     // covers: AC-062.4
     const { call, posts } = liveFeed();
     render(<View connection="probe" call={call} />);
@@ -324,9 +324,9 @@ describe("Notifications seen state and links (FEAT-062)", () => {
     expect(posts).toEqual([{ ids: ["b"] }]);
   });
 
-  it("keeps seen marks local when caid is down", () => {
+  it("keeps seen marks local when graphkitd is down", () => {
     const call = vi.fn();
-    render(<View connection="offline" call={call as unknown as CaidCall} />);
+    render(<View connection="offline" call={call as unknown as GraphkitdCall} />);
     fireEvent.click(screen.getByRole("button", { name: MARK_ALL_LABEL }));
     expect(call).not.toHaveBeenCalled();
   });

@@ -164,8 +164,8 @@ describe("review change graph (FEAT-064)", () => {
     for (const row of rows) {
       fireEvent.click(row);
       const figure = await screen.findByRole("figure");
-      expect(figure.querySelectorAll(".react-flow__node .cai-node-card").length).toBeGreaterThan(0);
-      edgeCards += figure.querySelectorAll(".cai-edge-card").length;
+      expect(figure.querySelectorAll(".react-flow__node .corpdex-node-card").length).toBeGreaterThan(0);
+      edgeCards += figure.querySelectorAll(".corpdex-edge-card").length;
       expect(figure.getAttribute("aria-label")).toMatch(/^Change: /);
       expect(screen.getByRole("list", { name: "Shapes and lines" })).toBeTruthy();
     }
@@ -334,7 +334,7 @@ describe("current context of a review item (FEAT-065)", () => {
       fireEvent.click(screen.getByRole("button", { name: SHOW_CONTEXT }));
     });
     const region = await screen.findByRole("region", { name: "Neighborhood of Invoicing: 1 neighbor through 1 relation." });
-    const card = (id: string) => region.querySelector(`.react-flow__node[data-id="${id}"] .cai-node-card`)!;
+    const card = (id: string) => region.querySelector(`.react-flow__node[data-id="${id}"] .corpdex-node-card`)!;
     expect(card("APP-1").getAttribute("data-change")).toBe("changed");
     expect(card("APP-2").getAttribute("data-change")).toBeNull();
   });

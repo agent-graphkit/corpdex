@@ -128,8 +128,8 @@ export function PreviewApp(props: {
   }
 
   return (
-    <div className="cai-shell cai-preview">
-      <div className="cai-preview-nav">
+    <div className="corpdex-shell corpdex-preview">
+      <div className="corpdex-preview-nav">
         <Sidebar
           state={sidebarState}
           hrefFor={previewHref}
@@ -138,7 +138,7 @@ export function PreviewApp(props: {
           onCreateViewpoint={() => navigateTo(previewHref("viewpoints", { filter: CREATE_VIEWPOINT_FILTER }))}
         />
       </div>
-      <main className="cai-preview-main">{body}</main>
+      <main className="corpdex-preview-main">{body}</main>
     </div>
   );
 }

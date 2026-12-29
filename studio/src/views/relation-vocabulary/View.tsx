@@ -13,8 +13,8 @@ import {
   Toolbar,
 } from "../../ui/kit/index.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
-import { useCaidLoad, type ConnectionMode } from "../../ui/useCaidLoad.ts";
-import { browserCall, errorText, type CaidCall } from "./caid.ts";
+import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
+import { browserCall, errorText, type GraphkitdCall } from "./graphkitd.ts";
 import { SAMPLES } from "../../samples.ts";
 import { DEFAULT_NODE, DEFAULT_TITLE, FIXTURE_NODES, fixtureImpact, fixtureModel } from "./fixture.ts";
 
@@ -44,7 +44,7 @@ export const IMPACT_HINT = "Choose a node. Then run the impact query.";
 export const BAD_ID = "Enter a core ID, for example APP-a1b2c3d4-e5f6.";
 
 export interface ViewProps {
-  call?: CaidCall;
+  call?: GraphkitdCall;
   connection?: ConnectionMode;
 }
 
@@ -56,8 +56,8 @@ function targetStyle(state: NodeState): CSSProperties | undefined {
 /** Read-only relation catalog and the impact query. */
 export function View({ call, connection = "probe" }: ViewProps): ReactElement {
   const fixture = useMemo(() => (SAMPLE ? readCatalog(SAMPLE.model()) : undefined), []);
-  const loadCatalog = useCallback(async (run: CaidCall) => readCatalog(await run("GET", "/model")), []);
-  const loaded = useCaidLoad({
+  const loadCatalog = useCallback(async (run: GraphkitdCall) => readCatalog(await run("GET", "/model")), []);
+  const loaded = useGraphkitdLoad({
     connection,
     call,
     load: loadCatalog,
@@ -161,11 +161,11 @@ export function View({ call, connection = "probe" }: ViewProps): ReactElement {
           <p>
             <Id>{row.type}</Id> <Pill tone="warn">unmapped</Pill> <span>{row.between}</span>
           </p>
-          <p className="cai-muted">{row.domains}</p>
+          <p className="corpdex-muted">{row.domains}</p>
         </div>
       ))}
       <h2>Impact query</h2>
-      <p className="cai-muted">The query follows the dependency-bearing terms from the chosen node.</p>
+      <p className="corpdex-muted">The query follows the dependency-bearing terms from the chosen node.</p>
       {SAMPLE && loaded.source === "fixture" ? (
         <Segmented
           label="Impact examples"
@@ -175,7 +175,7 @@ export function View({ call, connection = "probe" }: ViewProps): ReactElement {
         />
       ) : null}
       <Field label="Impact node">
-        <input className="cai-input" aria-label="Impact node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} />
+        <input className="corpdex-input" aria-label="Impact node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} />
       </Field>
       <Segmented
         label="Impact direction"
@@ -187,12 +187,12 @@ export function View({ call, connection = "probe" }: ViewProps): ReactElement {
         onChange={(id) => setDirection(id === "dependencies" ? "dependencies" : "dependents")}
       />
       <Toolbar>
-        <button type="button" className="cai-button-primary" onClick={() => void onRun()}>
+        <button type="button" className="corpdex-button-primary" onClick={() => void onRun()}>
           Run impact
         </button>
       </Toolbar>
       {notice !== "" ? <Notice tone="info">{notice}</Notice> : null}
-      {rows.length === 0 ? <p className="cai-muted">{nodeId.trim() === "" ? IMPACT_HINT : IMPACT_EMPTY}</p> : null}
+      {rows.length === 0 ? <p className="corpdex-muted">{nodeId.trim() === "" ? IMPACT_HINT : IMPACT_EMPTY}</p> : null}
       {rows.length > 0 ? (
         <section aria-label="Impact result">
           <p>
@@ -203,18 +203,18 @@ export function View({ call, connection = "probe" }: ViewProps): ReactElement {
               <h3>
                 {group.domain} ({group.rows.length})
               </h3>
-              <ul className="cai-list">
+              <ul className="corpdex-list">
                 {group.rows.map((row) => (
                   <li
                     key={row.id}
-                    className={row.state === "target" ? "cai-row rv-target" : "cai-row"}
+                    className={row.state === "target" ? "corpdex-row rv-target" : "corpdex-row"}
                     data-state={row.state}
                     style={targetStyle(row.state)}
                   >
                     <Id>{row.id}</Id>
                     <span>{row.title}</span>
                     <Pill tone="accent">{row.term}</Pill>
-                    <span className="cai-muted">via {row.via}</span>
+                    <span className="corpdex-muted">via {row.via}</span>
                   </li>
                 ))}
               </ul>

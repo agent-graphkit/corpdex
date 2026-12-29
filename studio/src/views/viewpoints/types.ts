@@ -67,7 +67,7 @@ export interface ViewpointBundle {
   catalog: CatalogEntry[];
   measurePresets: string[];
   viewpoints: Viewpoint[];
-  /** True when the bundle came from caid; saves and deletes then write the file. */
+  /** True when the bundle came from graphkitd; saves and deletes then write the file. */
   live?: boolean;
 }
 
@@ -148,7 +148,7 @@ export const VIEWPOINT_TOOLS = [
   "run_viewpoint",
 ] as const;
 
-export const HANDOFF_EVENT = "cai-agent-handoff";
+export const HANDOFF_EVENT = "corpdex-agent-handoff";
 
 export const BOX_W = 168;
 export const BOX_H = 64;

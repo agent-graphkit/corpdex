@@ -4,10 +4,10 @@ import { Id } from "../../ui/kit/index.tsx";
 import { AnalysisBanner } from "./analysis/Banner.tsx";
 import { sampleImpact, type ImpactSource } from "./analysis/impact.ts";
 import { requestPath } from "./analysis/path.ts";
-import { browserCall, type CaidCall } from "../../caid/browser.ts";
+import { browserCall, type GraphkitdCall } from "../../graphkitd/browser.ts";
 import { hoverText } from "../../graph/index.ts";
-import { caidUnreachableContent, EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
-import { useCaidLoad, type ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { graphkitdUnreachableContent, EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
+import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import { GraphCanvas, type CanvasHandle } from "./canvas/GraphCanvas.tsx";
 import { FilteredEmpty, FiltersPanel } from "./filters/FiltersPanel.tsx";
 import { useAsOfGraph, type ReadAsOf } from "./filters/useAsOfGraph.ts";
@@ -50,21 +50,21 @@ export interface ViewProps {
   initialNodeId?: string;
   /** Re-read the live graph for an as-of date (FEAT-052). Without it, as-of filters the loaded edges. */
   readAsOf?: ReadAsOf;
-  /** Where impact comes from (FEAT-056). Defaults to caid for a live graph and to the sample graph otherwise. */
+  /** Where impact comes from (FEAT-056). Defaults to graphkitd for a live graph and to the sample graph otherwise. */
   impact?: ImpactSource;
-  /** How the view calls caid, such as to save the filters as a viewpoint (FEAT-057). Defaults to the extension host. */
-  call?: CaidCall;
+  /** How the view calls graphkitd, such as to save the filters as a viewpoint (FEAT-057). Defaults to the extension host. */
+  call?: GraphkitdCall;
 }
 
 export interface LiveViewProps {
-  call?: CaidCall;
+  call?: GraphkitdCall;
   connection?: ConnectionMode;
   initialNodeId?: string;
 }
 
-/** The Studio tab: reads the live graph from caid (FEAT-051), or shows the sample graph when caid is not running. */
+/** The Studio tab: reads the live graph from graphkitd (FEAT-051), or shows the sample graph when graphkitd is not running. */
 export function LiveView({ call, connection = "probe", initialNodeId }: LiveViewProps = {}): ReactElement {
-  const loaded = useCaidLoad({ connection, call, load: loadExplorerGraph, fixture: SAMPLES ? FIXTURE : undefined });
+  const loaded = useGraphkitdLoad({ connection, call, load: loadExplorerGraph, fixture: SAMPLES ? FIXTURE : undefined });
   const live = loaded.status === "ready" && loaded.source === "live";
   const readAsOf = useCallback((date: string) => loadExplorerGraph(call ?? browserCall, date), [call]);
   return (
@@ -84,13 +84,13 @@ export function View(props: ViewProps = {}): ReactElement {
   const { status = "ready", detail, onRetry } = props;
   if (status === "loading") return <LoadingState label={LOADING_LABEL} />;
   if (status === "error") {
-    const unreachable = caidUnreachableContent();
+    const unreachable = graphkitdUnreachableContent();
     return <ErrorState title={unreachable.title} detail={detail ?? unreachable.detail} onRetry={() => onRetry?.()} />;
   }
   const graph = props.graph ?? (SAMPLES ? FIXTURE : EMPTY_GRAPH);
   if (graph.nodes.length === 0) {
     return (
-      <section className="graph-explorer cai-shell" aria-label={GRAPH_TITLE}>
+      <section className="graph-explorer corpdex-shell" aria-label={GRAPH_TITLE}>
         <ExplorerHeader sample={props.graph === undefined} truncated={graph.truncated} />
         <EmptyState title={EMPTY_TITLE} detail={EMPTY_DETAIL} />
       </section>
@@ -152,7 +152,7 @@ function Explorer(props: {
   initialNodeId?: string;
   impact?: ImpactSource;
   readAsOf?: ReadAsOf;
-  call: CaidCall;
+  call: GraphkitdCall;
 }): ReactElement {
   const [state, dispatch] = useReducer(
     explorerReducer,
@@ -240,7 +240,7 @@ function Explorer(props: {
   }
 
   return (
-    <section className="graph-explorer cai-shell" aria-label={GRAPH_TITLE}>
+    <section className="graph-explorer corpdex-shell" aria-label={GRAPH_TITLE}>
       <ExplorerHeader
         sample={props.sample}
         truncated={graph.truncated}

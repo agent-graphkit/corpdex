@@ -160,11 +160,11 @@ describe("FEAT-052 as-of on live data", () => {
 
   it("says when the as-of read fails and keeps the loaded graph", async () => {
     const readAsOf = vi.fn(async () => {
-      throw new Error("caid said no.");
+      throw new Error("graphkitd said no.");
     });
     render(<View graph={LIVE} readAsOf={readAsOf} />);
     await act(async () => setDate("2025-03-01"));
-    expect(screen.getByText(asOfErrorText("2025-03-01", "caid said no."))).toBeTruthy();
+    expect(screen.getByText(asOfErrorText("2025-03-01", "graphkitd said no."))).toBeTruthy();
     expect(canvas.props?.graph.nodes.length).toBeGreaterThan(0);
   });
 

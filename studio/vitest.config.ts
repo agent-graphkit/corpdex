@@ -26,7 +26,7 @@ const TESTS = ["src/**/*.test.ts", "src/**/*.test.tsx"];
 
 export default defineConfig({
   plugins: [react()],
-  define: { __CAI_SAMPLES__: "true" },
+  define: { __CORPDEX_SAMPLES__: "true" },
   resolve: {
     alias: {
       vscode: resolve(root, "src/test/vscode-stub.ts").replaceAll("\\", "/"),

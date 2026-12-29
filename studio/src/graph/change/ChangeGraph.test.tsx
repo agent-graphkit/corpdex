@@ -83,7 +83,7 @@ describe("ChangeGraph (FEAT-064)", () => {
   it("AC-064.5 gives each item its tone and text badge, and the legend names only the tones in use", async () => {
     // covers: AC-064.5
     await draw(FAN);
-    expect(["a", "old", "new"].map((id) => flowNode(id).querySelector(".cai-node-card")!.getAttribute("data-change"))).toEqual(["unchanged", "unchanged", "unchanged"]);
+    expect(["a", "old", "new"].map((id) => flowNode(id).querySelector(".corpdex-node-card")!.getAttribute("data-change"))).toEqual(["unchanged", "unchanged", "unchanged"]);
     expect(within(flowNode("a")).getByText("unchanged").getAttribute("data-tone")).toBe("unchanged");
     const rows = within(screen.getByRole("list", { name: CHANGE_EDGES_LABEL }));
     expect(rows.getByRole("group", { name: /^DEPENDS_ON to VM Cluster, Application, Systems, removed/ })).toBeTruthy();

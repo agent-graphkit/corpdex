@@ -103,7 +103,7 @@ export function nodeDetails(
 }
 
 /**
- * Add what only caid's node read has (FEAT-063): the summary, the evidence count, each edge's
+ * Add what only graphkitd's node read has (FEAT-063): the summary, the evidence count, each edge's
  * evidence and valid-from, and which note is primary. The edges stay the ones the filters show.
  */
 export function withNodeRead(detail: NodeDetail, read: NodeDetail | null): NodeDetail {

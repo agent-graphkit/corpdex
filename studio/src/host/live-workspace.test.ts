@@ -13,7 +13,7 @@ vi.mock("./process-commands.ts", async () => {
 });
 
 import { clearLifecycleCaches } from "./lifecycle-core.ts";
-import { clearLiveWorkspaceCache, connectedCaid, connectedWorkspace } from "./live-workspace.ts";
+import { clearLiveWorkspaceCache, connectedGraphkitd, connectedWorkspace } from "./live-workspace.ts";
 
 const temps: string[] = [];
 
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 function folder(withWorkspace: boolean): string {
-  const dir = mkdtempSync(join(tmpdir(), "cai-live-"));
+  const dir = mkdtempSync(join(tmpdir(), "corpdex-live-"));
   temps.push(dir);
   if (withWorkspace) writeFileSync(join(dir, "workspace.yaml"), "name: Example\n");
   return dir;
@@ -36,12 +36,12 @@ function folder(withWorkspace: boolean): string {
 function session(dir: string, port: number): void {
   mkdirSync(join(dir, ".state"), { recursive: true });
   writeFileSync(
-    join(dir, ".state", "caid.json"),
+    join(dir, ".state", "graphkitd.json"),
     JSON.stringify({ pid: process.pid, port, token: "abc123token", started_at: "2026-11-25T00:00:00.000Z" }),
   );
 }
 
-describe("connectedCaid", () => {
+describe("connectedGraphkitd", () => {
   it("uses the session port for the open workspace", async () => {
     const dir = folder(true);
     session(dir, 7422);
@@ -50,7 +50,7 @@ describe("connectedCaid", () => {
       return { status: 200, body: { cancel: async () => undefined } };
     });
     vi.stubGlobal("fetch", fetchMock);
-    const live = await connectedCaid([dir]);
+    const live = await connectedGraphkitd([dir]);
     expect(live).toEqual({
       name: basename(dir),
       path: resolve(dir),
@@ -72,11 +72,11 @@ describe("connectedCaid", () => {
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     }));
-    expect(await connectedCaid([dir])).toBeUndefined();
+    expect(await connectedGraphkitd([dir])).toBeUndefined();
     expect(await connectedWorkspace([dir])).toBeUndefined();
   });
 
-  it("uses a running cai serve workspace when no open folder has one", async () => {
+  it("uses a running corpdex serve workspace when no open folder has one", async () => {
     const empty = folder(false);
     const served = folder(true);
     session(served, 7422);
@@ -85,12 +85,12 @@ describe("connectedCaid", () => {
       expect(url).toBe("http://127.0.0.1:7422/workspace");
       return { status: 200, body: { cancel: async () => undefined } };
     });
-    const live = await connectedCaid([empty]);
+    const live = await connectedGraphkitd([empty]);
     expect(live?.path).toBe(resolve(served));
     expect(live?.baseUrl).toBe("http://127.0.0.1:7422");
   });
 
-  it("uses a running cai serve when the open folder session is absent", async () => {
+  it("uses a running corpdex serve when the open folder session is absent", async () => {
     const open = folder(true);
     const served = folder(true);
     session(served, 7422);
@@ -99,13 +99,13 @@ describe("connectedCaid", () => {
       expect(url).toBe("http://127.0.0.1:7422/workspace");
       return { status: 200, body: { cancel: async () => undefined } };
     });
-    const live = await connectedCaid([open]);
+    const live = await connectedGraphkitd([open]);
     expect(live?.path).toBe(resolve(served));
     expect(live?.baseUrl).toBe("http://127.0.0.1:7422");
     expect(await connectedWorkspace([open])).toEqual({ name: basename(served), path: resolve(served) });
   });
 
-  it("uses a running cai serve when the open folder session does not answer", async () => {
+  it("uses a running corpdex serve when the open folder session does not answer", async () => {
     const open = folder(true);
     const served = folder(true);
     session(open, 7411);
@@ -116,7 +116,7 @@ describe("connectedCaid", () => {
       expect(url).toBe("http://127.0.0.1:7422/workspace");
       return { status: 200, body: { cancel: async () => undefined } };
     });
-    const live = await connectedCaid([open]);
+    const live = await connectedGraphkitd([open]);
     expect(live?.path).toBe(resolve(served));
     expect(live?.baseUrl).toBe("http://127.0.0.1:7422");
   });
@@ -131,7 +131,7 @@ describe("connectedCaid", () => {
       expect(url).toBe("http://127.0.0.1:7411/workspace");
       return { status: 200, body: { cancel: async () => undefined } };
     });
-    const live = await connectedCaid([open]);
+    const live = await connectedGraphkitd([open]);
     expect(live?.path).toBe(resolve(open));
     expect(commands.list).not.toHaveBeenCalled();
   });

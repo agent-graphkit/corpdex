@@ -7,7 +7,7 @@ import { connectedWorkspace, locateOpenWorkspace } from "./live-workspace.ts";
 import { openStudioView } from "./panels.ts";
 import type { StudioSidebarProvider } from "./tree.ts";
 
-const EXTENSION_SETTINGS_QUERY = "@ext:benvdbergh.cai-studio";
+const EXTENSION_SETTINGS_QUERY = "@ext:benvdbergh.corpdex-studio";
 
 interface WorkspacePickItem extends vscode.QuickPickItem {
   action: "workspace" | "openFolder" | "openConfig" | "openSettings";
@@ -71,13 +71,13 @@ async function switchWorkspace(): Promise<void> {
     });
   }
   items.push({
-    label: "$(settings-gear) Open CAI settings",
-    description: "Configure CAI Studio in VS Code settings",
+    label: "$(settings-gear) Open Corpdex settings",
+    description: "Configure Corpdex Studio in VS Code settings",
     action: "openSettings",
   });
 
   const picked = await vscode.window.showQuickPick(items, {
-    placeHolder: "Switch CAI workspace or open settings",
+    placeHolder: "Switch Corpdex workspace or open settings",
     matchOnDescription: true,
     matchOnDetail: true,
   });

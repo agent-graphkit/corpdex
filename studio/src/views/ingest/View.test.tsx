@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CaidUnreachableError } from "../../caid/browser.ts";
-import { View, type CaidCall } from "./View.tsx";
+import { GraphkitdUnreachableError } from "../../graphkitd/browser.ts";
+import { View, type GraphkitdCall } from "./View.tsx";
 
 const BRITISH = [
   "behaviour",
@@ -60,16 +60,16 @@ function responder(options: {
   types?: unknown[];
   plan?: unknown;
   failItems?: boolean;
-  /** caid answered the item request with an error. */
+  /** graphkitd answered the item request with an error. */
   itemsError?: string;
   failApply?: boolean;
-}): CaidCall {
+}): GraphkitdCall {
   return async (method, path, body) => {
     if (options.itemsError && method === "GET" && path === "/ingest/items") {
       throw new Error(options.itemsError);
     }
     if (options.failItems && method === "GET" && path === "/ingest/items") {
-      throw new CaidUnreachableError("caid is down");
+      throw new GraphkitdUnreachableError("graphkitd is down");
     }
     if (method === "GET" && path === "/ingest/items") return { items: options.items ?? [] };
     if (method === "GET" && path === "/ingest/batches") return { batches: options.batches ?? [] };
@@ -125,12 +125,12 @@ describe("Ingest view", () => {
     expect(screen.queryByRole("region", { name: "Proposal" })).toBeNull();
   });
 
-  it("shows the error text when caid answers the item request with an error", async () => {
+  it("shows the error text when graphkitd answers the item request with an error", async () => {
     // covers: AC-035.1
     const { call } = renderLive({ itemsError: "The inbox is locked." });
     expect(await screen.findByRole("heading", { name: "Ingest did not load" })).toBeTruthy();
     expect(screen.getByText("The inbox is locked.")).toBeTruthy();
-    expect(screen.queryByText(/caid is down/)).toBeNull();
+    expect(screen.queryByText(/graphkitd is down/)).toBeNull();
     expect(screen.queryByRole("region", { name: "Proposal" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Try again|Retry/ }));
     await waitFor(() => {
@@ -226,7 +226,7 @@ describe("Ingest view", () => {
 
   it("shows LoadingState while the first load runs", () => {
     // covers: AC-035.6
-    const call: CaidCall = () => new Promise(() => {});
+    const call: GraphkitdCall = () => new Promise(() => {});
     render(<View connection="live" call={call} />);
     expect(screen.getByText("Loading ingest")).toBeTruthy();
   });

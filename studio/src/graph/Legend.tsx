@@ -14,10 +14,10 @@ export function Legend(props: LegendProps): ReactElement | null {
   const entries = legendEntries(props.nodes, props.edges);
   if (entries.length === 0) return null;
   return (
-    <ul className="cai-graph-legend" aria-label={props.label ?? "Shapes and lines"}>
+    <ul className="corpdex-graph-legend" aria-label={props.label ?? "Shapes and lines"}>
       {entries.map((entry) => (
         <li key={entry.key} data-legend={entry.key}>
-          <span className="cai-graph-glyph" data-glyph={entry.glyph} aria-hidden="true" />
+          <span className="corpdex-graph-glyph" data-glyph={entry.glyph} aria-hidden="true" />
           {entry.text}
         </li>
       ))}

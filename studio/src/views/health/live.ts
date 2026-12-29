@@ -1,4 +1,4 @@
-// Map caid's health report (`GET /health`, FEAT-050; packages/core/api/ops/health.ts HEALTH_REPORT) to the view's snapshot.
+// Map graphkitd's health report (`GET /health`, FEAT-050; packages/core/api/ops/health.ts HEALTH_REPORT) to the view's snapshot.
 import type { AgentContextUse, HealthBand, HealthCheck, HealthSnapshot, OpenTarget, ScoreRow } from "./types.ts";
 
 const rec = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
@@ -53,7 +53,7 @@ const REASONS: Record<string, string> = {
   "not-covered": "context does not cover the item",
 };
 
-/** The answer of `GET /context/usage`, or undefined when it is not one, for example from an older caid. */
+/** The answer of `GET /context/usage`, or undefined when it is not one, for example from an older graphkitd. */
 export function agentContextFrom(value: unknown): AgentContextUse | undefined {
   const body = rec(value);
   const { gate, days, requests, writes, misses } = body;
