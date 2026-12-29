@@ -102,10 +102,25 @@ jobs:
         with:
           name: release-files
       - name: Publish to npm
+        # npm refuses provenance from a private repository, so only a public one asks for it. A token that may only
+        # stage (npm's staged publishing) stages the version instead, for a maintainer to approve on npmjs.com
+        # (account settings, Staged Packages). `npm stage publish` packs the folder it runs in.
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        # npm refuses provenance from a private repository, so only a public one asks for it.
-        run: npm publish ./benvdbergh-corpdex-${{ needs.build.outputs.version }}.tgz --access public --provenance=${{ !github.event.repository.private }}
+          VERSION: ${{ needs.build.outputs.version }}
+          PROVENANCE: ${{ !github.event.repository.private }}
+        run: |
+          set +e
+          npm publish "./benvdbergh-corpdex-$VERSION.tgz" --access public --provenance="$PROVENANCE" 2>&1 | tee publish.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ] && grep -qE "E_STAGE_REQUIRED|staging area" publish.log; then
+            mkdir package && tar -xzf "benvdbergh-corpdex-$VERSION.tgz" -C package --strip-components=1
+            cd package && npm stage publish --access public --provenance="$PROVENANCE"
+            echo "@benvdbergh/corpdex@$VERSION is staged. Approve it on npmjs.com: account settings, Staged Packages." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
 
   # Claude Code reads the plugin from this repository's main branch (the marketplace in .claude-plugin/). Runs only
   # after npm publishes, so the plugin never names an engine that npm does not have. Stamps the version into the
