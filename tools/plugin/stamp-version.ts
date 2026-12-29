@@ -1,8 +1,6 @@
-// Sets the plugin manifest's version (FEAT-076, D65). The release workflow runs it with the tag's
-// version before it moves the `release` branch: `node tools/plugin/stamp-version.ts 1.2.3`.
+// Sets the plugin manifest's version (FEAT-076, D65). tools/stores/fill.ts uses it with the release's version.
 // `main` keeps no version, so a checkout of `main` follows its commits.
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const MANIFEST = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "apps", "corpdex", "plugin", ".claude-plugin", "plugin.json");
@@ -19,21 +17,4 @@ export function stampVersion(manifest: string, version: string): string {
   }
   if (!("version" in out)) out.version = version;
   return `${JSON.stringify(out, null, 2)}\n`;
-}
-
-const entry = process.argv[1];
-if (entry && fileURLToPath(import.meta.url).toLowerCase() === resolve(entry).toLowerCase()) {
-  const version = process.argv[2];
-  if (!version) {
-    console.error("Usage: node tools/plugin/stamp-version.ts <major.minor.patch>");
-    process.exitCode = 2;
-  } else {
-    try {
-      writeFileSync(MANIFEST, stampVersion(readFileSync(MANIFEST, "utf8"), version), "utf8");
-      console.log(`${MANIFEST}: version ${version}`);
-    } catch (error) {
-      console.error((error as Error).message);
-      process.exitCode = 1;
-    }
-  }
 }

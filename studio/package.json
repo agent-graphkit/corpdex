@@ -8,12 +8,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/agent-graphkit/graphkit.git",
-    "directory": "apps/corpdex/studio"
+    "url": "https://github.com/agent-graphkit/corpdex.git"
   },
-  "homepage": "https://github.com/agent-graphkit/graphkit/tree/main/apps/corpdex/studio#readme",
+  "homepage": "https://github.com/agent-graphkit/corpdex#readme",
   "bugs": {
-    "url": "https://github.com/agent-graphkit/graphkit/issues"
+    "url": "https://github.com/agent-graphkit/corpdex/issues"
   },
   "categories": ["Visualization", "Other"],
   "keywords": ["knowledge graph", "second brain", "mcp", "enterprise architecture", "ai agents"],
