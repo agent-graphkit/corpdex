@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactElement } from "react";
-import { openStudioView, openVaultNote, type CaidCall } from "../../caid/browser.ts";
+import { openStudioView, openVaultNote, type GraphkitdCall } from "../../graphkitd/browser.ts";
 import { NodeDetailPanel } from "../../graph/index.ts";
-import { useCaidLoad, type ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import { Card, DiffBlock, Notice, Page, SampleNotice, Segmented, Toolbar } from "../../ui/kit/index.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
 import { SAMPLES } from "../../samples.ts";
@@ -32,8 +32,8 @@ export type ViewProps = {
   onRetry?: () => void;
   onJump?: (target: JumpTarget) => void;
   /** A caller for tests. The extension host forwards the call when this is omitted. */
-  call?: CaidCall;
-  /** How the Gap lens reaches caid: `offline` keeps the fixture; the default probes caid. */
+  call?: GraphkitdCall;
+  /** How the Gap lens reaches graphkitd: `offline` keeps the fixture; the default probes graphkitd. */
   connection?: ConnectionMode;
 };
 
@@ -95,7 +95,7 @@ function JumpLink(props: {
   const openNode = useContext(OpenNode);
   return (
     <a
-      className="cai-button"
+      className="corpdex-button"
       href={props.href}
       aria-label={props.label}
       onClick={(event) => {
@@ -136,10 +136,10 @@ function YamlLink(props: {
 
 function BandLegend(): ReactElement {
   return (
-    <ul className="completeness-legend cai-muted">
-      <li><span className="completeness-swatch cai-band-ok" />ok: 70% or more</li>
-      <li><span className="completeness-swatch cai-band-warn" />warn: 40% and below 70%</li>
-      <li><span className="completeness-swatch cai-band-fail" />fail: below 40%</li>
+    <ul className="completeness-legend corpdex-muted">
+      <li><span className="completeness-swatch corpdex-band-ok" />ok: 70% or more</li>
+      <li><span className="completeness-swatch corpdex-band-warn" />warn: 40% and below 70%</li>
+      <li><span className="completeness-swatch corpdex-band-fail" />fail: below 40%</li>
       <li><span className="completeness-swatch completeness-empty" />empty: no nodes</li>
     </ul>
   );
@@ -174,7 +174,7 @@ export function View({
   if (status === "error") {
     return (
       <ErrorState
-        title="caid is unreachable"
+        title="graphkitd is unreachable"
         detail="Completeness did not load."
         onRetry={onRetry}
       />
@@ -182,7 +182,7 @@ export function View({
   }
   const data = report ?? (SAMPLES ? FIXTURE : undefined);
   if (data === undefined) {
-    return <EmptyState title="No completeness report yet" detail="caid has no completeness route yet, so this view has nothing live to show." />;
+    return <EmptyState title="No completeness report yet" detail="graphkitd has no completeness route yet, so this view has nothing live to show." />;
   }
   if (data.domains.length === 0 && data.types.length === 0) {
     return (
@@ -202,7 +202,7 @@ function Screen(props: {
   domainId?: string;
   onJump?: (target: JumpTarget) => void;
   isSample: boolean;
-  call?: CaidCall;
+  call?: GraphkitdCall;
   connection: ConnectionMode;
 }): ReactElement {
   const { report, onJump } = props;
@@ -230,7 +230,7 @@ function Screen(props: {
 
   return (
     <OpenNode.Provider value={setDetailId}>
-    <section className="completeness cai-shell" aria-label="Completeness">
+    <section className="completeness corpdex-shell" aria-label="Completeness">
       <Page
         title="Completeness"
         lede="Completeness measures the model against its expectations."
@@ -247,35 +247,35 @@ function Screen(props: {
       <div className="completeness-kpis">
         <div className="completeness-kpi" role="group" aria-label="Expectations met">
           <Card>
-            <div className="cai-muted">Expectations met</div>
+            <div className="corpdex-muted">Expectations met</div>
             <strong>{counts.met} of {counts.scored}</strong>
-            <div className="cai-muted">At 70% or more satisfied</div>
+            <div className="corpdex-muted">At 70% or more satisfied</div>
           </Card>
         </div>
         <div className="completeness-kpi" role="group" aria-label="Nodes failing an expectation">
           <Card>
-            <div className="cai-muted">Nodes failing an expectation</div>
+            <div className="corpdex-muted">Nodes failing an expectation</div>
             <strong>{counts.failingNodes}</strong>
-            <div className="cai-muted">Of {counts.nodeTotal} nodes in types that have an expectation</div>
+            <div className="corpdex-muted">Of {counts.nodeTotal} nodes in types that have an expectation</div>
           </Card>
         </div>
         <div className="completeness-kpi" role="group" aria-label="Expectations below target">
           <Card>
-            <div className="cai-muted">Expectations below target</div>
+            <div className="corpdex-muted">Expectations below target</div>
             <strong>{counts.belowTarget}</strong>
-            <div className="cai-muted">Warn or fail</div>
+            <div className="corpdex-muted">Warn or fail</div>
           </Card>
         </div>
         <div className="completeness-kpi" role="group" aria-label="Types with no expectation">
           <Card>
-            <div className="cai-muted">Types with no expectation</div>
+            <div className="corpdex-muted">Types with no expectation</div>
             <strong>{counts.typesWithout.length}</strong>
-            <div className="cai-muted">{counts.typesWithout.join(", ") || "None"}</div>
+            <div className="corpdex-muted">{counts.typesWithout.join(", ") || "None"}</div>
           </Card>
         </div>
       </div>
       <div className="completeness-scope" aria-label="Scope">
-        <span className="cai-muted">Scope</span>
+        <span className="corpdex-muted">Scope</span>
         <span>Layer: core</span>
         <span>State: baseline</span>
         <span>Proposed edges: not counted</span>
@@ -287,11 +287,11 @@ function Screen(props: {
       )}
       {report.expectationsDeclared ? null : (
         <section aria-label="Model-agnostic facts">
-          <ul className="cai-list">
+          <ul className="corpdex-list">
             {report.agnostic.map((fact) => (
-              <li key={fact.id} className="cai-row">
+              <li key={fact.id} className="corpdex-row">
                 <strong>{fact.label}</strong>
-                <span className="cai-muted">{fact.detail}</span>
+                <span className="corpdex-muted">{fact.detail}</span>
               </li>
             ))}
           </ul>
@@ -365,10 +365,10 @@ function ByType(props: {
     <div className="completeness-split">
       <div className="completeness-main">
         <div className="completeness-filters" aria-label="Domain">
-          <span className="cai-muted">Domain</span>
+          <span className="corpdex-muted">Domain</span>
           <button
             type="button"
-            className="cai-button"
+            className="corpdex-button"
             aria-pressed={props.domainFilter === "all"}
             onClick={() => props.onDomain("all")}
           >
@@ -378,7 +378,7 @@ function ByType(props: {
             <button
               key={domain.id}
               type="button"
-              className="cai-button"
+              className="corpdex-button"
               aria-pressed={props.domainFilter === domain.id}
               onClick={() => props.onDomain(domain.id)}
             >
@@ -395,13 +395,13 @@ function ByType(props: {
               <section key={domain.id}>
                 <div className="completeness-group">
                   <h3>{domain.title}</h3>
-                  <span className="cai-muted">{domain.hierarchy}, {total} nodes</span>
+                  <span className="corpdex-muted">{domain.hierarchy}, {total} nodes</span>
                 </div>
                 {types.map((type) => (
                   <div key={type.type} className="completeness-type">
                     <div className="completeness-type-name">
                       <div>{type.type}</div>
-                      <div className="cai-muted">{type.nodeCount} nodes</div>
+                      <div className="corpdex-muted">{type.nodeCount} nodes</div>
                     </div>
                     <div className="completeness-cells">
                       {type.expectations.length === 0 ? (
@@ -428,7 +428,7 @@ function ByType(props: {
           })}
         </div>
         <BandLegend />
-        <p className="cai-muted">Each cell shows satisfied over total. The thresholds match the Expectations check.</p>
+        <p className="corpdex-muted">Each cell shows satisfied over total. The thresholds match the Expectations check.</p>
       </div>
       {selected ? (
         <ExpectationDetail
@@ -460,7 +460,7 @@ function ExpectationCell(props: {
     <div className="completeness-cell">
       <button
         type="button"
-        className={band === "empty" ? "completeness-score completeness-empty" : `completeness-score cai-band-${band}`}
+        className={band === "empty" ? "completeness-score completeness-empty" : `completeness-score corpdex-band-${band}`}
         data-band={band}
         aria-pressed={props.selected}
         aria-label={aria}
@@ -497,11 +497,11 @@ function ExpectationDetail(props: {
   return (
     <aside className="completeness-detail">
       <div>
-        <div className="cai-muted">{props.type.type}</div>
+        <div className="corpdex-muted">{props.type.type}</div>
         <h2>{props.expectation.label}</h2>
       </div>
       <div>
-        <span className={band === "empty" ? "completeness-empty" : `cai-band-${band}`}>{band === "empty" ? "empty" : band}</span>
+        <span className={band === "empty" ? "completeness-empty" : `corpdex-band-${band}`}>{band === "empty" ? "empty" : band}</span>
         <span>
           {band === "empty"
             ? " No nodes of this type."
@@ -510,12 +510,12 @@ function ExpectationDetail(props: {
       </div>
       <p>Expectation <span className="completeness-id">{props.type.type} -{props.expectation.path}-&gt; {props.expectation.to}, min {props.expectation.min}</span></p>
       <div>
-        <div className="cai-muted">Missing path</div>
+        <div className="corpdex-muted">Missing path</div>
         <p>{props.expectation.path} to {props.expectation.to}</p>
       </div>
       <div>
-        <div className="cai-muted">{missing === 0 ? "Nothing missing" : `Failing nodes (${missing})`}</div>
-        <ul className="cai-list">
+        <div className="corpdex-muted">{missing === 0 ? "Nothing missing" : `Failing nodes (${missing})`}</div>
+        <ul className="corpdex-list">
           {props.expectation.failing.map((failing) => (
             <li key={failing.id}>
               <JumpLink
@@ -529,7 +529,7 @@ function ExpectationDetail(props: {
           ))}
         </ul>
         {missing > props.expectation.failing.length ? (
-          <p className="cai-muted">and {missing - props.expectation.failing.length} more</p>
+          <p className="corpdex-muted">and {missing - props.expectation.failing.length} more</p>
         ) : null}
       </div>
       {props.stubbed ? (
@@ -546,7 +546,7 @@ function ExpectationDetail(props: {
       ) : null}
       <div className="completeness-actions">
         {missing > 0 && !props.stubbed ? (
-          <button type="button" className="cai-button-primary" onClick={props.onStub}>Create stubs</button>
+          <button type="button" className="corpdex-button-primary" onClick={props.onStub}>Create stubs</button>
         ) : null}
         {first ? (
           <JumpLink
@@ -587,12 +587,12 @@ function Grouped(props: { report: CompletenessReport; domainFilter: string }): R
   return (
     <div>
       <div className="completeness-filters">
-        <span className="cai-muted">Expectation</span>
+        <span className="corpdex-muted">Expectation</span>
         {groups.map((group) => (
           <button
             key={group.expectation.id}
             type="button"
-            className="cai-button"
+            className="corpdex-button"
             aria-pressed={group.expectation.id === selected.expectation.id}
             onClick={() => setGroupId(group.expectation.id)}
           >
@@ -613,15 +613,15 @@ function Grouped(props: { report: CompletenessReport; domainFilter: string }): R
             {rows.map((row) => {
               const share = total === 0 ? 0 : Math.round((row.count / total) * 100);
               return (
-                <tr key={row.name} className={row.none ? "cai-band-fail" : undefined}>
+                <tr key={row.name} className={row.none ? "corpdex-band-fail" : undefined}>
                   <td>{row.name}</td>
                   <td>{row.count}</td>
                   <td>
-                    <span className={`completeness-bar ${row.none ? "cai-band-fail" : "cai-band-ok"}`}>
+                    <span className={`completeness-bar ${row.none ? "corpdex-band-fail" : "corpdex-band-ok"}`}>
                       <span style={{ width: `${share}%` }} />
                     </span>
                     <span>{share}%</span>
-                    {row.note ? <div className="cai-muted">{row.note}</div> : null}
+                    {row.note ? <div className="corpdex-muted">{row.note}</div> : null}
                   </td>
                 </tr>
               );
@@ -629,7 +629,7 @@ function Grouped(props: { report: CompletenessReport; domainFilter: string }): R
           </tbody>
         </table>
       </div>
-      <p className="cai-muted">The last row lists nodes that reach none. {total} {selected.type.type} nodes in total.</p>
+      <p className="corpdex-muted">The last row lists nodes that reach none. {total} {selected.type.type} nodes in total.</p>
     </div>
   );
 }
@@ -719,7 +719,7 @@ function MatrixCellView(props: {
     <div className="completeness-cell">
       <button
         type="button"
-        className={`completeness-score cai-band-${band}`}
+        className={`completeness-score corpdex-band-${band}`}
         data-band={band}
         aria-pressed={props.selected}
         aria-label={aria}
@@ -763,28 +763,28 @@ function MatrixDetail(props: {
   return (
     <aside className="completeness-detail">
       <div>
-        <div className="cai-muted">{props.cell.kind === "populated" ? "Domain populated" : "Cross-domain link"}</div>
+        <div className="corpdex-muted">{props.cell.kind === "populated" ? "Domain populated" : "Cross-domain link"}</div>
         <h2>{title}</h2>
       </div>
       <div>
-        <span className={`cai-band-${band}`}>{band}</span>
+        <span className={`corpdex-band-${band}`}>{band}</span>
         <span> {measure}</span>
       </div>
       <div>
-        <div className="cai-muted">Expectation</div>
-        <ul className="cai-list">
+        <div className="corpdex-muted">Expectation</div>
+        <ul className="corpdex-list">
           {props.cell.rules.map((rule) => (
             <li key={rule} className="completeness-id">{rule}</li>
           ))}
         </ul>
       </div>
       <div>
-        <div className="cai-muted">Missing path</div>
+        <div className="corpdex-muted">Missing path</div>
         <p>{props.cell.rules[0]}</p>
       </div>
       <div>
-        <div className="cai-muted">{missing === 0 ? "Nothing missing" : `Failing nodes (${missing})`}</div>
-        <ul className="cai-list">
+        <div className="corpdex-muted">{missing === 0 ? "Nothing missing" : `Failing nodes (${missing})`}</div>
+        <ul className="corpdex-list">
           {props.cell.failing.map((failing) => (
             <li key={failing.id}>
               <JumpLink
@@ -798,7 +798,7 @@ function MatrixDetail(props: {
           ))}
         </ul>
         {missing > props.cell.failing.length ? (
-          <p className="cai-muted">and {missing - props.cell.failing.length} more</p>
+          <p className="corpdex-muted">and {missing - props.cell.failing.length} more</p>
         ) : null}
       </div>
       <div className="completeness-actions">
@@ -886,12 +886,12 @@ function NodeTrace(props: {
   return (
     <div>
       <div className="completeness-filters">
-        <span className="cai-muted">Starting node</span>
+        <span className="corpdex-muted">Starting node</span>
         {props.nodes.map((item, index) => (
           <button
             key={item.id}
             type="button"
-            className="cai-button"
+            className="corpdex-button"
             aria-pressed={index === props.index}
             onClick={() => props.onNode(index)}
           >
@@ -899,14 +899,14 @@ function NodeTrace(props: {
           </button>
         ))}
       </div>
-      <p className="cai-muted">The trace follows one node across domains and shows where the trace breaks.</p>
+      <p className="corpdex-muted">The trace follows one node across domains and shows where the trace breaks.</p>
       <div className="completeness-trace">
         {props.node.hops.map((hop, index) => (
           <div key={`${hop.id}-${index}`} className="completeness-hop">
             <div className="completeness-step">
               <strong>{hop.title}</strong>
-              <span className="cai-muted">{props.domains.get(hop.domainId)?.short}</span>
-              <div className="cai-muted">{hop.type} · <span className="completeness-id">{hop.id}</span></div>
+              <span className="corpdex-muted">{props.domains.get(hop.domainId)?.short}</span>
+              <div className="corpdex-muted">{hop.type} · <span className="completeness-id">{hop.id}</span></div>
               <div>{index === 0 ? "start" : `via ${hop.via}`}</div>
             </div>
             {index < props.node.hops.length - 1 || props.node.broken ? <span aria-hidden="true">&gt;</span> : null}
@@ -915,12 +915,12 @@ function NodeTrace(props: {
         {props.node.broken ? (
           <div className="completeness-step completeness-break">
             <strong>No further link</strong>
-            <div className="cai-band-fail">trace breaks here</div>
+            <div className="corpdex-band-fail">trace breaks here</div>
           </div>
         ) : null}
       </div>
       <div className="completeness-verdict">
-        <span className={props.node.broken ? "cai-band-fail" : "cai-band-ok"}>
+        <span className={props.node.broken ? "corpdex-band-fail" : "corpdex-band-ok"}>
           Trace: {props.node.broken ? "broken" : "complete"}
         </span>
         <span>{props.node.broken || (last ? `The trace reaches ${last.title} in ${props.node.hops.length - 1} hops.` : "")}</span>
@@ -943,12 +943,12 @@ function QuestionFunnel(props: {
   return (
     <div>
       <div className="completeness-filters">
-        <span className="cai-muted">Stakeholder question</span>
+        <span className="corpdex-muted">Stakeholder question</span>
         {props.questions.map((item, index) => (
           <button
             key={item.viewpointId}
             type="button"
-            className="cai-button"
+            className="corpdex-button"
             aria-pressed={index === props.index}
             onClick={() => props.onQuestion(index)}
           >
@@ -957,21 +957,21 @@ function QuestionFunnel(props: {
         ))}
       </div>
       <p>{props.question.question}</p>
-      <p className="cai-muted">Viewpoint {props.question.viewpointId}</p>
+      <p className="corpdex-muted">Viewpoint {props.question.viewpointId}</p>
       <div className="completeness-trace">
         {props.question.steps.map((step, index) => {
           const band = bandFromPercent(step.percent);
           const isWeak = weak !== undefined && step === weak && step.percent < 70;
           return (
             <div key={`${step.type}-${index}`} className="completeness-hop">
-              <div className={isWeak ? "completeness-step cai-band-fail" : "completeness-step"}>
+              <div className={isWeak ? "completeness-step corpdex-band-fail" : "completeness-step"}>
                 <strong>{step.type}</strong>
-                <span className="cai-muted">{props.domains.get(step.domainId)?.short}</span>
-                <div className="cai-muted">{step.nodes} nodes</div>
-                <span className={`completeness-bar cai-band-${band}`}><span style={{ width: `${step.percent}%` }} /></span>
+                <span className="corpdex-muted">{props.domains.get(step.domainId)?.short}</span>
+                <div className="corpdex-muted">{step.nodes} nodes</div>
+                <span className={`completeness-bar corpdex-band-${band}`}><span style={{ width: `${step.percent}%` }} /></span>
                 <div>
                   <span>{step.percent}%</span>
-                  <span className={isWeak ? undefined : `cai-band-${band}`}>{isWeak ? "weakest link" : band}</span>
+                  <span className={isWeak ? undefined : `corpdex-band-${band}`}>{isWeak ? "weakest link" : band}</span>
                 </div>
               </div>
               {index < props.question.steps.length - 1 ? <span aria-hidden="true">&gt;</span> : null}
@@ -980,13 +980,13 @@ function QuestionFunnel(props: {
         })}
       </div>
       <div className="completeness-verdict">
-        <span className={`cai-band-${answer.band}`}>Answerable: {answer.word}</span>
+        <span className={`corpdex-band-${answer.band}`}>Answerable: {answer.word}</span>
         <span>
           {answer.word === "yes" || !weak
             ? "Every step of the slice is populated well enough to answer."
             : `The weakest link is ${weak.type} at ${weak.percent}%.`}
         </span>
-        <button type="button" className="cai-button-primary" onClick={props.onQueue}>Run ingest-for-question</button>
+        <button type="button" className="corpdex-button-primary" onClick={props.onQueue}>Run ingest-for-question</button>
       </div>
       {props.queued ? (
         <Notice tone="info">
@@ -997,17 +997,17 @@ function QuestionFunnel(props: {
   );
 }
 
-/** The Gap lens reads the `gap` named query when caid answers; otherwise the report's sample rows. */
+/** The Gap lens reads the `gap` named query when graphkitd answers; otherwise the report's sample rows. */
 function LiveGapLens(props: {
   report: CompletenessReport;
-  call?: CaidCall;
+  call?: GraphkitdCall;
   connection: ConnectionMode;
   proposed: boolean;
   onPropose: () => void;
 }): ReactElement {
   const fixture: GapData = props.report;
-  const load = useCallback(async (run: CaidCall) => gapFromRows(await run("POST", "/graph/query", { name: "gap", params: {} })), []);
-  const loaded = useCaidLoad<GapData>({ connection: props.connection, call: props.call, load, fixture });
+  const load = useCallback(async (run: GraphkitdCall) => gapFromRows(await run("POST", "/graph/query", { name: "gap", params: {} })), []);
+  const loaded = useGraphkitdLoad<GapData>({ connection: props.connection, call: props.call, load, fixture });
   if (loaded.status === "loading") return <LoadingState label="Loading the gap" />;
   if (loaded.status === "error") return <ErrorState title="The gap query failed." detail={loaded.detail} onRetry={loaded.reload} />;
   return (
@@ -1023,11 +1023,11 @@ function GapLens(props: {
   return (
     <div>
       <div className="completeness-header">
-        <p className="cai-muted">
+        <p className="corpdex-muted">
           Baseline against target. A target element with no baseline counterpart is to be built. A baseline element that no target element carries forward is a retirement candidate.
         </p>
         <Toolbar>
-          <button type="button" className="cai-button-primary" onClick={props.onPropose}>
+          <button type="button" className="corpdex-button-primary" onClick={props.onPropose}>
             Propose realization candidates
           </button>
         </Toolbar>
@@ -1035,8 +1035,8 @@ function GapLens(props: {
       {props.proposed ? <Notice tone="info">Realization candidates are noted for review.</Notice> : null}
       <section className="completeness-unchanged completeness-panel" aria-label="Unchanged">
         <h2>Unchanged</h2>
-        <p className="cai-muted">{props.report.unchangedCount} baseline elements stay unchanged.</p>
-        <ul className="cai-list">
+        <p className="corpdex-muted">{props.report.unchangedCount} baseline elements stay unchanged.</p>
+        <ul className="corpdex-list">
           {props.report.unchanged.map((item) => (
             <li key={item.id}>{item.title}</li>
           ))}
@@ -1074,8 +1074,8 @@ function GapColumn(props: {
             <div key={item.id} className="completeness-item">
               <span className="completeness-id">{item.id}</span>
               <div>
-                <div>{item.title} <span className="cai-muted">{item.type}</span></div>
-                <div className="cai-muted">{item.note}</div>
+                <div>{item.title} <span className="corpdex-muted">{item.type}</span></div>
+                <div className="corpdex-muted">{item.note}</div>
               </div>
               <span className={item.state === "target" ? "completeness-target" : "completeness-baseline"}>{item.state}</span>
             </div>

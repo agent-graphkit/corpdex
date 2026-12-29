@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import type { CaidCall } from "../../../caid/browser.ts";
+import type { GraphkitdCall } from "../../../graphkitd/browser.ts";
 import { DetailPanel as SharedPanel, loadNodeDetail, type DetailEdge, type NodeDetail } from "../../../graph/index.ts";
 import type { HighlightState } from "../highlight/state.ts";
 import type { ExplorerSlotProps } from "../slots.ts";
@@ -28,8 +28,8 @@ export const EDGE_HIGHLIGHT = "edge";
 export interface DetailPanelProps extends ExplorerSlotProps {
   /** Entry points from other features. Defaults to the registered ones. */
   entries?: readonly PanelEntry[];
-  /** caid, on live data: the panel also reads the node's summary and edge evidence from `GET /node/{id}` (FEAT-063). */
-  read?: CaidCall;
+  /** graphkitd, on live data: the panel also reads the node's summary and edge evidence from `GET /node/{id}` (FEAT-063). */
+  read?: GraphkitdCall;
 }
 
 /**

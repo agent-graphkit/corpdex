@@ -54,7 +54,7 @@
 }
 
 .nt-row[data-seen="false"] .nt-dot {
-  background: var(--cai-highlight, var(--vscode-focusBorder));
+  background: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .nt-row[data-seen="true"] .nt-ref,
@@ -137,7 +137,7 @@
 .nt-target:focus-visible,
 .nt-more:focus-visible,
 .nt-seen:focus-visible {
-  outline: 1px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 1px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: 1px;
 }
 

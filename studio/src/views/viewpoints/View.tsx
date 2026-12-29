@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { browserCall, errorText, type CaidCall } from "../../caid/browser.ts";
-import type { ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { browserCall, errorText, type GraphkitdCall } from "../../graphkitd/browser.ts";
+import type { ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import { DiffBlock, domainTint, Field, Notice, Page, Pill, SampleNotice, Segmented, Toolbar } from "../../ui/kit/index.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
-import { callOperation } from "../../caid/operations.ts";
-import { loadViewpointBundle, toCaid } from "./api.ts";
+import { callOperation } from "../../graphkitd/operations.ts";
+import { loadViewpointBundle, toGraphkitd } from "./api.ts";
 import {
   allowedRelations,
   autoPositions,
@@ -49,8 +49,8 @@ export { CREATE_VIEWPOINT_FILTER };
 export interface ViewProps {
   load?: () => Promise<ViewpointBundle>;
   /** A caller for tests. The extension host forwards the call when this is omitted. */
-  call?: CaidCall;
-  /** `offline` shows the fixture; the default probes caid and falls back to the fixture when it is down. */
+  call?: GraphkitdCall;
+  /** `offline` shows the fixture; the default probes graphkitd and falls back to the fixture when it is down. */
   connection?: ConnectionMode;
   /** Select this viewpoint first when it is listed, or pass CREATE_VIEWPOINT_FILTER to open in create mode. */
   initialId?: string;
@@ -132,7 +132,7 @@ function makeDraftViewpoint(existingIds: string[], seed?: Viewpoint): Viewpoint 
       };
 }
 
-function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointBundle; run: CaidCall; initialId?: string; initialCreate?: boolean }): ReactElement {
+function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointBundle; run: GraphkitdCall; initialId?: string; initialCreate?: boolean }): ReactElement {
   const live = initial.live === true;
   const [initialSetup] = useState(() => {
     if (initialCreate) {
@@ -281,10 +281,10 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
     };
     if (!live) {
       commit();
-      setMessage("Saved on the sample list. caid is not connected.");
+      setMessage("Saved on the sample list. graphkitd is not connected.");
       return;
     }
-    callOperation(run, "viewpoints.save", { id: next.id, viewpoint: toCaid(next) }).then(
+    callOperation(run, "viewpoints.save", { id: next.id, viewpoint: toGraphkitd(next) }).then(
       (result) => {
         if ((result as { status?: unknown })?.status === "queued") {
           setPending(null);
@@ -307,7 +307,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
     };
     if (!live || vp.draft) {
       commit();
-      setMessage(live ? "Deleted the unsaved draft." : "Deleted on the sample list. caid is not connected.");
+      setMessage(live ? "Deleted the unsaved draft." : "Deleted on the sample list. graphkitd is not connected.");
       return;
     }
     callOperation(run, "viewpoints.delete", { id: vp.id }).then(
@@ -329,11 +329,11 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
     };
     if (!live) {
       commit();
-      setMessage("Saved positions on the sample list. caid is not connected.");
+      setMessage("Saved positions on the sample list. graphkitd is not connected.");
       return;
     }
     const base = stored ?? vp;
-    callOperation(run, "viewpoints.save", { id: vp.id, viewpoint: toCaid({ ...base, positions: next.positions }) }).then(
+    callOperation(run, "viewpoints.save", { id: vp.id, viewpoint: toGraphkitd({ ...base, positions: next.positions }) }).then(
       () => {
         commit();
         setMessage(`Saved positions in model/viewpoints/${vp.id}.yaml.`);
@@ -351,7 +351,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
       renames: current.renames.map((item) => ({ ...item, applied: true })),
     }));
     setPending(null);
-    setMessage("Staged edits stay in this view. caid was not called.");
+    setMessage("Staged edits stay in this view. graphkitd was not called.");
   }
 
   function confirmPipeline(): void {
@@ -399,18 +399,18 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
 
   return (
     <Page title="Viewpoints">
-      {live ? null : <SampleNotice>caid is not connected, so edits stay on this sample list.</SampleNotice>}
+      {live ? null : <SampleNotice>graphkitd is not connected, so edits stay on this sample list.</SampleNotice>}
       <Toolbar>
-        <button type="button" className="cai-button-primary" onClick={() => createDraft()}>
+        <button type="button" className="corpdex-button-primary" onClick={() => createDraft()}>
           Create new viewpoint
         </button>
       </Toolbar>
-      <ul className="cai-list" aria-label="Viewpoints">
+      <ul className="corpdex-list" aria-label="Viewpoints">
         {listed.map((item) => (
           <li key={item.id}>
             <button
               type="button"
-              className="cai-row"
+              className="corpdex-row"
               aria-current={item.id === vp.id ? "true" : undefined}
               onClick={() => {
                 setSelectedId(item.id);
@@ -439,18 +439,18 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
           <Pill tone={vp.state === "target" ? "target" : "neutral"}>{vp.state}</Pill>
         </div>
         {vp.question ? <p>{vp.question}</p> : null}
-        <p className="cai-muted">model/viewpoints/{vp.id}.yaml</p>
+        <p className="corpdex-muted">model/viewpoints/{vp.id}.yaml</p>
         <p>Stored title: {stored?.title ?? ""}</p>
         <Toolbar>
-          <button type="button" className="cai-button-primary" onClick={() => setEditOpen((open) => !open)}>
+          <button type="button" className="corpdex-button-primary" onClick={() => setEditOpen((open) => !open)}>
             {editOpen ? "Close editor" : "Edit"}
           </button>
-          <button type="button" className="cai-button" onClick={() => createDraft(vp)}>
+          <button type="button" className="corpdex-button" onClick={() => createDraft(vp)}>
             Duplicate
           </button>
           <button
             type="button"
-            className="cai-button"
+            className="corpdex-button"
             onClick={() => {
               const text = stored ? fileText(stored, savedPoints) : fileText(vp, livePoints);
               const body = text
@@ -469,7 +469,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
           {vp.question.trim() ? (
             <button
               type="button"
-              className="cai-button"
+              className="corpdex-button"
               onClick={() => setPending({ kind: "pipeline", diff: pipelinePreview(vp), confirmLabel: "Send to IDE agent" })}
             >
               Run question pipeline
@@ -480,19 +480,19 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
         {editOpen ? (
           <section className="vp-query" aria-label="Query">
             <Field label="Title">
-              <input className="cai-input" value={vp.title} onChange={(event) => patch({ title: event.target.value })} />
+              <input className="corpdex-input" value={vp.title} onChange={(event) => patch({ title: event.target.value })} />
             </Field>
             <Field label="Question">
-              <input className="cai-input" value={vp.question} onChange={(event) => patch({ question: event.target.value })} />
+              <input className="corpdex-input" value={vp.question} onChange={(event) => patch({ question: event.target.value })} />
             </Field>
             <div>
-              <div className="cai-muted">Domains</div>
+              <div className="corpdex-muted">Domains</div>
               <div className="vp-chips">
                 {initial.domains.map((domain) => (
                   <button
                     key={domain.id}
                     type="button"
-                    className="cai-button"
+                    className="corpdex-button"
                     aria-pressed={vp.domains.includes(domain.id)}
                     onClick={() => patch({ domains: toggle(vp.domains, domain.id) })}
                   >
@@ -502,13 +502,13 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
               </div>
             </div>
             <div>
-              <div className="cai-muted">Types</div>
+              <div className="corpdex-muted">Types</div>
               <div className="vp-chips">
                 {typesIn(initial, vp.domains).map((type) => (
                   <button
                     key={type}
                     type="button"
-                    className="cai-button"
+                    className="corpdex-button"
                     aria-pressed={vp.types.includes(type)}
                     onClick={() => patch({ types: toggle(vp.types, type) })}
                   >
@@ -518,13 +518,13 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
               </div>
             </div>
             <div>
-              <div className="cai-muted">Relations to follow</div>
+              <div className="corpdex-muted">Relations to follow</div>
               <div className="vp-chips">
                 {relationChoices(initial, vp.domains).map((relation) => (
                   <button
                     key={relation}
                     type="button"
-                    className="cai-button"
+                    className="corpdex-button"
                     aria-pressed={vp.relations.includes(relation)}
                     onClick={() => patch({ relations: toggle(vp.relations, relation) })}
                   >
@@ -534,11 +534,11 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
               </div>
             </div>
             <div className="vp-toolbar">
-              <button type="button" className="cai-button" aria-label="Decrease depth" onClick={() => patch({ depth: Math.max(1, vp.depth - 1) })}>
+              <button type="button" className="corpdex-button" aria-label="Decrease depth" onClick={() => patch({ depth: Math.max(1, vp.depth - 1) })}>
                 -
               </button>
               <span>Depth {vp.depth}</span>
-              <button type="button" className="cai-button" aria-label="Increase depth" onClick={() => patch({ depth: Math.min(5, vp.depth + 1) })}>
+              <button type="button" className="corpdex-button" aria-label="Increase depth" onClick={() => patch({ depth: Math.min(5, vp.depth + 1) })}>
                 +
               </button>
             </div>
@@ -547,26 +547,26 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
             <Segment label="Layout" value={vp.layout} options={LAYOUTS} onPick={(layout) => patch({ layout })} />
             <Segment label="Group by" value={vp.groupBy} options={["none", "parent", "type", "domain"] as const} onPick={(groupBy) => patch({ groupBy })} />
             <Field label="Where">
-              <input className="cai-input" value={vp.where} onChange={(event) => patch({ where: event.target.value })} />
+              <input className="corpdex-input" value={vp.where} onChange={(event) => patch({ where: event.target.value })} />
             </Field>
             <Field label="Measure">
-              <input className="cai-input" value={vp.measure} onChange={(event) => patch({ measure: event.target.value })} />
+              <input className="corpdex-input" value={vp.measure} onChange={(event) => patch({ measure: event.target.value })} />
             </Field>
             <div className="vp-chips">
               {initial.measurePresets.map((preset) => (
-                <button key={preset} type="button" className="cai-button" onClick={() => patch({ measure: preset })}>
+                <button key={preset} type="button" className="corpdex-button" onClick={() => patch({ measure: preset })}>
                   {preset}
                 </button>
               ))}
             </div>
             <div role={errors.length > 0 ? "alert" : undefined}>{errors[0] ?? "Valid viewpoint."}</div>
             <Toolbar>
-              <button type="button" className="cai-button-primary" onClick={chooseSave}>
+              <button type="button" className="corpdex-button-primary" onClick={chooseSave}>
                 Save
               </button>
               <button
                 type="button"
-                className="cai-button"
+                className="corpdex-button"
                 onClick={() => {
                   if (!stored) return;
                   setViewpoints((list) => list.map((item) => (item.id === vp.id ? structuredClone(stored) : item)));
@@ -576,7 +576,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
               >
                 Revert
               </button>
-              <button type="button" className="cai-button" onClick={() => setYamlOpen((open) => !open)}>
+              <button type="button" className="corpdex-button" onClick={() => setYamlOpen((open) => !open)}>
                 {yamlOpen ? "Close YAML" : "Open as YAML"}
               </button>
             </Toolbar>
@@ -587,9 +587,9 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
             ) : null}
             <Toolbar>
               <Field label="Ask an agent">
-                <input className="cai-input" value={ask} onChange={(event) => setAsk(event.target.value)} />
+                <input className="corpdex-input" value={ask} onChange={(event) => setAsk(event.target.value)} />
               </Field>
-              <button type="button" className="cai-button" onClick={askAgent}>
+              <button type="button" className="corpdex-button" onClick={askAgent}>
                 Draft viewpoint
               </button>
             </Toolbar>
@@ -600,17 +600,17 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
           <section aria-label="Diff">
             <DiffBlock lines={pending.diff.split("\n")} />
             <Toolbar>
-              <button type="button" className="cai-button-primary" onClick={confirmPending}>
+              <button type="button" className="corpdex-button-primary" onClick={confirmPending}>
                 {pending.confirmLabel}
               </button>
-              <button type="button" className="cai-button" onClick={() => setPending(null)}>
+              <button type="button" className="corpdex-button" onClick={() => setPending(null)}>
                 Cancel
               </button>
             </Toolbar>
           </section>
         ) : null}
 
-        <p className="cai-muted">
+        <p className="corpdex-muted">
           {rows.length} in scope, measure {vp.measure}
         </p>
         <div className="vp-legend">
@@ -651,7 +651,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
                 <button
                   key={type}
                   type="button"
-                  className="cai-button"
+                  className="corpdex-button"
                   aria-label={`Add ${type}`}
                   onClick={() => {
                     const domain = initial.domains.find((item) => vp.domains.includes(item.id) && item.types.includes(type));
@@ -687,7 +687,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
               />
               <button
                 type="button"
-                className="cai-button"
+                className="corpdex-button"
                 onClick={() => {
                   updateDiagram((current) => ({ ...current, mode: "manual", positions: {} }));
                   setMessage("Auto layout applied.");
@@ -697,7 +697,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
               </button>
               <button
                 type="button"
-                className="cai-button-primary"
+                className="corpdex-button-primary"
                 onClick={() => {
                   const before = fileText(stored ?? { ...vp, positions: {} }, savedPoints);
                   const after = fileText({ ...vp, layout: "diagram" }, livePoints);
@@ -707,7 +707,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
                 Save diagram
               </button>
             </div>
-            <p className="cai-muted">
+            <p className="corpdex-muted">
               {tool === "connect"
                 ? connectFrom
                   ? "Click the element the relation points to."
@@ -836,7 +836,7 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
                       >
                         <span>{item.type}</span>
                         <span>{item.name}</span>
-                        <span className="cai-muted">{label}</span>
+                        <span className="corpdex-muted">{label}</span>
                       </button>
                     );
                   })}
@@ -844,22 +844,22 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
               </div>
               <div className="vp-side">
                 <div className="vp-panel">
-                  <div className="cai-muted">Selection</div>
+                  <div className="corpdex-muted">Selection</div>
                   {selectedEl && names.has(selectedEl) ? (
                     <>
                       <label className="vp-label">
                         Element name
                         <input
-                          className="cai-input"
+                          className="corpdex-input"
                           aria-label="Element name"
                           value={names.get(selectedEl) ?? ""}
                           onChange={(event) => renameElement(selectedEl, event.target.value, initial, edit, updateDiagram)}
                         />
                       </label>
-                      <p className="cai-muted">{selectedEl}</p>
+                      <p className="corpdex-muted">{selectedEl}</p>
                       <button
                         type="button"
-                        className="cai-button"
+                        className="corpdex-button"
                         onClick={() => {
                           const name = names.get(selectedEl) ?? selectedEl;
                           updateDiagram((current) => {
@@ -879,17 +879,17 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
                       </button>
                     </>
                   ) : (
-                    <p className="cai-muted">Select an element to rename or retire it.</p>
+                    <p className="corpdex-muted">Select an element to rename or retire it.</p>
                   )}
                 </div>
                 <div className="vp-panel">
-                  <div className="cai-muted">Diff to apply ({pendingLines(edit, (id) => names.get(id) ?? id).length})</div>
+                  <div className="corpdex-muted">Diff to apply ({pendingLines(edit, (id) => names.get(id) ?? id).length})</div>
                   {pendingLines(edit, (id) => names.get(id) ?? id).map((line) => (
                     <div key={line}>{line}</div>
                   ))}
                   <button
                     type="button"
-                    className="cai-button-primary"
+                    className="corpdex-button-primary"
                     onClick={() => {
                       const lines = pendingLines(edit, (id) => names.get(id) ?? id);
                       if (lines.length === 0) {
@@ -903,8 +903,8 @@ function Ready({ initial, run, initialId, initialCreate }: { initial: ViewpointB
                   </button>
                 </div>
                 <div className="vp-panel">
-                  <div className="cai-muted">Legend</div>
-                  <ul className="cai-list">
+                  <div className="corpdex-muted">Legend</div>
+                  <ul className="corpdex-list">
                     {legendDomains(initial, items).map((domain) => (
                       <li key={domain.id} style={{ color: domainTint(initial.domains.findIndex((item) => item.id === domain.id)) }}>{domain.title}</li>
                     ))}
@@ -934,17 +934,17 @@ function Heatmap({ rows, domains }: { rows: ReturnType<typeof scopeRows>; domain
     <section aria-label="Heatmap">
       {groups.map((group) => (
         <div key={group.label}>
-          <div className="cai-muted">{group.label}</div>
+          <div className="corpdex-muted">{group.label}</div>
           <div className="vp-chips">
             {group.cells.map((cell) => (
               <div
                 key={cell.id}
-                className={cell.target ? `cai-band-${cell.band} vp-target` : `cai-band-${cell.band}`}
+                className={cell.target ? `corpdex-band-${cell.band} vp-target` : `corpdex-band-${cell.band}`}
                 style={cell.target ? { outline: "1px dashed var(--vscode-foreground)" } : undefined}
               >
                 <div>{cell.name}</div>
                 <div>{cell.value}</div>
-                <div className="cai-muted">{domainTitle(domains, cell.domain)}</div>
+                <div className="corpdex-muted">{domainTitle(domains, cell.domain)}</div>
               </div>
             ))}
           </div>
@@ -959,12 +959,12 @@ function List({ rows }: { rows: ReturnType<typeof scopeRows> }): ReactElement {
   return (
     <section aria-label="List">
       {ordered.map((row) => (
-        <div key={row.id} className={row.target ? "cai-row vp-target" : "cai-row"}>
+        <div key={row.id} className={row.target ? "corpdex-row vp-target" : "corpdex-row"}>
           <span>{row.id}</span>
           <span>{row.name}</span>
           <span>{row.type}</span>
           <span>{row.links}</span>
-          <span className={`cai-band-${row.band}`}>{row.value}</span>
+          <span className={`corpdex-band-${row.band}`}>{row.value}</span>
         </div>
       ))}
     </section>
@@ -975,7 +975,7 @@ function Tree({ vp, bundle }: { vp: Viewpoint; bundle: ViewpointBundle }): React
   return (
     <section aria-label="Tree">
       {treeRows(vp, bundle).map((row) => (
-        <div key={row.id} className={row.context ? "cai-row vp-tree-context" : "cai-row"} style={{ paddingLeft: 12 + row.level * 20 }}>
+        <div key={row.id} className={row.context ? "corpdex-row vp-tree-context" : "corpdex-row"} style={{ paddingLeft: 12 + row.level * 20 }}>
           <span>{row.id}</span>
           <span>{row.name}</span>
           <span>{row.type}</span>
@@ -1019,7 +1019,7 @@ function Graph({ vp, bundle }: { vp: Viewpoint; bundle: ViewpointBundle }): Reac
   const model = graphModel(vp, bundle);
   return (
     <section aria-label="Graph">
-      <p className="cai-muted">Read-only neighborhood.</p>
+      <p className="corpdex-muted">Read-only neighborhood.</p>
       <div className="vp-canvas" style={{ width: 640, height: 320 }}>
         <svg width={640} height={320} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
           {model.lines.map((line) => (
@@ -1095,7 +1095,7 @@ function PairBar({
     <div className="vp-panel">
       {offers.length > 0 ? <span>Allowed by the catalog.</span> : null}
       {offers.map((entry) => (
-        <button key={entry.relation} type="button" className="cai-button" onClick={() => onPick(entry)}>
+        <button key={entry.relation} type="button" className="corpdex-button" onClick={() => onPick(entry)}>
           {entry.relation} ({entry.term})
         </button>
       ))}
@@ -1104,12 +1104,12 @@ function PairBar({
           <span>
             No relation in the catalog connects {from.name} to {to.name}.
           </span>
-          <button type="button" className="cai-button" onClick={() => onPropose(from.type, to.type)}>
+          <button type="button" className="corpdex-button" onClick={() => onPropose(from.type, to.type)}>
             Propose model change
           </button>
         </>
       ) : null}
-      <button type="button" className="cai-button" onClick={onCancel}>
+      <button type="button" className="corpdex-button" onClick={onCancel}>
         Cancel
       </button>
     </div>

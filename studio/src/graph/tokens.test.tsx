@@ -33,10 +33,10 @@ describe("graph theme tokens", () => {
 
   // covers: AC-062.8
   it("AC-062.8 takes the change tones from the editor's added, modified, deleted and muted colors", () => {
-    expect(css).toMatch(/--cai-graph-added:\s*var\(--vscode-gitDecoration-addedResourceForeground/);
-    expect(css).toMatch(/--cai-graph-changed:\s*var\(--vscode-gitDecoration-modifiedResourceForeground/);
-    expect(css).toMatch(/--cai-graph-removed:\s*var\(--vscode-gitDecoration-deletedResourceForeground/);
-    expect(css).toMatch(/--cai-graph-unchanged:\s*var\(--vscode-descriptionForeground/);
+    expect(css).toMatch(/--corpdex-graph-added:\s*var\(--vscode-gitDecoration-addedResourceForeground/);
+    expect(css).toMatch(/--corpdex-graph-changed:\s*var\(--vscode-gitDecoration-modifiedResourceForeground/);
+    expect(css).toMatch(/--corpdex-graph-removed:\s*var\(--vscode-gitDecoration-deletedResourceForeground/);
+    expect(css).toMatch(/--corpdex-graph-unchanged:\s*var\(--vscode-descriptionForeground/);
   });
 
   // covers: AC-062.9

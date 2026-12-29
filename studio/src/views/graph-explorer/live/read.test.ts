@@ -127,11 +127,11 @@ describe("live graph read (FEAT-051)", () => {
     expect(graph.domains.map((d) => d.id)).toContain(NO_DOMAIN.id);
   });
 
-  it("AC-051.5: says when caid cut the result", () => {
+  it("AC-051.5: says when graphkitd cut the result", () => {
     expect(toExplorerGraph(readModel(MODEL), { rows: [node("APP-1")], truncated: true }).truncated).toBe(true);
   });
 
-  it("asks caid for the model and the whole explorer-graph read", async () => {
+  it("asks graphkitd for the model and the whole explorer-graph read", async () => {
     const call = vi.fn(async (method: string, path: string) => (path === "/model" ? MODEL : { rows: [node("APP-1")] }));
     const graph = await loadExplorerGraph(call);
     expect(call.mock.calls).toEqual([
@@ -151,7 +151,7 @@ describe("live graph read (FEAT-051)", () => {
   });
 
   // covers: AC-052.3
-  it("AC-052.3 passes an as-of date to caid", async () => {
+  it("AC-052.3 passes an as-of date to graphkitd", async () => {
     const call = vi.fn(async (method: string, path: string) => (path === "/model" ? MODEL : { rows: [] }));
     await loadExplorerGraph(call, "2025-03-01");
     expect(call.mock.calls[1]).toEqual([

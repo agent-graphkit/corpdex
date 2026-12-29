@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CaidError, installCaidBridge, resetCaidBridge, type CaidCall } from "../../caid/browser.ts";
+import { GraphkitdError, installGraphkitdBridge, resetGraphkitdBridge, type GraphkitdCall } from "../../graphkitd/browser.ts";
 import { DetailPanel } from "../detail/DetailPanel.tsx";
 import { fromNodeRead } from "../detail/data.ts";
 import { NodeDetailPanel } from "../detail/NodeDetailPanel.tsx";
@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
   vi.unstubAllGlobals();
 });
 
@@ -77,14 +77,14 @@ const NODES: Record<string, unknown> = {
   "AP-9": { node: head("AP-9", "Lonely app"), notes: [], sources: [], edges: [] },
 };
 
-function caid(nodes: Record<string, unknown> = NODES): CaidCall {
+function graphkitd(nodes: Record<string, unknown> = NODES): GraphkitdCall {
   return vi.fn(async (_method: string, path: string) => {
     if (path === "/model") return MODEL;
     const id = decodeURIComponent(path.replace(/^\/node\//, "").split("?")[0]!);
     const body = nodes[id];
-    if (!body) throw new CaidError(404, `There is no node ${id}.`);
+    if (!body) throw new GraphkitdError(404, `There is no node ${id}.`);
     return body;
-  }) as CaidCall;
+  }) as GraphkitdCall;
 }
 
 function detailOf(body: unknown) {
@@ -104,7 +104,7 @@ async function drawSnippet(body: unknown, props: { include?: { include_target?: 
 
 async function openPanel(id = "AP-1", props: Partial<Parameters<typeof NodeDetailPanel>[0]> = {}) {
   await act(async () => {
-    render(<NodeDetailPanel nodeId={id} call={caid()} onClose={() => undefined} {...props} />);
+    render(<NodeDetailPanel nodeId={id} call={graphkitd()} onClose={() => undefined} {...props} />);
   });
   await screen.findByRole("heading", { level: 2 });
   await act(async () => undefined);
@@ -116,7 +116,7 @@ function flowNode(id: string): HTMLElement {
   return found;
 }
 
-const card = (id: string) => flowNode(id).querySelector(".cai-node-card") as HTMLElement;
+const card = (id: string) => flowNode(id).querySelector(".corpdex-node-card") as HTMLElement;
 const drawnIds = () => [...document.querySelectorAll(".react-flow__node")].map((el) => el.getAttribute("data-id"));
 const snippetRegion = () => screen.getByRole("region", { name: /^Neighborhood of / });
 
@@ -142,17 +142,17 @@ describe("Neighborhood snippet in the shared detail panel", () => {
   // covers: AC-065.3
   it("AC-065.3 opens the explorer's local view with the start node selected", async () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     await openPanel();
     fireEvent.click(within(snippetRegion()).getByRole("button", { name: OPEN_SNIPPET_IN_EXPLORER }));
-    expect(postMessage).toHaveBeenCalledWith({ type: "cai-open-view", view: "graph-explorer", filter: "AP-1" });
+    expect(postMessage).toHaveBeenCalledWith({ type: "corpdex-open-view", view: "graph-explorer", filter: "AP-1" });
   });
 
   // covers: AC-065.5
   it("AC-065.5 starts from the node the panel shows after a move and after Back", async () => {
     await openPanel();
     expect(snippetRegion().getAttribute("aria-label")).toBe("Neighborhood of Ticketing portal: 2 neighbors through 2 relations.");
-    fireEvent.click(screen.getAllByRole("button").find((b) => b.classList.contains("cai-edge-card") && b.textContent?.includes("Ferry operations"))!);
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.classList.contains("corpdex-edge-card") && b.textContent?.includes("Ferry operations"))!);
     await screen.findByRole("heading", { level: 2, name: "Ferry operations" });
     expect(snippetRegion().getAttribute("aria-label")).toBe("Neighborhood of Ferry operations: 1 neighbor through 1 relation.");
     await waitFor(() => expect(drawnIds()).toEqual(["TM-1", "AP-1"]));
@@ -219,9 +219,9 @@ describe("NeighborhoodSnippet", () => {
   });
 
   // covers: AC-065.9
-  it("AC-065.9 shows the ID of a neighbor caid does not name", async () => {
+  it("AC-065.9 shows the ID of a neighbor graphkitd does not name", async () => {
     await drawSnippet({ node: head("AP-1", "Ticketing portal"), edges: [link("E-1", "USES", "out", ref("AP-77", ""))] });
-    const title = card("AP-77").querySelector(".cai-node-card-title")!;
+    const title = card("AP-77").querySelector(".corpdex-node-card-title")!;
     expect(title.textContent).toBe("AP-77");
     expect(title.getAttribute("data-id")).toBe("true");
   });
@@ -256,9 +256,9 @@ describe("NodeSnippet", () => {
   // covers: AC-065.12
   it("AC-065.12 shows an error with a retry on a failed read, and the rest of the panel still shows", async () => {
     let fail = true;
-    const ok = caid();
-    const call: CaidCall = async (method, path, body) => {
-      if (fail) throw new CaidError(500, "caid broke.");
+    const ok = graphkitd();
+    const call: GraphkitdCall = async (method, path, body) => {
+      if (fail) throw new GraphkitdError(500, "graphkitd broke.");
       return ok(method, path, body);
     };
     render(
@@ -268,7 +268,7 @@ describe("NodeSnippet", () => {
       </aside>,
     );
     expect(await screen.findByText(SNIPPET_LOAD_FAILED)).toBeTruthy();
-    expect(screen.getByText("caid broke.")).toBeTruthy();
+    expect(screen.getByText("graphkitd broke.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Add Ticketing portal USES Booking app" })).toBeTruthy();
     fail = false;
     await act(async () => {

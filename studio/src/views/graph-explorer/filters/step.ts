@@ -15,7 +15,7 @@ export function termOf(edge: Pick<ExplorerEdge, "term">): string | null {
   return edge.term ?? UNMAPPED_TERM;
 }
 
-/** The instant an as-of date stands for: the end of that day (UTC), as caid reads it (FEAT-051). */
+/** The instant an as-of date stands for: the end of that day (UTC), as graphkitd reads it (FEAT-051). */
 function asOfInstant(date: string): number {
   return Date.parse(`${date}T23:59:59.999Z`);
 }

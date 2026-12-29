@@ -42,7 +42,7 @@ interface RowItem {
 function SvgIcon({
   name,
   size = 16,
-  className = "cai-sb-icon",
+  className = "corpdex-sb-icon",
 }: {
   name: SidebarIconName;
   size?: number;
@@ -214,7 +214,7 @@ export function Sidebar({
       label: "Viewpoints",
       items: viewpointItems,
       cta: (
-        <button type="button" className="cai-sb-vp-cta" onClick={onCreateViewpoint}>
+        <button type="button" className="corpdex-sb-vp-cta" onClick={onCreateViewpoint}>
           <SvgIcon name="plus" size={16} />
           <span>Create new viewpoint</span>
         </button>
@@ -228,11 +228,11 @@ export function Sidebar({
     const content = (
       <>
         <SvgIcon name={item.icon} size={16} />
-        <span className="cai-sb-label">{item.label}</span>
-        {item.badge !== undefined ? <span className="cai-sb-badge">{item.badge}</span> : null}
-        {item.pillText ? <span className="cai-sb-pill">{item.pillText}</span> : null}
+        <span className="corpdex-sb-label">{item.label}</span>
+        {item.badge !== undefined ? <span className="corpdex-sb-badge">{item.badge}</span> : null}
+        {item.pillText ? <span className="corpdex-sb-pill">{item.pillText}</span> : null}
         {item.disabledTag ? (
-          <span className="cai-sb-phase" aria-hidden="true">
+          <span className="corpdex-sb-phase" aria-hidden="true">
             {item.disabledTag}
           </span>
         ) : null}
@@ -243,7 +243,7 @@ export function Sidebar({
       return (
         <button
           type="button"
-          className="cai-sb-row cai-sb-row--disabled"
+          className="corpdex-sb-row corpdex-sb-row--disabled"
           aria-label={item.label}
           disabled
         >
@@ -257,7 +257,7 @@ export function Sidebar({
       item.domainId || item.filter
         ? { domainId: item.domainId, domainTitle: item.domainTitle, filter: item.filter }
         : undefined;
-    const rowClass = active ? "cai-sb-row cai-sb-row--active" : "cai-sb-row";
+    const rowClass = active ? "corpdex-sb-row corpdex-sb-row--active" : "corpdex-sb-row";
 
     if (hrefFor) {
       return (
@@ -284,31 +284,31 @@ export function Sidebar({
   }
 
   return (
-    <aside className="cai-sidebar">
-      <div className="cai-sb-top">
+    <aside className="corpdex-sidebar">
+      <div className="corpdex-sb-top">
         <button
           type="button"
-          className="cai-sb-workspace"
+          className="corpdex-sb-workspace"
           aria-label={`Switch workspace: ${state.workspace.name}`}
           onClick={onSwitchWorkspace}
         >
-          <span className="cai-sb-workspace-meta">
-            <span className="cai-sb-workspace-name">{state.workspace.name}</span>
-            <span className="cai-sb-workspace-path">{workspaceSubtitle}</span>
+          <span className="corpdex-sb-workspace-meta">
+            <span className="corpdex-sb-workspace-name">{state.workspace.name}</span>
+            <span className="corpdex-sb-workspace-path">{workspaceSubtitle}</span>
           </span>
           <SvgIcon name="chevronDown" size={14} />
         </button>
       </div>
 
-      <nav className="cai-sb-nav" aria-label="Studio">
+      <nav className="corpdex-sb-nav" aria-label="Studio">
         {groups.map((group) => {
           const isCollapsed = collapsed[group.id] === true;
           return (
-            <section key={group.id} className="cai-sb-group">
-              <h2 className="cai-sb-group-heading">
+            <section key={group.id} className="corpdex-sb-group">
+              <h2 className="corpdex-sb-group-heading">
                 <button
                   type="button"
-                  className="cai-sb-group-btn"
+                  className="corpdex-sb-group-btn"
                   aria-expanded={!isCollapsed}
                   onClick={() => toggleGroup(group.id)}
                 >
@@ -316,7 +316,7 @@ export function Sidebar({
                     name="chevronDown"
                     size={12}
                     className={
-                      isCollapsed ? "cai-sb-chevron cai-sb-chevron--collapsed" : "cai-sb-chevron"
+                      isCollapsed ? "corpdex-sb-chevron corpdex-sb-chevron--collapsed" : "corpdex-sb-chevron"
                     }
                   />
                   <span>{group.label}</span>
@@ -325,7 +325,7 @@ export function Sidebar({
               {!isCollapsed ? (
                 <>
                   {group.cta ?? null}
-                  <ul className="cai-sb-items">
+                  <ul className="corpdex-sb-items">
                     {group.items.map((item) => (
                       <li key={item.key}>{renderRow(item)}</li>
                     ))}

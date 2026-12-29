@@ -1,4 +1,4 @@
-.cai-page {
+.corpdex-page {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -6,7 +6,7 @@
   font-size: inherit;
 }
 
-.cai-page-head {
+.corpdex-page-head {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -14,25 +14,25 @@
   justify-content: space-between;
 }
 
-.cai-page-title {
+.corpdex-page-title {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
 }
 
-.cai-page-lede {
+.corpdex-page-lede {
   margin: 4px 0 0;
   color: var(--vscode-descriptionForeground);
   font-size: 13px;
 }
 
-.cai-page-actions {
+.corpdex-page-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.cai-section-label {
+.corpdex-section-label {
   margin: 0;
   color: var(--vscode-descriptionForeground);
   font-size: 11px;
@@ -41,25 +41,25 @@
   text-transform: uppercase;
 }
 
-.cai-card {
+.corpdex-card {
   background: var(--vscode-sideBar-background, var(--vscode-editorWidget-background));
   border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
   border-radius: 4px;
 }
 
-.cai-card-pad {
+.corpdex-card-pad {
   padding: 12px;
 }
 
-.cai-toolbar,
-.cai-choice-row {
+.corpdex-toolbar,
+.corpdex-choice-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
-.cai-segmented {
+.corpdex-segmented {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px;
@@ -69,7 +69,7 @@
   border-radius: 6px;
 }
 
-.cai-segmented-item {
+.corpdex-segmented-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -83,33 +83,33 @@
   cursor: pointer;
 }
 
-.cai-segmented-item:hover:not(:disabled):not([aria-pressed="true"]) {
+.corpdex-segmented-item:hover:not(:disabled):not([aria-pressed="true"]) {
   color: var(--vscode-foreground);
   background: var(--vscode-list-hoverBackground, transparent);
 }
 
-.cai-segmented-item[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--cai-highlight, var(--vscode-focusBorder)) 18%, transparent);
-  color: var(--cai-highlight, var(--vscode-focusBorder));
+.corpdex-segmented-item[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--corpdex-highlight, var(--vscode-focusBorder)) 18%, transparent);
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
-.cai-segmented-item:disabled {
+.corpdex-segmented-item:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.cai-segmented-item:focus-visible {
-  outline: 1px solid var(--cai-highlight, var(--vscode-focusBorder));
+.corpdex-segmented-item:focus-visible {
+  outline: 1px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: 1px;
 }
 
-.cai-choice {
+.corpdex-choice {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.cai-pill {
+.corpdex-pill {
   display: inline-block;
   margin: 0 4px;
   padding: 2px 6px;
@@ -119,17 +119,17 @@
   line-height: 1.4;
 }
 
-.cai-pill-accent {
-  color: var(--cai-highlight, var(--vscode-focusBorder));
-  border-color: var(--cai-highlight, var(--vscode-focusBorder));
+.corpdex-pill-accent {
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
+  border-color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
-.cai-pill-target {
+.corpdex-pill-target {
   border-style: dashed;
   border-color: var(--vscode-descriptionForeground);
 }
 
-.cai-notice {
+.corpdex-notice {
   margin: 0;
   padding: 8px 10px;
   border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
@@ -138,44 +138,44 @@
   font-size: 13px;
 }
 
-.cai-notice-info {
+.corpdex-notice-info {
   color: var(--vscode-foreground);
 }
 
-.cai-field {
+.corpdex-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.cai-field-label {
+.corpdex-field-label {
   color: var(--vscode-descriptionForeground);
   font-size: 12px;
 }
 
-.cai-id {
+.corpdex-id {
   font-family: var(--vscode-editor-font-family, monospace);
   font-size: 12px;
 }
 
-.cai-split {
+.corpdex-split {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   align-items: flex-start;
 }
 
-.cai-split-main {
+.corpdex-split-main {
   flex: 2 1 480px;
   min-width: 0;
 }
 
-.cai-split-side {
+.corpdex-split-side {
   flex: 1 1 260px;
   min-width: 220px;
 }
 
-.cai-data-row {
+.corpdex-data-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
@@ -184,12 +184,12 @@
   border-radius: 5px;
 }
 
-.cai-data-row[data-selected="true"] {
+.corpdex-data-row[data-selected="true"] {
   background: var(--vscode-list-activeSelectionBackground, var(--vscode-list-hoverBackground));
   color: var(--vscode-list-activeSelectionForeground);
 }
 
-.cai-meter-track {
+.corpdex-meter-track {
   height: 8px;
   overflow: hidden;
   border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
@@ -197,23 +197,23 @@
   background: var(--vscode-input-background, transparent);
 }
 
-.cai-meter-fill {
+.corpdex-meter-fill {
   height: 100%;
 }
 
-.cai-meter-ok {
+.corpdex-meter-ok {
   background: var(--vscode-testing-iconPassed, var(--vscode-charts-green));
 }
 
-.cai-meter-warn {
+.corpdex-meter-warn {
   background: var(--vscode-editorWarning-foreground);
 }
 
-.cai-meter-fail {
+.corpdex-meter-fail {
   background: var(--vscode-editorError-foreground);
 }
 
-.cai-diff {
+.corpdex-diff {
   margin: 0;
   padding: 10px;
   border-radius: 6px;
@@ -222,34 +222,34 @@
   font-size: 12px;
 }
 
-.cai-diff-add {
+.corpdex-diff-add {
   color: var(--vscode-gitDecoration-addedResourceForeground, var(--vscode-testing-iconPassed));
 }
 
-.cai-diff-remove {
+.corpdex-diff-remove {
   color: var(--vscode-gitDecoration-deletedResourceForeground, var(--vscode-editorError-foreground));
 }
 
-.cai-diff-change {
+.corpdex-diff-change {
   color: var(--vscode-gitDecoration-modifiedResourceForeground, var(--vscode-editorWarning-foreground));
 }
 
-.cai-ref {
+.corpdex-ref {
   color: var(--vscode-textLink-foreground);
 }
 
-.cai-drop {
+.corpdex-drop {
   padding: 16px;
   border: 1px dashed var(--vscode-panel-border, var(--vscode-widget-border, transparent));
   border-radius: 8px;
   color: var(--vscode-descriptionForeground);
 }
 
-.cai-branch {
+.corpdex-branch {
   margin: 4px 0 4px 12px;
 }
 
-.cai-box {
+.corpdex-box {
   display: flex;
   flex-direction: column;
   align-items: flex-start;

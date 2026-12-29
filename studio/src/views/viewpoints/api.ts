@@ -1,7 +1,7 @@
-import { browserCall, CaidUnreachableError, isCaidDown, type CaidCall } from "../../caid/browser.ts";
-import { callOperation, type OperationArgs } from "../../caid/operations.ts";
-import { CAID_DOWN_DETAIL, SAMPLES } from "../../samples.ts";
-import type { ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { browserCall, GraphkitdUnreachableError, isGraphkitdDown, type GraphkitdCall } from "../../graphkitd/browser.ts";
+import { callOperation, type OperationArgs } from "../../graphkitd/operations.ts";
+import { GRAPHKITD_DOWN_DETAIL, SAMPLES } from "../../samples.ts";
+import type { ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import { fixtureBundle } from "./fixture.ts";
 import type { CatalogEntry, Domain, GraphEdge, GraphNode, Viewpoint, ViewpointBundle } from "./types.ts";
 
@@ -14,8 +14,8 @@ const text = (v: unknown, fallback = ""): string => (typeof v === "string" ? v :
 /** The viewpoint document `PUT /viewpoints/{id}` takes (packages/core/api/ops/viewpoints.ts). */
 export type ViewpointDocument = OperationArgs<"viewpoints.save">["viewpoint"];
 
-/** A caid viewpoint document (03 · Viewpoint definition) in the view's shape. */
-export function fromCaid(raw: unknown): Viewpoint {
+/** A graphkitd viewpoint document (03 · Viewpoint definition) in the view's shape. */
+export function fromGraphkitd(raw: unknown): Viewpoint {
   const doc = rec(raw);
   const scope = rec(doc.scope);
   const where = rec(scope.where);
@@ -45,7 +45,7 @@ export function fromCaid(raw: unknown): Viewpoint {
 }
 
 /** The view's viewpoint as the body of `PUT /viewpoints/{id}`. */
-export function toCaid(vp: Viewpoint): ViewpointDocument {
+export function toGraphkitd(vp: Viewpoint): ViewpointDocument {
   const match = /^(\w+)\s*:\s*(.+)$/.exec(vp.where.trim());
   const where = match ? { [match[1]!]: match[2]!.trim() } : vp.where.trim() ? { text: vp.where.trim() } : {};
   return {
@@ -61,7 +61,7 @@ export function toCaid(vp: Viewpoint): ViewpointDocument {
 }
 
 /** Build the bundle from `GET /model`, `GET /viewpoints` and a run of each viewpoint. */
-export async function liveBundle(run: CaidCall): Promise<ViewpointBundle> {
+export async function liveBundle(run: GraphkitdCall): Promise<ViewpointBundle> {
   const model = rec(await callOperation(run, "model.get"));
   const types = arr(model.types).map(rec);
   const domains: Domain[] = arr(model.domains).map(rec).map((d) => ({
@@ -74,7 +74,7 @@ export async function liveBundle(run: CaidCall): Promise<ViewpointBundle> {
   const catalog: CatalogEntry[] = arr(model.relations).map(rec).flatMap((r) =>
     strs(r.from).flatMap((from) => strs(r.to).map((to) => ({ from: labelOf.get(from) ?? from, to: labelOf.get(to) ?? to, relation: text(r.type), term: text(r.vocabulary) }))),
   );
-  const viewpoints = arr(rec(await callOperation(run, "viewpoints.list")).viewpoints).map(fromCaid);
+  const viewpoints = arr(rec(await callOperation(run, "viewpoints.list")).viewpoints).map(fromGraphkitd);
   const nodes = new Map<string, GraphNode>();
   const edges = new Map<string, GraphEdge>();
   const hierarchy = new Set(domains.map((d) => d.hierarchy).filter((h) => h !== ""));
@@ -108,19 +108,19 @@ export async function liveBundle(run: CaidCall): Promise<ViewpointBundle> {
   return { domains, nodes: [...nodes.values()], edges: [...edges.values()], catalog, measurePresets: [], viewpoints, live: true };
 }
 
-/** The sample bundle in the preview; without samples (samples.ts), the "caid is not running" error. */
+/** The sample bundle in the preview; without samples (samples.ts), the "graphkitd is not running" error. */
 function sampleBundle(): ViewpointBundle {
   if (SAMPLES) return structuredClone(fixtureBundle);
-  throw new CaidUnreachableError(CAID_DOWN_DETAIL);
+  throw new GraphkitdUnreachableError(GRAPHKITD_DOWN_DETAIL);
 }
 
-/** Live when caid answers; the fixture when the view is offline or caid is down. */
-export async function loadViewpointBundle(connection: ConnectionMode = "offline", call?: CaidCall): Promise<ViewpointBundle> {
+/** Live when graphkitd answers; the fixture when the view is offline or graphkitd is down. */
+export async function loadViewpointBundle(connection: ConnectionMode = "offline", call?: GraphkitdCall): Promise<ViewpointBundle> {
   if (connection === "offline") return sampleBundle();
   try {
     return await liveBundle(call ?? browserCall);
   } catch (error) {
-    if (connection === "probe" && isCaidDown(error)) return sampleBundle();
+    if (connection === "probe" && isGraphkitdDown(error)) return sampleBundle();
     throw error;
   }
 }

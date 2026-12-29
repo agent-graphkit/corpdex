@@ -1,24 +1,24 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  CAID_ORIGIN,
-  CaidError,
-  CaidTimeoutError,
-  CaidUnreachableError,
+  GRAPHKITD_ORIGIN,
+  GraphkitdError,
+  GraphkitdTimeoutError,
+  GraphkitdUnreachableError,
   browserCall,
-  installCaidBridge,
-  isCaidDown,
+  installGraphkitdBridge,
+  isGraphkitdDown,
   openStudioView,
-  resetCaidBridge,
+  resetGraphkitdBridge,
   showProblems,
 } from "./browser.ts";
 import { isOpenView, isShowProblems } from "./protocol.ts";
 
 afterEach(() => {
-  resetCaidBridge();
+  resetGraphkitdBridge();
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  delete (globalThis as { __CAI_CAID__?: string }).__CAI_CAID__;
-  delete (globalThis as { __CAI_TOKEN__?: string }).__CAI_TOKEN__;
+  delete (globalThis as { __CORPDEX_GRAPHKITD__?: string }).__CORPDEX_GRAPHKITD__;
+  delete (globalThis as { __CORPDEX_TOKEN__?: string }).__CORPDEX_TOKEN__;
 });
 
 describe("browserCall", () => {
@@ -31,13 +31,13 @@ describe("browserCall", () => {
     vi.stubGlobal("fetch", fetchMock);
     await expect(browserCall("GET", "/workspace")).resolves.toEqual({ name: "preview" });
     expect(fetchMock).toHaveBeenCalledWith(
-      `${CAID_ORIGIN}/workspace`,
+      `${GRAPHKITD_ORIGIN}/workspace`,
       expect.objectContaining({ method: "GET" }),
     );
   });
 
-  it("wraps direct fetch network TypeError into CaidUnreachableError and does not treat raw TypeErrors as down", async () => {
-    expect(isCaidDown(new TypeError("Cannot read properties of null"))).toBe(false);
+  it("wraps direct fetch network TypeError into GraphkitdUnreachableError and does not treat raw TypeErrors as down", async () => {
+    expect(isGraphkitdDown(new TypeError("Cannot read properties of null"))).toBe(false);
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     }));
@@ -45,20 +45,20 @@ describe("browserCall", () => {
       () => undefined,
       (caught: unknown) => caught,
     );
-    expect(error).toBeInstanceOf(CaidUnreachableError);
-    expect(isCaidDown(error)).toBe(true);
+    expect(error).toBeInstanceOf(GraphkitdUnreachableError);
+    expect(isGraphkitdDown(error)).toBe(true);
   });
 
   it("uses the host bridge and skips the preview origin", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    (globalThis as { __CAI_CAID__?: string }).__CAI_CAID__ = "http://127.0.0.1:1";
-    installCaidBridge({
+    (globalThis as { __CORPDEX_GRAPHKITD__?: string }).__CORPDEX_GRAPHKITD__ = "http://127.0.0.1:1";
+    installGraphkitdBridge({
       postMessage(message) {
         const call = message as { id: number; path: string };
         window.dispatchEvent(
           new MessageEvent("message", {
-            data: { type: "cai-result", id: call.id, kind: "ok", down: false, status: 200, body: { path: call.path } },
+            data: { type: "corpdex-result", id: call.id, kind: "ok", down: false, status: 200, body: { path: call.path } },
           }),
         );
       },
@@ -70,27 +70,27 @@ describe("browserCall", () => {
   it("posts a view filter only when one is given, and a Problems request", () => {
     const postMessage = vi.fn();
     expect(openStudioView("health")).toBe(false);
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     expect(openStudioView("completeness")).toBe(true);
     expect(openStudioView("completeness", "systems")).toBe(true);
     expect(showProblems("orphan-nodes")).toBe(true);
     expect(postMessage.mock.calls.map(([message]) => message)).toEqual([
-      { type: "cai-open-view", view: "completeness" },
-      { type: "cai-open-view", view: "completeness", filter: "systems" },
-      { type: "cai-show-problems", check: "orphan-nodes" },
+      { type: "corpdex-open-view", view: "completeness" },
+      { type: "corpdex-open-view", view: "completeness", filter: "systems" },
+      { type: "corpdex-show-problems", check: "orphan-nodes" },
     ]);
-    expect(isOpenView({ type: "cai-open-view", view: "completeness", filter: "" })).toBe(false);
-    expect(isOpenView({ type: "cai-open-view", view: "viewpoints", filter: "x" })).toBe(true);
-    expect(isShowProblems({ type: "cai-show-problems", check: "" })).toBe(false);
+    expect(isOpenView({ type: "corpdex-open-view", view: "completeness", filter: "" })).toBe(false);
+    expect(isOpenView({ type: "corpdex-open-view", view: "viewpoints", filter: "x" })).toBe(true);
+    expect(isShowProblems({ type: "corpdex-show-problems", check: "" })).toBe(false);
   });
 
-  it("treats a host unreachable/no_session reply as CaidUnreachableError", async () => {
-    installCaidBridge({
+  it("treats a host unreachable/no_session reply as GraphkitdUnreachableError", async () => {
+    installGraphkitdBridge({
       postMessage(message) {
         const call = message as { id: number };
         window.dispatchEvent(
           new MessageEvent("message", {
-            data: { type: "cai-result", id: call.id, kind: "unreachable", down: true, status: 0, body: {} },
+            data: { type: "corpdex-result", id: call.id, kind: "unreachable", down: true, status: 0, body: {} },
           }),
         );
       },
@@ -99,24 +99,24 @@ describe("browserCall", () => {
       () => undefined,
       (caught: unknown) => caught,
     );
-    expect(error).toBeInstanceOf(CaidUnreachableError);
-    expect(isCaidDown(error)).toBe(true);
+    expect(error).toBeInstanceOf(GraphkitdUnreachableError);
+    expect(isGraphkitdDown(error)).toBe(true);
   });
 
-  it("treats a host timeout reply as CaidTimeoutError and NOT caid down", async () => {
-    installCaidBridge({
+  it("treats a host timeout reply as GraphkitdTimeoutError and NOT graphkitd down", async () => {
+    installGraphkitdBridge({
       postMessage(message) {
         const call = message as { id: number };
         window.dispatchEvent(
           new MessageEvent("message", {
             data: {
-              type: "cai-result",
+              type: "corpdex-result",
               id: call.id,
               kind: "timeout",
               down: false,
               status: 0,
               body: {},
-              message: "caid did not respond to GET /review within 15s.",
+              message: "graphkitd did not respond to GET /review within 15s.",
               elapsedMs: 15_001,
             },
           }),
@@ -127,14 +127,14 @@ describe("browserCall", () => {
       () => undefined,
       (caught: unknown) => caught,
     );
-    expect(error).toBeInstanceOf(CaidTimeoutError);
-    expect(isCaidDown(error)).toBe(false);
-    expect((error as CaidTimeoutError).elapsedMs).toBe(15_001);
+    expect(error).toBeInstanceOf(GraphkitdTimeoutError);
+    expect(isGraphkitdDown(error)).toBe(false);
+    expect((error as GraphkitdTimeoutError).elapsedMs).toBe(15_001);
   });
 
-  it("throws CaidTimeoutError when the bridge itself times out", async () => {
+  it("throws GraphkitdTimeoutError when the bridge itself times out", async () => {
     vi.useFakeTimers();
-    installCaidBridge({ postMessage: vi.fn() });
+    installGraphkitdBridge({ postMessage: vi.fn() });
     const promise = browserCall("GET", "/review");
     const caught = promise.then(
       () => undefined,
@@ -142,18 +142,18 @@ describe("browserCall", () => {
     );
     await vi.advanceTimersByTimeAsync(20_001);
     const error = await caught;
-    expect(error).toBeInstanceOf(CaidTimeoutError);
-    expect(isCaidDown(error)).toBe(false);
+    expect(error).toBeInstanceOf(GraphkitdTimeoutError);
+    expect(isGraphkitdDown(error)).toBe(false);
   });
 
-  it("keeps an HTTP error when caid answers", async () => {
-    installCaidBridge({
+  it("keeps an HTTP error when graphkitd answers", async () => {
+    installGraphkitdBridge({
       postMessage(message) {
         const call = message as { id: number };
         window.dispatchEvent(
           new MessageEvent("message", {
             data: {
-              type: "cai-result",
+              type: "corpdex-result",
               id: call.id,
               kind: "http_error",
               down: false,
@@ -168,8 +168,8 @@ describe("browserCall", () => {
       () => undefined,
       (caught: unknown) => caught,
     );
-    expect(error).toBeInstanceOf(CaidError);
-    expect(isCaidDown(error)).toBe(false);
-    expect((error as CaidError).status).toBe(401);
+    expect(error).toBeInstanceOf(GraphkitdError);
+    expect(isGraphkitdDown(error)).toBe(false);
+    expect((error as GraphkitdError).status).toBe(401);
   });
 });

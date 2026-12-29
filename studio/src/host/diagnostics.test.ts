@@ -7,10 +7,10 @@ import { readSession } from "./diagnostics.ts";
 vi.mock("vscode", () => ({}));
 
 describe("readSession", () => {
-  it("does not take a session file with pid 0 for a running caid", () => {
-    const dir = mkdtempSync(join(tmpdir(), "cai-session-"));
+  it("does not take a session file with pid 0 for a running graphkitd", () => {
+    const dir = mkdtempSync(join(tmpdir(), "corpdex-session-"));
     mkdirSync(join(dir, ".state"));
-    writeFileSync(join(dir, ".state", "caid.json"), JSON.stringify({ pid: 0, port: 4000, token: "t" }));
+    writeFileSync(join(dir, ".state", "graphkitd.json"), JSON.stringify({ pid: 0, port: 4000, token: "t" }));
     expect(readSession(dir)).toBeUndefined();
     rmSync(dir, { recursive: true, force: true });
   });

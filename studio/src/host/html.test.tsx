@@ -12,13 +12,13 @@ describe("webview html", () => {
       cspSource: "vscode-webview:",
       accent: "#336699",
     });
-    expect(html).toContain("cai-shell");
+    expect(html).toContain("corpdex-shell");
     expect(html).toContain('<section class="health">Workspace score</section>');
     expect(html).not.toContain("opens in this tab");
     expect(html).toContain("Health &lt;overview&gt;");
-    expect(html).toContain("--cai-highlight:#336699");
-    expect(html).toContain("--cai-accent-bg:#336699");
-    expect(html).toContain("--cai-accent-fg:#ffffff");
+    expect(html).toContain("--corpdex-highlight:#336699");
+    expect(html).toContain("--corpdex-accent-bg:#336699");
+    expect(html).toContain("--corpdex-accent-fg:#ffffff");
     expect(html).toContain('<script type="module" src="vscode-webview://out/webview/webview.js"></script>');
     expect(html).not.toContain("5190");
     expect(html).not.toContain("connect-src");
@@ -47,10 +47,10 @@ describe("webview html", () => {
       cspSource: "vscode-webview:",
       initialState: { workspace: { name: "a</script>b", path: "/p" } },
     });
-    expect(html).toContain('class="cai-shell cai-shell--sidebar"');
-    expect(html).not.toContain("--cai-highlight:");
-    expect(html).not.toContain("--cai-accent-bg:");
-    expect(html).toContain('id="cai-initial-state" type="application/json"');
+    expect(html).toContain('class="corpdex-shell corpdex-shell--sidebar"');
+    expect(html).not.toContain("--corpdex-highlight:");
+    expect(html).not.toContain("--corpdex-accent-bg:");
+    expect(html).toContain('id="corpdex-initial-state" type="application/json"');
     expect(html).toContain("a\\u003c/script>b");
   });
 

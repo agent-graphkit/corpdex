@@ -60,7 +60,7 @@
 }
 
 .graph-canvas-wrap:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: -2px;
 }
 
@@ -125,12 +125,12 @@
 }
 
 .graph-camera-button:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
 .graph-camera-button[aria-pressed="true"] {
-  color: var(--cai-highlight-foreground, var(--vscode-button-foreground));
-  background: var(--cai-highlight, var(--vscode-button-background));
+  color: var(--corpdex-highlight-foreground, var(--vscode-button-foreground));
+  background: var(--corpdex-highlight, var(--vscode-button-background));
 }
 
 .graph-footer {
@@ -171,5 +171,5 @@
 
 .graph-scope-depth input {
   width: 80px;
-  accent-color: var(--cai-highlight, var(--vscode-focusBorder));
+  accent-color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }

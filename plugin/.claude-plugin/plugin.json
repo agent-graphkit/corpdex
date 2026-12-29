@@ -1,7 +1,7 @@
 {
-  "name": "cai",
-  "displayName": "CAI",
-  "description": "Use your CAI knowledge graph from Claude Code: the agent skill and the cai-mcp server.",
+  "name": "corpdex",
+  "displayName": "Corpdex",
+  "description": "Use your Corpdex knowledge graph from Claude Code: the agent skill and the corpdex-mcp server.",
   "author": {
     "name": "benvdbergh",
     "url": "https://github.com/benvdbergh"
@@ -17,8 +17,8 @@
   "userConfig": {
     "workspace": {
       "type": "directory",
-      "title": "CAI workspace",
-      "description": "The workspace folder. Leave it empty to use CAI_WORKSPACE or the folder that Claude Code opens.",
+      "title": "Corpdex workspace",
+      "description": "The workspace folder. Leave it empty to use GRAPHKIT_WORKSPACE or the folder that Claude Code opens.",
       "default": ""
     },
     "profile": {
@@ -29,14 +29,14 @@
     }
   },
   "mcpServers": {
-    "cai": {
+    "corpdex": {
       "command": "node",
       "args": [
-        "${CLAUDE_PLUGIN_ROOT}/scripts/cai-mcp.mjs"
+        "${CLAUDE_PLUGIN_ROOT}/scripts/corpdex-mcp.mjs"
       ],
       "env": {
-        "CAI_PLUGIN_WORKSPACE": "${user_config.workspace}",
-        "CAI_PLUGIN_PROFILE": "${user_config.profile}"
+        "CORPDEX_PLUGIN_WORKSPACE": "${user_config.workspace}",
+        "CORPDEX_PLUGIN_PROFILE": "${user_config.profile}"
       }
     }
   }

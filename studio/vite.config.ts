@@ -33,7 +33,7 @@ function extensionHost(): Plugin {
     name: "extension-host",
     closeBundle() {
       const outDir = resolve(studioDir, "out");
-      cpSync(resolve(repoDir, "apps/cai/methods/domains"), resolve(outDir, "methods/domains"), {
+      cpSync(resolve(repoDir, "apps/corpdex/methods/domains"), resolve(outDir, "methods/domains"), {
         recursive: true,
       });
       const script = resolve(outDir, "extension.js");
@@ -54,7 +54,7 @@ function extensionHost(): Plugin {
 }
 
 /** The extension ships no sample data (src/samples.ts). The preview and the tests keep it. */
-const NO_SAMPLES = { __CAI_SAMPLES__: "false" };
+const NO_SAMPLES = { __CORPDEX_SAMPLES__: "false" };
 
 /**
  * Fail the extension build when a fixture's sample data reaches a chunk (S-1 in the C4 review).
@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => {
       plugins: [react(), noSamples()],
       define: NO_SAMPLES,
       // The ELK.js layout worker is inlined as a blob (`?worker&inline`, D55); the policy allows only `worker-src blob:`.
-      worker: { format: "iife", rolldownOptions: { output: { name: "caiLayoutWorker" } } },
+      worker: { format: "iife", rolldownOptions: { output: { name: "corpdexLayoutWorker" } } },
       build: {
         outDir: "out/webview",
         emptyOutDir: true,
@@ -148,7 +148,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
-    define: { __CAI_SAMPLES__: "true" },
+    define: { __CORPDEX_SAMPLES__: "true" },
     server: {
       host: "127.0.0.1",
       port: 5190,

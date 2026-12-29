@@ -7,7 +7,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
-  caidUnreachableContent,
+  graphkitdUnreachableContent,
   emptyViewContent,
   invalidModelContent,
   longRunningContent,
@@ -51,33 +51,33 @@ describe("shared states", () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the unreachable caid copy", () => {
+  it("shows the unreachable graphkitd copy", () => {
     // covers: AC-047.3
-    const content = caidUnreachableContent();
+    const content = graphkitdUnreachableContent();
     expect(content).toEqual({
-      title: "caid is unreachable",
-      detail: "The Studio cannot reach caid on this computer. Start caid, then try again.",
+      title: "graphkitd is unreachable",
+      detail: "The Studio cannot reach graphkitd on this computer. Start graphkitd, then try again.",
     });
 
     render(<ErrorState title={content.title} detail={content.detail} />);
 
-    expect(screen.getByRole("heading", { name: "caid is unreachable" }).textContent).toBe("caid is unreachable");
+    expect(screen.getByRole("heading", { name: "graphkitd is unreachable" }).textContent).toBe("graphkitd is unreachable");
     expect(screen.getByText(content.detail).textContent).toBe(content.detail);
   });
 
-  it("quotes the first model error when caid refuses to start", () => {
+  it("quotes the first model error when graphkitd refuses to start", () => {
     // covers: AC-047.4
     const finding = "The domain root overlaps another domain.";
     const content = invalidModelContent(finding);
     expect(content).toEqual({
-      title: "caid refused to start",
+      title: "graphkitd refused to start",
       detail: `The model is invalid. ${finding}`,
     });
 
     render(<ErrorState title={content.title} detail={content.detail} />);
 
-    expect(screen.getByRole("heading", { name: "caid refused to start" }).textContent).toBe(
-      "caid refused to start",
+    expect(screen.getByRole("heading", { name: "graphkitd refused to start" }).textContent).toBe(
+      "graphkitd refused to start",
     );
     expect(screen.getByText(content.detail).textContent).toBe(content.detail);
     expect(screen.queryByRole("button")).toBeNull();
@@ -86,7 +86,7 @@ describe("shared states", () => {
   it("runs Try again once", () => {
     // covers: AC-047.5
     const onRetry = vi.fn();
-    const content = caidUnreachableContent();
+    const content = graphkitdUnreachableContent();
     render(<ErrorState title={content.title} detail={content.detail} onRetry={onRetry} />);
 
     screen.getByRole("button", { name: buttonName(retryLabel(), content.title) }).click();
@@ -121,7 +121,7 @@ describe("shared states", () => {
     expect(emptyButton.textContent).toBe(action);
     unmount();
 
-    const error = caidUnreachableContent();
+    const error = graphkitdUnreachableContent();
     render(<ErrorState title={error.title} detail={error.detail} onRetry={() => {}} />);
     const retry = screen.getByRole("button");
     expect(retryLabel()).toBe("Try again");
@@ -140,11 +140,11 @@ describe("shared states", () => {
     expect(button.tagName).toBe("BUTTON");
     expect(button.getAttribute("type")).toBe("button");
     expect(button.getAttribute("tabindex")).toBeNull();
-    expect(button.className).toContain("cai-state-action");
-    expect(themeCss).toContain(".cai-state-action:focus");
-    expect(themeCss).toContain(".cai-state-action:focus-visible");
-    expect(themeCss).toContain("outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder))");
-    expect(themeCss).toContain("border: 1px solid var(--cai-highlight, var(--vscode-focusBorder))");
+    expect(button.className).toContain("corpdex-state-action");
+    expect(themeCss).toContain(".corpdex-state-action:focus");
+    expect(themeCss).toContain(".corpdex-state-action:focus-visible");
+    expect(themeCss).toContain("outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder))");
+    expect(themeCss).toContain("border: 1px solid var(--corpdex-highlight, var(--vscode-focusBorder))");
     expect(themeCss).not.toMatch(/outline\s*:\s*none/);
     expect(themeCss).not.toMatch(/outline\s*:\s*0(\s|;|$)/);
   });
@@ -161,8 +161,8 @@ describe("shared states", () => {
     );
     const error = render(
       <ErrorState
-        title="caid is unreachable"
-        detail="The Studio cannot reach caid on this computer. Start caid, then try again."
+        title="graphkitd is unreachable"
+        detail="The Studio cannot reach graphkitd on this computer. Start graphkitd, then try again."
         onRetry={() => {}}
       />,
     );
@@ -194,7 +194,7 @@ describe("shared states", () => {
   it("tells the user to fix a model when the finding is blank", () => {
     // covers: AC-047.11
     expect(invalidModelContent("   ")).toEqual({
-      title: "caid refused to start",
+      title: "graphkitd refused to start",
       detail: "The model is invalid. Fix the model, then try again.",
     });
   });

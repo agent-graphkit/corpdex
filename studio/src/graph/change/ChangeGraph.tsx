@@ -46,8 +46,8 @@ export function ChangeGraph({ change, onOpen, onPick, layoutService }: ChangeGra
   }
 
   return (
-    <figure className="cai-change-graph cai-graph" aria-label={`Change: ${describeChange(change)}`}>
-      <div className="cai-change-graph-drawing" style={{ height: drawingHeight(change, layout) }}>
+    <figure className="corpdex-change-graph corpdex-graph" aria-label={`Change: ${describeChange(change)}`}>
+      <div className="corpdex-change-graph-drawing" style={{ height: drawingHeight(change, layout) }}>
         <GraphCanvas
           nodes={nodes}
           edges={change.edges}
@@ -61,20 +61,20 @@ export function ChangeGraph({ change, onOpen, onPick, layoutService }: ChangeGra
         />
       </div>
       {change.edges.length > 0 ? (
-        <ul className="cai-change-edges" aria-label={CHANGE_EDGES_LABEL}>
+        <ul className="corpdex-change-edges" aria-label={CHANGE_EDGES_LABEL}>
           {change.edges.map((edge) => {
             const from = byId.get(edge.from);
             const to = byId.get(edge.to);
             return (
-              <li key={edge.id} className="cai-change-edge">
-                <span className="cai-change-edge-from">{from?.title ?? edge.from}</span>
+              <li key={edge.id} className="corpdex-change-edge">
+                <span className="corpdex-change-edge-from">{from?.title ?? edge.from}</span>
                 <EdgeCard
                   edge={edge}
                   other={to}
                   onActivate={to?.pick !== undefined ? () => choose(to) : undefined}
                   pressed={to?.pick !== undefined ? to.chosen === true : undefined}
                 />
-                {edge.note ? <span className="cai-graph-badge">{edge.note}</span> : null}
+                {edge.note ? <span className="corpdex-graph-badge">{edge.note}</span> : null}
               </li>
             );
           })}

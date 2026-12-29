@@ -69,7 +69,7 @@ function ProblemRow({
   onApply: () => void;
 }) {
   return (
-    <li className="cai-row">
+    <li className="corpdex-row">
       <div className="fm-problem">
         <Pill tone={problem.level === "error" ? "fail" : "warn"}>{problem.level}</Pill>
         <span className="fm-problem-copy">
@@ -82,11 +82,11 @@ function ProblemRow({
         </span>
         <Toolbar>
           {problem.fixLabel ? (
-            <button type="button" className="cai-button" aria-expanded={openFix} onClick={onToggleFix}>
+            <button type="button" className="corpdex-button" aria-expanded={openFix} onClick={onToggleFix}>
               {problem.fixLabel}
             </button>
           ) : null}
-          <button type="button" className="cai-button" aria-expanded={openNote} onClick={onToggleNote}>
+          <button type="button" className="corpdex-button" aria-expanded={openNote} onClick={onToggleNote}>
             Open the note
           </button>
         </Toolbar>
@@ -94,7 +94,7 @@ function ProblemRow({
       {openFix && problem.diff ? (
         <div className="fm-panel">
           <DiffBlock lines={problem.diff.map((line) => `${line.sign} ${line.text}`)} />
-          <button type="button" className="cai-button-primary" onClick={onApply}>
+          <button type="button" className="corpdex-button-primary" onClick={onApply}>
             Apply fix
           </button>
         </div>
@@ -104,11 +104,11 @@ function ProblemRow({
   );
 }
 
-const loadSample: () => Promise<FrontMatterReport> = SAMPLES ? loadFixture : () => Promise.reject(new Error("caid has no front matter route yet."));
+const loadSample: () => Promise<FrontMatterReport> = SAMPLES ? loadFixture : () => Promise.reject(new Error("graphkitd has no front matter route yet."));
 
 export function View(props: ViewProps) {
   if (props.load === undefined && !SAMPLES) {
-    return <EmptyState title="No front matter report yet" detail="caid has no front matter route yet, so this view has nothing live to show." />;
+    return <EmptyState title="No front matter report yet" detail="graphkitd has no front matter route yet, so this view has nothing live to show." />;
   }
   return <ReportView {...props} />;
 }
@@ -181,11 +181,11 @@ function ReportView({ load: given }: ViewProps) {
       <div className="fm-cards">
         <section aria-label="Tier 1, entity notes">
           <Card>
-            <p className="cai-muted">Tier 1, entity notes</p>
+            <p className="corpdex-muted">Tier 1, entity notes</p>
             <p className="fm-figure">
               {tier1Valid} of {tier1Notes} valid
             </p>
-            <p className="cai-muted">
+            <p className="corpdex-muted">
               <Pill tone={overall}>{overall}</Pill>
               {": "}
               {percentLabel(tier1Valid, tier1Notes)} (warn below 95%, fail below 85%)
@@ -195,14 +195,14 @@ function ReportView({ load: given }: ViewProps) {
         </section>
         <section aria-label="Tier 0, no usable front matter">
           <Card>
-            <p className="cai-muted">Tier 0, no usable front matter</p>
+            <p className="corpdex-muted">Tier 0, no usable front matter</p>
             <p className="fm-figure">{report.tier0Count} notes</p>
-            <p className="cai-muted">Indexed as plain text and queued as unclassified. Never an error.</p>
+            <p className="corpdex-muted">Indexed as plain text and queued as unclassified. Never an error.</p>
           </Card>
         </section>
         <section aria-label="Enforced folders">
           <Card>
-            <p className="cai-muted">Enforced folders</p>
+            <p className="corpdex-muted">Enforced folders</p>
             {report.enforcedFolders.length > 0 ? (
               <>
                 {report.enforcedFolders.map((folder) => (
@@ -210,16 +210,16 @@ function ReportView({ load: given }: ViewProps) {
                     <Id>{folder}</Id>
                   </p>
                 ))}
-                <p className="cai-muted">Tier 1 errors block only here. Elsewhere they warn.</p>
+                <p className="corpdex-muted">Tier 1 errors block only here. Elsewhere they warn.</p>
               </>
             ) : (
-              <p className="cai-muted">No folder is enforced. Errors only warn.</p>
+              <p className="corpdex-muted">No folder is enforced. Errors only warn.</p>
             )}
           </Card>
         </section>
       </div>
       <h2>By node type</h2>
-      <table className="fm-table cai-list">
+      <table className="fm-table corpdex-list">
         <thead>
           <tr>
             <th scope="col">Type</th>
@@ -233,7 +233,7 @@ function ReportView({ load: given }: ViewProps) {
           {report.types.map((type) => {
             const band = bandOf(type.valid, type.notes);
             return (
-              <tr className="cai-row" key={type.type}>
+              <tr className="corpdex-row" key={type.type}>
                 <th scope="row">{type.type}</th>
                 <td><Id>{type.prefix}</Id></td>
                 <td><Id>{type.notes}</Id></td>
@@ -252,7 +252,7 @@ function ReportView({ load: given }: ViewProps) {
       {report.problems.length === 0 ? (
         <p role="status">No front matter problems left.</p>
       ) : (
-        <ul className="fm-problems cai-list">
+        <ul className="fm-problems corpdex-list">
           {report.problems.map((problem) => (
             <ProblemRow
               key={problem.id}

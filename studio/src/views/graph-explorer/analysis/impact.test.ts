@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ExplorerGraph, ExplorerNode } from "../graph.ts";
 import { FIXTURE, GATEWAY_ID } from "../fixture.ts";
 import { explorerReducer, initialExplorerState, type ExplorerAction, type ExplorerState } from "../state.ts";
-import { caidImpact, impactHighlight, NONE_AFFECTED, readImpactHits, requestImpact, sampleImpact, type ImpactSource } from "./impact.ts";
+import { graphkitdImpact, impactHighlight, NONE_AFFECTED, readImpactHits, requestImpact, sampleImpact, type ImpactSource } from "./impact.ts";
 
 const BODY = {
   rows: [
@@ -34,9 +34,9 @@ async function run(source: ImpactSource, node = LEDGER, graph = SMALL): Promise<
 }
 
 describe("Impact (FEAT-056)", () => {
-  it("asks caid's impact query for dependents, target elements included", async () => {
+  it("asks graphkitd's impact query for dependents, target elements included", async () => {
     const call = vi.fn(async () => BODY);
-    const hits = await caidImpact(call)(LEDGER.id);
+    const hits = await graphkitdImpact(call)(LEDGER.id);
     expect(call).toHaveBeenCalledWith("POST", "/graph/query", {
       name: "impact",
       params: { node_id: LEDGER.id, direction: "dependents", include_target: true },
@@ -45,7 +45,7 @@ describe("Impact (FEAT-056)", () => {
     expect(readImpactHits({})).toEqual([]);
   });
 
-  it("AC-056.4: highlights and counts the nodes caid returns", async () => {
+  it("AC-056.4: highlights and counts the nodes graphkitd returns", async () => {
     const state = await run(async () => readImpactHits(BODY));
     expect(state.highlight?.kind).toBe("impact");
     expect(state.highlight?.anchor).toBe(LEDGER.id);
@@ -62,15 +62,15 @@ describe("Impact (FEAT-056)", () => {
     expect(state.analysis.message?.text).toBe(NONE_AFFECTED("Ledger Service"));
   });
 
-  it("says why when caid's query fails, and highlights nothing", async () => {
+  it("says why when graphkitd's query fails, and highlights nothing", async () => {
     const state = await run(async () => {
-      throw new Error("caid is down");
+      throw new Error("graphkitd is down");
     });
     expect(state.highlight).toBeNull();
-    expect(state.analysis.message?.text).toBe("The impact query failed. caid is down");
+    expect(state.analysis.message?.text).toBe("The impact query failed. graphkitd is down");
   });
 
-  it("walks the sample graph by caid's default rules", async () => {
+  it("walks the sample graph by graphkitd's default rules", async () => {
     const gateway = FIXTURE.nodes.find((node) => node.id === GATEWAY_ID)!;
     const hits = await sampleImpact(FIXTURE)(GATEWAY_ID);
     expect(hits.length).toBeGreaterThan(0);

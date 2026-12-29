@@ -23,6 +23,6 @@ export interface ExplorerSlotProps {
   dispatch: ExplorerDispatch;
   /** The live as-of re-read (FEAT-052), idle on sample data and for today. */
   asOfRead?: AsOfRead;
-  /** Where impact comes from (FEAT-056). Without one, impact asks caid. */
+  /** Where impact comes from (FEAT-056). Without one, impact asks graphkitd. */
   impact?: ImpactSource;
 }

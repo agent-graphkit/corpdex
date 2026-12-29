@@ -1,6 +1,6 @@
 /**
  * The view model of every graph drawing and list (FEAT-062): one node shape and one edge shape,
- * mapped from caid's reads. The explorer graph, `GET /node/{id}`, the review queue's node
+ * mapped from graphkitd's reads. The explorer graph, `GET /node/{id}`, the review queue's node
  * references, `domain-tree` and a viewpoint run all name their columns the same way, so one
  * mapper reads each of them. Labels and titles come from `GET /model`.
  */
@@ -15,7 +15,7 @@ export type ChangeTone = "added" | "changed" | "removed" | "unchanged";
 
 export interface NodeView {
   id: string;
-  /** The title, or the ID when caid names none (02 principle 6). */
+  /** The title, or the ID when graphkitd names none (02 principle 6). */
   title: string;
   /** False when `title` is the ID fallback. */
   named: boolean;

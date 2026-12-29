@@ -1,11 +1,11 @@
-// The extension host calls caid. The webview does not read the session token.
-import type { CaidMethod, CaidResultKind } from "../caid/protocol.ts";
-import type { ConnectedCaid } from "./live-workspace.ts";
+// The extension host calls graphkitd. The webview does not read the session token.
+import type { GraphkitdMethod, GraphkitdResultKind } from "../graphkitd/protocol.ts";
+import type { ConnectedGraphkitd } from "./live-workspace.ts";
 
 const CALL_MS = 15_000;
 
-export interface CaidForward {
-  kind: CaidResultKind;
+export interface GraphkitdForward {
+  kind: GraphkitdResultKind;
   down: boolean;
   status: number;
   body: unknown;
@@ -19,20 +19,20 @@ function isTimeoutError(error: unknown): boolean {
   return name === "TimeoutError" || name === "AbortError";
 }
 
-/** Forward one view call to the connected caid. */
-export async function forwardCaidCall(
-  session: ConnectedCaid | undefined,
-  method: CaidMethod,
+/** Forward one view call to the connected graphkitd. */
+export async function forwardGraphkitdCall(
+  session: ConnectedGraphkitd | undefined,
+  method: GraphkitdMethod,
   path: string,
   body: unknown,
-): Promise<CaidForward> {
+): Promise<GraphkitdForward> {
   if (!safePath(path)) {
     return {
       kind: "blocked_path",
       down: false,
       status: 0,
       body: {},
-      message: "The requested caid path is not allowed.",
+      message: "The requested graphkitd path is not allowed.",
     };
   }
   if (!session) {
@@ -41,7 +41,7 @@ export async function forwardCaidCall(
       down: true,
       status: 0,
       body: {},
-      message: "No running caid session was found.",
+      message: "No running graphkitd session was found.",
     };
   }
   const startedAt = Date.now();
@@ -51,7 +51,7 @@ export async function forwardCaidCall(
       headers: {
         accept: "application/json",
         authorization: `Bearer ${session.token}`,
-        "cai-api-version": "1",
+        "graphkit-api-version": "1",
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -83,7 +83,7 @@ export async function forwardCaidCall(
         down: false,
         status: 0,
         body: {},
-        message: `caid did not respond to ${method} ${path} within ${Math.round(CALL_MS / 1000)}s.`,
+        message: `graphkitd did not respond to ${method} ${path} within ${Math.round(CALL_MS / 1000)}s.`,
         elapsedMs,
       };
     }
@@ -92,13 +92,13 @@ export async function forwardCaidCall(
       down: true,
       status: 0,
       body: {},
-      message: "caid is unreachable.",
+      message: "graphkitd is unreachable.",
       elapsedMs,
     };
   }
 }
 
-/** A view may not reach `/control/*`. Only the host stops caid (FEAT-048). */
+/** A view may not reach `/control/*`. Only the host stops graphkitd (FEAT-048). */
 function safePath(path: string): boolean {
   let decoded: string;
   try {

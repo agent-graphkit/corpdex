@@ -57,10 +57,10 @@ export function emptyViewContent(): { title: string; detail: string } {
   };
 }
 
-export function caidUnreachableContent(): { title: string; detail: string } {
+export function graphkitdUnreachableContent(): { title: string; detail: string } {
   return {
-    title: "caid is unreachable",
-    detail: "The Studio cannot reach caid on this computer. Start caid, then try again.",
+    title: "graphkitd is unreachable",
+    detail: "The Studio cannot reach graphkitd on this computer. Start graphkitd, then try again.",
   };
 }
 
@@ -70,7 +70,7 @@ export function invalidModelContent(finding: string): { title: string; detail: s
     quote.length === 0
       ? "The model is invalid. Fix the model, then try again."
       : `The model is invalid. ${quote}`;
-  return { title: "caid refused to start", detail };
+  return { title: "graphkitd refused to start", detail };
 }
 
 export function longRunningContent(task: string): { label: string } {
@@ -95,7 +95,7 @@ function ActionButton(props: { actionLabel: string; title: string; onClick?: () 
   return (
     <button
       type="button"
-      className="cai-button-primary cai-state-action"
+      className="corpdex-button-primary corpdex-state-action"
       aria-label={buttonName(props.actionLabel, props.title)}
       onClick={() => {
         props.onClick?.();
@@ -108,7 +108,7 @@ function ActionButton(props: { actionLabel: string; title: string; onClick?: () 
 
 function StateFrame(props: { children: ReactNode; titleId?: string; live?: boolean }): ReactElement {
   return (
-    <div className="cai-state">
+    <div className="corpdex-state">
       <section
         aria-labelledby={props.live ? undefined : props.titleId}
         aria-live={props.live ? "polite" : undefined}
@@ -126,7 +126,7 @@ export function EmptyState(props: EmptyStateProps): ReactElement {
   return (
     <StateFrame titleId={titleId}>
       <StateHeading id={titleId} title={props.title} style={titleStyle} />
-      <p className="cai-muted" style={detailStyle}>
+      <p className="corpdex-muted" style={detailStyle}>
         {props.detail}
       </p>
       {action.length > 0 ? (
@@ -141,7 +141,7 @@ export function ErrorState(props: ErrorStateProps): ReactElement {
   return (
     <StateFrame titleId={titleId} live>
       <StateHeading id={titleId} title={props.title} style={errorTitleStyle} />
-      <p className="cai-muted" style={detailStyle}>
+      <p className="corpdex-muted" style={detailStyle}>
         {props.detail}
       </p>
       {props.onRetry ? (
@@ -153,7 +153,7 @@ export function ErrorState(props: ErrorStateProps): ReactElement {
 
 export function LoadingState(props: LoadingStateProps): ReactElement {
   return (
-    <div className="cai-state" role={statusRole()} aria-live="polite" aria-busy="true" style={frameStyle}>
+    <div className="corpdex-state" role={statusRole()} aria-live="polite" aria-busy="true" style={frameStyle}>
       <p style={labelStyle}>{props.label}</p>
     </div>
   );

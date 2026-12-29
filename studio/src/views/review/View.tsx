@@ -2,16 +2,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   browserCall,
-  CaidError,
-  CaidUnreachableError,
-  errorText as caidErrorText,
+  GraphkitdError,
+  GraphkitdUnreachableError,
+  errorText as graphkitdErrorText,
   openVaultNote,
-  type CaidCall,
-} from "../../caid/browser.ts";
+  type GraphkitdCall,
+} from "../../graphkitd/browser.ts";
 import { DetailPanel, EMPTY_LABELS, NodeDetailPanel, readModelLabels, type ChangeNode, type ModelLabels } from "../../graph/index.ts";
 import { Field, Notice, OfflineFixtureNotice } from "../../ui/kit/index.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
-import { useCaidLoad, type ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import { SAMPLES } from "../../samples.ts";
 import { FIXTURE_BATCHES, FIXTURE_DOMAINS, FIXTURE_ITEMS, FIXTURE_RELATIONS, FIXTURE_TYPE_DOMAINS, type ReviewItem, type ReviewKind, type ReviewNodeRef } from "./fixture.ts";
 import { ChangePanel } from "./ChangePanel.tsx";
@@ -105,25 +105,25 @@ export interface ReviewCaller {
 
 export interface ViewProps {
   caller?: ReviewCaller;
-  call?: CaidCall;
+  call?: GraphkitdCall;
   connection?: ConnectionMode;
   trusted?: number;
   onOpenNote?: (target: { id: string; path: string | null }) => void;
 }
 
-/** caid did not answer. The view shows fixture data in probe mode. */
-export class CaidDown extends CaidUnreachableError {
+/** graphkitd did not answer. The view shows fixture data in probe mode. */
+export class GraphkitdDown extends GraphkitdUnreachableError {
   constructor() {
-    super("caid is down");
-    this.name = "CaidDown";
+    super("graphkitd is down");
+    this.name = "GraphkitdDown";
   }
 }
 
-/** caid answered with an error. The view shows the error state. */
-export class CaidHttpError extends Error {
+/** graphkitd answered with an error. The view shows the error state. */
+export class GraphkitdHttpError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "CaidHttpError";
+    this.name = "GraphkitdHttpError";
   }
 }
 
@@ -268,7 +268,7 @@ function reviewErrorText(error: unknown): string {
 
 function parseItems(body: unknown): ReviewItem[] {
   const items = asRecord(body)?.items;
-  if (!Array.isArray(items)) throw new CaidHttpError("The review list has no items array.");
+  if (!Array.isArray(items)) throw new GraphkitdHttpError("The review list has no items array.");
   return items as ReviewItem[];
 }
 
@@ -279,7 +279,7 @@ function parseBatches(body: unknown): ReviewBatch[] {
 
 function parseDomains(body: unknown): string[] {
   const domains = asRecord(body)?.domains;
-  if (!Array.isArray(domains)) throw new CaidError(0, "The model response has no domains array.");
+  if (!Array.isArray(domains)) throw new GraphkitdError(0, "The model response has no domains array.");
   const ids: string[] = [];
   for (const entry of domains) {
     const id = text(asRecord(entry)?.id);
@@ -301,7 +301,7 @@ function parseTypeDomains(body: unknown): Record<string, string> {
   return map;
 }
 
-function makeCaller(run: CaidCall): ReviewCaller {
+function makeCaller(run: GraphkitdCall): ReviewCaller {
   let model: Promise<unknown> | undefined;
   const readModel = () => (model ??= run("GET", "/model"));
   return {
@@ -383,7 +383,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
   const callerRef = useRef(caller);
   callerRef.current = caller;
 
-  const loadReview = useCallback(async (run: CaidCall): Promise<ReviewBundle> => {
+  const loadReview = useCallback(async (run: GraphkitdCall): Promise<ReviewBundle> => {
     const active = callerRef.current ?? makeCaller(run);
     const { items, batches } = active.listQueue ? await active.listQueue() : { items: await active.list(), batches: [] };
     if (items.length === 0) {
@@ -396,11 +396,11 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
       const labels = active.labels ? await active.labels().catch(() => EMPTY_LABELS) : EMPTY_LABELS;
       return { items, batches, domains, typeDomains, relations, labels, modelError: "" };
     } catch (error) {
-      return { items, batches, domains: [], typeDomains: {}, relations: [], labels: EMPTY_LABELS, modelError: `Could not load domains: ${caidErrorText(error)}` };
+      return { items, batches, domains: [], typeDomains: {}, relations: [], labels: EMPTY_LABELS, modelError: `Could not load domains: ${graphkitdErrorText(error)}` };
     }
   }, []);
 
-  const loaded = useCaidLoad<ReviewBundle>({
+  const loaded = useGraphkitdLoad<ReviewBundle>({
     connection,
     call,
     load: loadReview,
@@ -455,7 +455,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
 
   async function commit(id: string, body: DecideBody, fixtureNext: (items: ReviewItem[]) => ReviewItem[], done?: string) {
     if (isFixture) {
-      applyFixture(fixtureNext, "caid is down. The graph was not written.");
+      applyFixture(fixtureNext, "graphkitd is down. The graph was not written.");
       if (selected?.batch && id === selected.id) setSelectedId(`batch:${selected.batch}`);
       return;
     }
@@ -487,12 +487,12 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
     const body = node ? nodeEditBody(item, node) : edgeEditBody(item, edge!);
     const preview = (row: ReviewItem) => (node ? previewNodeItem(row, node) : previewItem(row, edge!));
     if (isFixture) {
-      applyFixture((items) => items.map((row) => (row.id === item.id ? preview(row) : row)), "caid is down. The edit was not stored.");
+      applyFixture((items) => items.map((row) => (row.id === item.id ? preview(row) : row)), "graphkitd is down. The edit was not stored.");
       stopEditing();
       return;
     }
     if (!activeCaller.editProposal) {
-      pushLog(setLog, "This caid cannot store an edit yet.");
+      pushLog(setLog, "This graphkitd cannot store an edit yet.");
       return;
     }
     setBusy(true);
@@ -521,7 +521,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
     if (isFixture) {
       applyFixture(
         (items) => items.filter((row) => row.id !== item.id),
-        "caid is down. The model version was not increased.",
+        "graphkitd is down. The model version was not increased.",
       );
       return;
     }
@@ -654,7 +654,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                   </button>
                 ))}
               </div>
-              <button type="button" className="cai-button" onClick={() => setSort(sort === "newest" ? "confidence" : "newest")}>
+              <button type="button" className="corpdex-button" onClick={() => setSort(sort === "newest" ? "confidence" : "newest")}>
                 Sort: {sort === "newest" ? "newest" : "confidence"}
               </button>
             </div>
@@ -671,10 +671,10 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                 <span className="rq-bulk-count">
                   {shown.length} {shown.length === 1 ? "change matches" : "changes match"}
                 </span>
-                <button type="button" className="cai-button" onClick={() => setFilter(EMPTY_FILTER)}>
+                <button type="button" className="corpdex-button" onClick={() => setFilter(EMPTY_FILTER)}>
                   Clear filters
                 </button>
-                <button type="button" className="cai-button-primary" disabled={busy || bulk.accept.length === 0} onClick={() => setBulkAsk(true)}>
+                <button type="button" className="corpdex-button-primary" disabled={busy || bulk.accept.length === 0} onClick={() => setBulkAsk(true)}>
                   Accept {bulk.accept.length} shown
                 </button>
                 {bulk.skip.length > 0 ? (
@@ -694,7 +694,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                     <div className="review-actions">
                       <button
                         type="button"
-                        className="cai-button-primary"
+                        className="corpdex-button-primary"
                         disabled={busy}
                         onClick={() => {
                           setBulkAsk(false);
@@ -703,7 +703,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                       >
                         Accept {bulk.accept.length}
                       </button>
-                      <button type="button" className="cai-button" onClick={() => setBulkAsk(false)}>
+                      <button type="button" className="corpdex-button" onClick={() => setBulkAsk(false)}>
                         Cancel
                       </button>
                     </div>
@@ -811,7 +811,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
               </div>
             ) : selected && openNode ? (
               <div className="review-detail-body rq-opened">
-                <button type="button" className="cai-button rq-back" onClick={backToItem}>
+                <button type="button" className="corpdex-button rq-back" onClick={backToItem}>
                   {`${BACK_TO_ITEM}: ${panel?.title ?? selected.id}`}
                 </button>
                 {openNode.ref !== null ? (
@@ -828,7 +828,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
             ) : selected && action && panel ? (
               <div className="review-detail-body">
                 {selectedBatchOf ? (
-                  <button type="button" className="cai-button rq-back" onClick={() => select(`batch:${selectedBatchOf.id}`)}>
+                  <button type="button" className="corpdex-button rq-back" onClick={() => select(`batch:${selectedBatchOf.id}`)}>
                     {`Part of batch: ${batchTitle(selectedBatchOf)} · ${groups.get(selectedBatchOf.id)?.length ?? 0} open`}
                   </button>
                 ) : null}
@@ -845,7 +845,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                       <div className="rq-domain">
                         <Field label="Other domain">
                           <select
-                            className="cai-input"
+                            className="corpdex-input"
                             aria-label="Domain"
                             value={chosenDomain}
                             onChange={(event) => setDomainChoice((current) => ({ ...current, [selected.id]: event.target.value }))}
@@ -893,7 +893,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                       <>
                         <button
                           type="button"
-                          className="cai-button-primary"
+                          className="corpdex-button-primary"
                           disabled={
                             busy ||
                             (draft
@@ -904,7 +904,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                         >
                           Save changes
                         </button>
-                        <button type="button" className="cai-button" onClick={stopEditing}>
+                        <button type="button" className="corpdex-button" onClick={stopEditing}>
                           Cancel
                         </button>
                       </>
@@ -912,7 +912,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                     <>
                       <button
                         type="button"
-                        className="cai-button-primary"
+                        className="corpdex-button-primary"
                         disabled={busy || (action.decision === "reassign" && chosenDomain === "")}
                         onClick={() => {
                           if (selected.kind === "model_proposal") {
@@ -938,7 +938,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                       {selected.path ? (
                         <button
                           type="button"
-                          className="cai-button"
+                          className="corpdex-button"
                           onClick={() => {
                             const target = { id: selected.target_id, path: selected.path };
                             if (onOpenNote) onOpenNote(target);
@@ -951,7 +951,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                       {selected.kind !== "unlinked_note" ? (
                         <button
                           type="button"
-                          className="cai-button review-reject"
+                          className="corpdex-button review-reject"
                           disabled={busy}
                           onClick={() => void commit(selected.id, { decision: "reject" }, (items) => items.filter((row) => row.id !== selected.id))}
                         >
@@ -961,7 +961,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                       {startDraft || startNode ? (
                         <button
                           type="button"
-                          className="cai-button"
+                          className="corpdex-button"
                           disabled={busy}
                           onClick={() => {
                             setRefusal(null);

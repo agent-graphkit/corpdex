@@ -38,7 +38,7 @@ export function NodeCard(props: NodeCardProps): ReactElement {
   const mark = statusMark(node.status);
   const full = size === "full";
   const attrs = {
-    className: "cai-node-card",
+    className: "corpdex-node-card",
     "data-kind": node.kind,
     "data-shape": rule.shape2d,
     "data-size": size,
@@ -49,27 +49,27 @@ export function NodeCard(props: NodeCardProps): ReactElement {
     "data-dimmed": props.dimmed ? "true" : undefined,
     "aria-label": props.label ?? nodeAccessibleName(node),
   };
-  const badge = node.badge ? <span className="cai-graph-badge">{node.badge}</span> : null;
+  const badge = node.badge ? <span className="corpdex-graph-badge">{node.badge}</span> : null;
   const body = (
     <>
-      <span className="cai-node-card-head">
-        {rule.shape2d === "diamond" ? <span className="cai-node-card-mark" aria-hidden="true" /> : null}
-        <span className="cai-node-card-title" data-id={node.named ? undefined : "true"}>
+      <span className="corpdex-node-card-head">
+        {rule.shape2d === "diamond" ? <span className="corpdex-node-card-mark" aria-hidden="true" /> : null}
+        <span className="corpdex-node-card-title" data-id={node.named ? undefined : "true"}>
           {node.title}
         </span>
       </span>
-      <span className="cai-node-card-meta">
+      <span className="corpdex-node-card-meta">
         {nodeSubtitle(node)}
       </span>
       {full && (isTarget(node) || mark || node.change || badge) ? (
-        <span className="cai-graph-marks">
-          {isTarget(node) ? <span className="cai-graph-badge">target</span> : null}
-          {mark ? <span className="cai-graph-badge">{mark}</span> : null}
+        <span className="corpdex-graph-marks">
+          {isTarget(node) ? <span className="corpdex-graph-badge">target</span> : null}
+          {mark ? <span className="corpdex-graph-badge">{mark}</span> : null}
           {node.change ? <ChangeBadge tone={node.change} /> : null}
           {badge}
         </span>
       ) : !full && (node.change || badge) ? (
-        <span className="cai-graph-marks">
+        <span className="corpdex-graph-marks">
           {node.change ? <ChangeBadge tone={node.change} /> : null}
           {badge}
         </span>
@@ -92,7 +92,7 @@ export function NodeCard(props: NodeCardProps): ReactElement {
 
 export function ChangeBadge(props: { tone: NonNullable<NodeView["change"]> }): ReactElement {
   return (
-    <span className="cai-graph-badge" data-tone={props.tone}>
+    <span className="corpdex-graph-badge" data-tone={props.tone}>
       {CHANGE_TONES[props.tone].badge}
     </span>
   );

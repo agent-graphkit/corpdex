@@ -86,7 +86,7 @@ export function BatchPanel({ batch, items, queue = [], hits, models, busy, onOpe
         <div className="rq-batch-source">
           <span className="rq-mono">{batch.source || "Source not recorded"}</span>
           {batch.source_kind === "note" && batch.source && onOpenNote ? (
-            <button type="button" className="cai-button" onClick={() => onOpenNote(batch.source)}>
+            <button type="button" className="corpdex-button" onClick={() => onOpenNote(batch.source)}>
               Open the note
             </button>
           ) : null}
@@ -108,7 +108,7 @@ export function BatchPanel({ batch, items, queue = [], hits, models, busy, onOpe
                 {!dim && skip.includes(item) ? <span className="rq-muted rq-small">Needs a decision of its own</span> : null}
               </span>
               <span className="rq-mono">{item.confidence === null ? "Not rated" : item.confidence.toFixed(2)}</span>
-              <button type="button" className="cai-button" onClick={() => onOpenItem(item.id)}>
+              <button type="button" className="corpdex-button" onClick={() => onOpenItem(item.id)}>
                 Review
               </button>
             </li>
@@ -145,10 +145,10 @@ export function BatchPanel({ batch, items, queue = [], hits, models, busy, onOpe
         </div>
       </div>
       <div className="review-actions rq-actions">
-        <button type="button" className="cai-button-primary" disabled={busy || accept.length === 0} onClick={() => onAccept(accept.map((item) => item.id))}>
+        <button type="button" className="corpdex-button-primary" disabled={busy || accept.length === 0} onClick={() => onAccept(accept.map((item) => item.id))}>
           {acceptLabel}
         </button>
-        <button type="button" className="cai-button review-reject" disabled={busy} onClick={() => onReject(items.map((item) => item.id))}>
+        <button type="button" className="corpdex-button review-reject" disabled={busy} onClick={() => onReject(items.map((item) => item.id))}>
           Reject batch
         </button>
       </div>

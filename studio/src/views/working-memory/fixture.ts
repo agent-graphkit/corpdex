@@ -1,4 +1,4 @@
-/** Example workspace rows for the Working memory screen when caid is down. */
+/** Example workspace rows for the Working memory screen when graphkitd is down. */
 
 export interface WorkingItem {
   id: string;

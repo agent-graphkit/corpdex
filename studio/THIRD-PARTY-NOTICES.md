@@ -1,6 +1,6 @@
 # Third-party notices
 
-The CAI Studio extension bundles these libraries in its build output.
+The Corpdex Studio extension bundles these libraries in its build output.
 
 | Library | Version range | License | Source |
 | --- | --- | --- | --- |

@@ -18,7 +18,7 @@
   padding: 8px 10px;
   border-radius: 8px;
   background: var(--vscode-editorWidget-background, #252526);
-  border: 1px solid var(--cai-highlight, var(--vscode-focusBorder));
+  border: 1px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   color: var(--vscode-foreground);
 }
 

@@ -1,13 +1,13 @@
 /* Neighborhood snippet (FEAT-065): a drawing inside a panel, never beside the explorer canvas. */
 
-.cai-snippet {
+.corpdex-snippet {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin: 8px 0;
 }
 
-.cai-snippet-head {
+.corpdex-snippet-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -15,15 +15,15 @@
   gap: 8px;
 }
 
-.cai-snippet-head h3 {
+.corpdex-snippet-head h3 {
   margin: 0;
 }
 
-.cai-snippet .cai-graph-canvas {
+.corpdex-snippet .corpdex-graph-canvas {
   height: 280px;
 }
 
-.cai-snippet-groups {
+.corpdex-snippet-groups {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;

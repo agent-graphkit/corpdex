@@ -1,6 +1,6 @@
-// The live graph read (FEAT-051): caid's `explorer-graph` named query plus the model, mapped to
-// the explorer's `ExplorerGraph`. Pure mapping, so it is tested without caid.
-import type { CaidCall } from "../../../caid/browser.ts";
+// The live graph read (FEAT-051): graphkitd's `explorer-graph` named query plus the model, mapped to
+// the explorer's `ExplorerGraph`. Pure mapping, so it is tested without graphkitd.
+import type { GraphkitdCall } from "../../../graphkitd/browser.ts";
 import type { ExplorerDomain, ExplorerEdge, ExplorerGraph, ExplorerNode, NodeKind } from "../graph.ts";
 
 export const EXPLORER_QUERY = "explorer-graph";
@@ -132,10 +132,10 @@ export function toExplorerGraph(model: ModelInfo, answer: unknown): ExplorerGrap
 }
 
 /**
- * Read the live graph from caid (FEAT-051): the model, then the named query. With `asOf`
- * (`YYYY-MM-DD`, the end of that day in UTC) caid returns the edges that held then (AC-052.3).
+ * Read the live graph from graphkitd (FEAT-051): the model, then the named query. With `asOf`
+ * (`YYYY-MM-DD`, the end of that day in UTC) graphkitd returns the edges that held then (AC-052.3).
  */
-export async function loadExplorerGraph(call: CaidCall, asOf?: string | null): Promise<ExplorerGraph> {
+export async function loadExplorerGraph(call: GraphkitdCall, asOf?: string | null): Promise<ExplorerGraph> {
   const model = readModel(await call("GET", "/model"));
   const params = asOf ? { ...EXPLORER_PARAMS, as_of: asOf } : EXPLORER_PARAMS;
   const answer = await call("POST", "/graph/query", { name: EXPLORER_QUERY, params });
@@ -144,7 +144,7 @@ export async function loadExplorerGraph(call: CaidCall, asOf?: string | null): P
   return lowConfidence !== undefined ? { ...graph, lowConfidence } : graph;
 }
 
-/** The workspace's `minimum_confidence.explorer` from `GET /workspace` (FEAT-070), when caid reports it. */
+/** The workspace's `minimum_confidence.explorer` from `GET /workspace` (FEAT-070), when graphkitd reports it. */
 export function explorerMinimum(body: unknown): number | undefined {
   const min = (body as { minimum_confidence?: { explorer?: unknown } } | null)?.minimum_confidence?.explorer;
   return typeof min === "number" && min >= 0 && min <= 1 ? min : undefined;

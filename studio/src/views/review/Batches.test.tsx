@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetCaidBridge } from "../../caid/browser.ts";
+import { resetGraphkitdBridge } from "../../graphkitd/browser.ts";
 import { useFlowGlobals } from "../../graph/change/test-env.ts";
 import type { ReviewBatch } from "./queue.ts";
 import { View, type ReviewCaller, type ReviewItem } from "./View.tsx";
@@ -8,7 +8,7 @@ import { View, type ReviewCaller, type ReviewItem } from "./View.tsx";
 useFlowGlobals();
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
 });
 
 function edge(id: string, title: string, confidence: number | null, batch: string | null): ReviewItem {

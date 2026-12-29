@@ -1,5 +1,5 @@
 // Review item panel model (FEAT-059, FEAT-064). Turns one queue item into its change set, the accept
-// and reject outcomes and the confidence bar that the panel draws. Pure: no React, no caid calls.
+// and reject outcomes and the confidence bar that the panel draws. Pure: no React, no graphkitd calls.
 import {
   domainTitle,
   EMPTY_LABELS,
@@ -83,7 +83,7 @@ function nodeOf(item: ReviewItem, id: string | undefined): ReviewNodeRef | undef
   return id ? (item.nodes ?? []).find((n) => n.id === id) : undefined;
 }
 
-/** A node of the change: `row` is a node row as caid names it, `key` its place in the drawing. */
+/** A node of the change: `row` is a node row as graphkitd names it, `key` its place in the drawing. */
 function changeNode(row: Record<string, unknown>, labels: ModelLabels, change: ChangeTone, extra: Partial<ChangeNode> & { ref: string | null }): ChangeNode {
   return { ...toNodeView(row, labels, change), ...extra };
 }

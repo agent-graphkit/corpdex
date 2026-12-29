@@ -212,8 +212,8 @@ describe("Graph explorer", () => {
   // covers: AC-045.19
   it("AC-045.19 shows an error state with a retry after a failed load", () => {
     const retry = vi.fn();
-    render(<View status="error" detail="caid did not answer." onRetry={retry} />);
-    expect(screen.getByText("caid did not answer.")).toBeTruthy();
+    render(<View status="error" detail="graphkitd did not answer." onRetry={retry} />);
+    expect(screen.getByText("graphkitd did not answer.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /try again/i }));
     expect(retry).toHaveBeenCalledTimes(1);
   });
@@ -252,7 +252,7 @@ describe("Graph explorer", () => {
     const MODEL = { domains: [{ id: "systems", title: "Systems" }], types: [{ name: "App", label: "Application" }], relations: [] };
     const row = (id: string) => ({ element: "node", id, kind: "entity", layer: "core", type: "App", type_label: null, domain: "systems", state: "baseline", title: `Live ${id}`, confidence: 1, status: "active", path: null });
 
-    it("AC-051.1 shows the live graph from caid and no sample data label", async () => {
+    it("AC-051.1 shows the live graph from graphkitd and no sample data label", async () => {
       const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? MODEL : { rows: [row("APP-1"), row("APP-2")] }));
       render(<LiveView connection="live" call={call} />);
       expect(await screen.findByText("Live APP-1")).toBeTruthy();
@@ -261,20 +261,20 @@ describe("Graph explorer", () => {
       expect(call).toHaveBeenCalledWith("POST", "/graph/query", expect.objectContaining({ name: "explorer-graph" }));
     });
 
-    it("AC-051.5 shows that the graph is cut when caid says so", async () => {
+    it("AC-051.5 shows that the graph is cut when graphkitd says so", async () => {
       const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? MODEL : { rows: [row("APP-1")], truncated: true }));
       render(<LiveView connection="live" call={call} />);
       expect(await screen.findByText(TRUNCATED_LABEL)).toBeTruthy();
     });
 
-    it("shows the sample graph, labeled, when caid is offline", () => {
+    it("shows the sample graph, labeled, when graphkitd is offline", () => {
       render(<LiveView connection="offline" />);
       expect(screen.getByText(SAMPLE_GRAPH_LABEL)).toBeTruthy();
     });
 
     it("shows an error with retry when the read fails", async () => {
       const call = vi.fn(async () => {
-        throw new Error("caid answered 500.");
+        throw new Error("graphkitd answered 500.");
       });
       render(<LiveView connection="live" call={call} />);
       expect(await screen.findByRole("button", { name: /retry|try again/i })).toBeTruthy();

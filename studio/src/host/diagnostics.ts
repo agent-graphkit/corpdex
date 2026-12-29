@@ -1,5 +1,5 @@
 // Model and workspace diagnostics for the Problems panel (FEAT-046).
-// Do not start caid from a status refresh. Do not read notes in the vault.
+// Do not start graphkitd from a status refresh. Do not read notes in the vault.
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import * as vscode from "vscode";
@@ -8,7 +8,7 @@ import { readSession } from "@graphkit/core/api/client";
 import { loadModel, type Finding } from "@graphkit/core/model/load";
 import { toPosix } from "@graphkit/core/paths";
 import { activeEditorPath } from "./active-file.ts";
-import { DEFAULT_CAID_PORT, locateWorkspace, matchForeign, selectWorkspaceRoot, type LiveServe } from "./lifecycle-core.ts";
+import { DEFAULT_GRAPHKITD_PORT, locateWorkspace, matchForeign, selectWorkspaceRoot, type LiveServe } from "./lifecycle-core.ts";
 import { listProcessCommands, workspaceFromServeCommand } from "./process-commands.ts";
 
 export { locateWorkspace };
@@ -17,7 +17,7 @@ const PROBE_MS = 2_000;
 const POLL_MS = 5000;
 const FOREIGN_POLL_MS = 30_000;
 
-export type CaidState = "running" | "foreign" | "unreachable" | "no_workspace";
+export type GraphkitdState = "running" | "foreign" | "unreachable" | "no_workspace";
 
 export interface HostDiagnostic {
   file: string;
@@ -31,7 +31,7 @@ export interface HostDiagnostic {
 export interface HostReport {
   text: string;
   tooltip: string;
-  caidState: CaidState;
+  graphkitdState: GraphkitdState;
   diagnostics: HostDiagnostic[];
   workspace?: string;
   foreignWorkspace?: string;
@@ -78,7 +78,7 @@ interface HostSlot {
 
 const slots = new WeakMap<vscode.ExtensionContext, HostSlot>();
 
-/** Prefer the workspace that contains the active file. A running caid counts when no open folder has workspace.yaml. */
+/** Prefer the workspace that contains the active file. A running graphkitd counts when no open folder has workspace.yaml. */
 export async function inspectOpenFolders(
   starts: readonly string[],
   activeFile?: string,
@@ -97,9 +97,9 @@ async function inspectKnown(root: string, options: InspectOptions = {}): Promise
     return await inspectRoot(root, options);
   } catch {
     return {
-      text: `CAI: ${statusName(basename(root))} · caid unreachable`,
+      text: `Corpdex: ${statusName(basename(root))} · graphkitd unreachable`,
       tooltip: "The status check failed.",
-      caidState: "unreachable",
+      graphkitdState: "unreachable",
       diagnostics: [],
       workspace: root,
     };
@@ -135,7 +135,7 @@ export function latestHostReport(context: vscode.ExtensionContext): HostReport |
   return slot(context).latest;
 }
 
-/** The workspace of a live caid, or undefined when no serve command has a live session. */
+/** The workspace of a live graphkitd, or undefined when no serve command has a live session. */
 async function findServedWorkspace(): Promise<string | undefined> {
   const commands = await listProcessCommands();
   const seen = new Set<string>();
@@ -155,7 +155,7 @@ export function registerDiagnostics(context: vscode.ExtensionContext): void {
   const current = slot(context);
   if (current.diagnostics) return;
   current.diagnostics = true;
-  const collection = vscode.languages.createDiagnosticCollection("CAI");
+  const collection = vscode.languages.createDiagnosticCollection("Corpdex");
   context.subscriptions.push(collection);
   bindHost(context, (report) => applyDiagnostics(collection, report));
 }
@@ -192,7 +192,7 @@ export function bindHost(context: vscode.ExtensionContext, listener: ReportListe
           try {
             listen(report);
           } catch {
-            // A listener error must not escape after caid answers.
+            // A listener error must not escape after graphkitd answers.
           }
         }
       },
@@ -249,15 +249,15 @@ function toVscode(entry: HostDiagnostic): vscode.Diagnostic {
   const severity = entry.severity === "error" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning;
   const diagnostic = new vscode.Diagnostic(range, entry.message, severity);
   diagnostic.code = entry.rule;
-  diagnostic.source = "CAI";
+  diagnostic.source = "Corpdex";
   return diagnostic;
 }
 
 function emptyReport(): HostReport {
   return {
-    text: "CAI: no workspace",
+    text: "Corpdex: no workspace",
     tooltip: "Open a folder with a workspace.yaml file.",
-    caidState: "no_workspace",
+    graphkitdState: "no_workspace",
     diagnostics: [],
   };
 }
@@ -271,7 +271,7 @@ async function inspectRoot(root: string, options: InspectOptions = {}): Promise<
   if (!reuseModel) {
     options.modelCache = { root, workspace, findings };
   }
-  const reachable = await caidReachable(root);
+  const reachable = await graphkitdReachable(root);
   const port = workspace.port;
   let foreign: { path: string; name: string } | undefined;
   if (!reachable && port !== undefined) {
@@ -284,14 +284,14 @@ async function inspectRoot(root: string, options: InspectOptions = {}): Promise<
   } else {
     options.cachedForeign = undefined;
   }
-  const caidState: CaidState = reachable ? "running" : foreign ? "foreign" : "unreachable";
-  const state = reachable ? "caid running" : foreign ? `caid serves ${foreign.name}` : "caid unreachable";
+  const graphkitdState: GraphkitdState = reachable ? "running" : foreign ? "foreign" : "unreachable";
+  const state = reachable ? "graphkitd running" : foreign ? `graphkitd serves ${foreign.name}` : "graphkitd unreachable";
   const hostedText = workspace.hosted ? " · hosted provider" : "";
   const name = statusName(workspace.name ?? basename(root));
   return {
-    text: `CAI: ${name} · ${state}${hostedText}`,
+    text: `Corpdex: ${name} · ${state}${hostedText}`,
     tooltip: tooltip(reachable, workspace.hosted, findings.some((item) => item.severity === "error"), foreign, port),
-    caidState,
+    graphkitdState,
     diagnostics: [...workspace.problems, ...findings],
     workspace: root,
     foreignWorkspace: foreign?.path,
@@ -306,10 +306,10 @@ function tooltip(
   port: number | undefined,
 ): string {
   const head = foreign
-    ? `caid on port ${port} serves ${foreign.name}. Select Use this folder to stop that caid and start this workspace.`
+    ? `graphkitd on port ${port} serves ${foreign.name}. Select Use this folder to stop that graphkitd and start this workspace.`
     : reachable
-      ? "caid is running."
-      : "caid is unreachable.";
+      ? "graphkitd is running."
+      : "graphkitd is unreachable.";
   const provider = hosted ? " This workspace uses a hosted provider." : "";
   const model = modelErrors ? " The model has errors." : "";
   return head + provider + model;
@@ -413,17 +413,17 @@ function providerProblem(
 }
 
 function portProblem(section: unknown, file: string, problems: HostDiagnostic[]): number | undefined {
-  if (typeof section !== "object" || section === null || Array.isArray(section)) return DEFAULT_CAID_PORT;
+  if (typeof section !== "object" || section === null || Array.isArray(section)) return DEFAULT_GRAPHKITD_PORT;
   const record = section as Record<string, unknown>;
-  if (!Object.prototype.hasOwnProperty.call(record, "caid")) return DEFAULT_CAID_PORT;
-  const port = record.caid;
+  if (!Object.prototype.hasOwnProperty.call(record, "graphkitd")) return DEFAULT_GRAPHKITD_PORT;
+  const port = record.graphkitd;
   if (typeof port === "number" && Number.isInteger(port) && port >= 1 && port <= 65535) return port;
   problems.push({
     file,
     line: 1,
     severity: "error",
-    message: "ports.caid must be a whole number from 1 to 65535.",
-    rule: "ports.caid",
+    message: "ports.graphkitd must be a whole number from 1 to 65535.",
+    rule: "ports.graphkitd",
   });
   return undefined;
 }
@@ -439,7 +439,7 @@ function linePos(counter: LineCounter, index: number | undefined): number {
 
 export { readSession };
 
-async function caidReachable(workspace: string): Promise<boolean> {
+async function graphkitdReachable(workspace: string): Promise<boolean> {
   const session = readSession(workspace);
   if (!session) return false;
   try {
@@ -447,7 +447,7 @@ async function caidReachable(workspace: string): Promise<boolean> {
       method: "GET",
       headers: {
         authorization: `Bearer ${session.token}`,
-        "cai-api-version": "1",
+        "graphkit-api-version": "1",
       },
       signal: AbortSignal.timeout(PROBE_MS),
     });

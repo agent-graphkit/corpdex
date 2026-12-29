@@ -270,9 +270,9 @@ function Canvas(props: GraphCanvasProps): ReactElement {
       flatEdges.map(({ id, source, target }) => {
         const edge = edgeById.get(id)!;
         const classes = [
-          isDashedEdge(edge) ? "cai-edge-dashed" : "",
-          emphasis?.edges.has(id) ? "cai-edge-highlighted" : emphasis ? "cai-edge-dimmed" : "",
-          edge.change ? `cai-edge-${edge.change}` : "",
+          isDashedEdge(edge) ? "corpdex-edge-dashed" : "",
+          emphasis?.edges.has(id) ? "corpdex-edge-highlighted" : emphasis ? "corpdex-edge-dimmed" : "",
+          edge.change ? `corpdex-edge-${edge.change}` : "",
         ].filter(Boolean);
         return {
           id,
@@ -337,7 +337,7 @@ function Canvas(props: GraphCanvasProps): ReactElement {
 
   return (
     <div
-      className="cai-graph-canvas cai-graph"
+      className="corpdex-graph-canvas corpdex-graph"
       role="group"
       aria-label={label}
       data-connectable={onConnect ? "true" : undefined}
@@ -345,7 +345,7 @@ function Canvas(props: GraphCanvasProps): ReactElement {
       onFocus={onFocus}
       onBlur={() => selection.hover(null)}
     >
-      <div className="cai-graph-canvas-flow">
+      <div className="corpdex-graph-canvas-flow">
         <ReactFlow<CardNode, LineEdge>
           nodes={rfNodes}
           edges={rfEdges}
@@ -373,17 +373,17 @@ function Canvas(props: GraphCanvasProps): ReactElement {
           <FitOnLayout version={placement.version} />
         </ReactFlow>
         {hovered ? (
-          <div className="cai-graph-tooltip" role="tooltip">
+          <div className="corpdex-graph-tooltip" role="tooltip">
             {hoverText(hovered)}
           </div>
         ) : null}
       </div>
       {placement.failed ? (
-        <p className="cai-graph-status" role="status" data-failed="true">
+        <p className="corpdex-graph-status" role="status" data-failed="true">
           {LAYOUT_FAILED}
         </p>
       ) : placement.pending ? (
-        <p className="cai-graph-status" role="status">
+        <p className="corpdex-graph-status" role="status">
           {LAYING_OUT}
         </p>
       ) : null}

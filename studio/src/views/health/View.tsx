@@ -1,9 +1,9 @@
 import { useCallback, useState, type ReactElement } from "react";
-import { openNodeNote, openStudioView, showProblems } from "../../caid/browser.ts";
+import { openNodeNote, openStudioView, showProblems } from "../../graphkitd/browser.ts";
 import { Card, Meter, Page, Pill, SampleNotice, Segmented } from "../../ui/kit/index.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../ui/states.tsx";
-import { useCaidLoad } from "../../ui/useCaidLoad.ts";
-import type { CaidCall } from "../../caid/browser.ts";
+import { useGraphkitdLoad } from "../../ui/useGraphkitdLoad.ts";
+import type { GraphkitdCall } from "../../graphkitd/browser.ts";
 import { SAMPLES } from "../../samples.ts";
 import { healthFixture } from "./fixture.ts";
 import { changeSincePreviousDay, overallScore, topProblems } from "./score.ts";
@@ -22,21 +22,21 @@ function openTarget(onOpen: ViewProps["onOpen"], target: OpenTarget | null): voi
   else openNodeNote(target.id);
 }
 
-/** With no snapshot given, the view reads `GET /health` (FEAT-050) and shows the sample when caid is down. */
+/** With no snapshot given, the view reads `GET /health` (FEAT-050) and shows the sample when graphkitd is down. */
 export function View(props: ViewProps = {}): ReactElement {
   if (props.snapshot !== undefined || props.status !== undefined) return <SnapshotView {...props} />;
   return <LiveView {...props} />;
 }
 
 /** The context use of agents is extra: when it cannot be read, the row is left out and the report still shows. */
-async function loadHealth(run: CaidCall): Promise<HealthSnapshot> {
+async function loadHealth(run: GraphkitdCall): Promise<HealthSnapshot> {
   const [report, use] = await Promise.all([run("GET", "/health"), run("GET", "/context/usage").then(agentContextFrom, () => undefined)]);
   return { ...snapshotFromReport(report), ...(use ? { agentContext: use } : {}) };
 }
 
 function LiveView(props: ViewProps): ReactElement {
   const load = useCallback(loadHealth, []);
-  const loaded = useCaidLoad<HealthSnapshot>({ connection: props.connection ?? "probe", call: props.call, load, fixture: SAMPLES ? healthFixture : undefined });
+  const loaded = useGraphkitdLoad<HealthSnapshot>({ connection: props.connection ?? "probe", call: props.call, load, fixture: SAMPLES ? healthFixture : undefined });
   if (loaded.status === "loading") return <SnapshotView {...props} status="loading" />;
   if (loaded.status === "error") return <SnapshotView {...props} status="error" errorDetail={loaded.detail} onRetry={loaded.reload} />;
   return <SnapshotView {...props} snapshot={loaded.source === "live" ? loaded.data : undefined} status="ready" />;
@@ -93,31 +93,31 @@ function HealthOverview({
       <div className="health-head">
         <Card>
           <div className="health-score-card">
-            <div className="cai-muted">Workspace score</div>
+            <div className="corpdex-muted">Workspace score</div>
             <div className="health-score" aria-label="Workspace score">
               {score}
-              <span className="cai-muted">/100</span>
+              <span className="corpdex-muted">/100</span>
             </div>
             <div>{changeSincePreviousDay(snapshot.trend)}</div>
-            {sample ? null : <div className="cai-muted">Last check {snapshot.lastCheck}</div>}
+            {sample ? null : <div className="corpdex-muted">Last check {snapshot.lastCheck}</div>}
           </div>
         </Card>
         <div className="health-kpis">
           <Card>
             <div className="health-kpi">
-              <div className="cai-muted">Core nodes</div>
+              <div className="corpdex-muted">Core nodes</div>
               <strong aria-label="Core nodes">{formatCount(snapshot.coreNodes)}</strong>
             </div>
           </Card>
           <Card>
             <div className="health-kpi">
-              <div className="cai-muted">Confirmed edges</div>
+              <div className="corpdex-muted">Confirmed edges</div>
               <strong aria-label="Confirmed edges">{formatCount(snapshot.confirmedEdges)}</strong>
             </div>
           </Card>
           <Card>
             <div className="health-kpi">
-              <div className="cai-muted">Working items</div>
+              <div className="corpdex-muted">Working items</div>
               <strong aria-label="Working items">{formatCount(snapshot.workingItems)}</strong>
             </div>
           </Card>
@@ -136,9 +136,9 @@ function HealthOverview({
           onChange={(id) => setLens(id === "type" ? "type" : "domain")}
         />
       </div>
-      <div className="cai-list">
+      <div className="corpdex-list">
         {rows.map((row) => (
-          <div key={row.label} className={`cai-row health-check cai-band-${row.band}`}>
+          <div key={row.label} className={`corpdex-row health-check corpdex-band-${row.band}`}>
             <span className="health-title">{row.label}</span>
             <Meter value={row.score / 100} tone={row.band} label={`${row.label} score`} />
             <span className="health-score-num">{row.score}</span>
@@ -165,10 +165,10 @@ function HealthOverview({
         <Card>
           <div className="health-panel">
           <h2>Top problems</h2>
-          <ul className="cai-list" aria-label="Top problems">
+          <ul className="corpdex-list" aria-label="Top problems">
             {problems.map((problem) => (
               <li key={problem.text}>
-                <button type="button" className="cai-row health-jump" disabled={problem.target === null} onClick={() => openTarget(onOpen, problem.target)}>
+                <button type="button" className="corpdex-row health-jump" disabled={problem.target === null} onClick={() => openTarget(onOpen, problem.target)}>
                   <Pill tone={problem.band}>{problem.band}</Pill>
                   <span>{problem.text}</span>
                 </button>
@@ -182,23 +182,23 @@ function HealthOverview({
       {snapshot.agentContext ? <AgentContext use={snapshot.agentContext} /> : null}
 
       <h2>Checks</h2>
-      <div className="cai-list">
+      <div className="corpdex-list">
         {snapshot.checks.map((check) => {
           const isOpen = openIds[check.id] === true;
           const countText = check.label ? `${check.count} ${check.label}` : `${check.count} found`;
           return (
             <div key={check.id}>
-              <div className={`cai-row health-check cai-band-${check.band}`} data-check={check.id} data-band={check.band}>
+              <div className={`corpdex-row health-check corpdex-band-${check.band}`} data-check={check.id} data-band={check.band}>
                 <Pill tone={check.band}>{check.band}</Pill>
                 <span className="health-title">{check.title}</span>
-                {check.label ? <span className="cai-muted">{check.label}</span> : null}
-                <span className="cai-muted health-detail">{check.detail}</span>
+                {check.label ? <span className="corpdex-muted">{check.label}</span> : null}
+                <span className="corpdex-muted health-detail">{check.detail}</span>
                 <span className="health-score-num">score {check.score}</span>
                 <span className="health-score-num">{countText}</span>
                 {check.problems.length > 0 ? (
                   <button
                     type="button"
-                    className="cai-button"
+                    className="corpdex-button"
                     aria-expanded={isOpen}
                     aria-controls={`problems-${check.id}`}
                     aria-label={`${isOpen ? "Hide" : "Show"} problems for ${check.title}`}
@@ -209,7 +209,7 @@ function HealthOverview({
                 ) : null}
                 <button
                   type="button"
-                  className="cai-button"
+                  className="corpdex-button"
                   aria-label={`Show ${check.title} in Problems`}
                   onClick={() => (onShowInProblems ? onShowInProblems(check.id) : showProblems(check.id))}
                 >
@@ -220,7 +220,7 @@ function HealthOverview({
                 <ul className="health-problems" id={`problems-${check.id}`} aria-label={`Problems for ${check.title}`}>
                   {check.problems.map((problem) => (
                     <li key={problem.text}>
-                      <button type="button" className="cai-row health-problem" disabled={problem.target === null} onClick={() => openTarget(onOpen, problem.target)}>
+                      <button type="button" className="corpdex-row health-problem" disabled={problem.target === null} onClick={() => openTarget(onOpen, problem.target)}>
                         {problem.text}
                       </button>
                     </li>
@@ -247,8 +247,8 @@ function AgentContext({ use }: { use: AgentContextUse }): ReactElement {
   return (
     <section className="health-context" aria-label="Agent writes without a context">
       <h2>Agent writes without a context</h2>
-      <div className="cai-list">
-        <div className="cai-row health-check">
+      <div className="corpdex-list">
+        <div className="corpdex-row health-check">
           <strong className="health-score-num" aria-label="Writes without a context">
             {formatCount(use.misses)}
           </strong>
@@ -258,12 +258,12 @@ function AgentContext({ use }: { use: AgentContextUse }): ReactElement {
           <span className="health-score-num">
             {formatCount(use.requests)} context {use.requests === 1 ? "request" : "requests"}
           </span>
-          <span className="cai-muted health-detail">{GATE_TEXT[use.gate]}</span>
+          <span className="corpdex-muted health-detail">{GATE_TEXT[use.gate]}</span>
         </div>
         {use.byTool.map((row) => (
-          <div key={`${row.tool} ${row.reason}`} className="cai-row health-check">
+          <div key={`${row.tool} ${row.reason}`} className="corpdex-row health-check">
             <span className="health-title">{row.tool}</span>
-            <span className="cai-muted">{row.reason}</span>
+            <span className="corpdex-muted">{row.reason}</span>
             <span className="health-score-num">{formatCount(row.misses)}</span>
           </div>
         ))}

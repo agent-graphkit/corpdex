@@ -29,7 +29,7 @@ export interface NotificationRow {
 }
 
 /**
- * Example rows for the Notifications list when caid is offline.
+ * Example rows for the Notifications list when graphkitd is offline.
  * These rows are not a queue store.
  */
 export const FIXTURE_NOTIFICATIONS: NotificationRow[] = [

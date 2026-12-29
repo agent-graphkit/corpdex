@@ -55,22 +55,22 @@ export function EdgeCard(props: EdgeCardProps): ReactElement {
   ].filter((text): text is string => text !== null);
   const content = (
     <>
-      <span className="cai-edge-card-line" data-dashed={isDashedEdge(edge) ? "true" : undefined} aria-hidden="true" />
-      <span className="cai-edge-card-body">
-        <span className="cai-edge-card-relation">{edge.relation}</span>
+      <span className="corpdex-edge-card-line" data-dashed={isDashedEdge(edge) ? "true" : undefined} aria-hidden="true" />
+      <span className="corpdex-edge-card-body">
+        <span className="corpdex-edge-card-relation">{edge.relation}</span>
         {other ? (
           <>
-            <span className="cai-edge-card-other">{other.title}</span>
-            <span className="cai-edge-card-meta">
+            <span className="corpdex-edge-card-other">{other.title}</span>
+            <span className="corpdex-edge-card-meta">
               {nodeSubtitle(other)}
             </span>
           </>
         ) : null}
       </span>
       {marks.length > 0 || edge.change ? (
-        <span className="cai-graph-marks">
+        <span className="corpdex-graph-marks">
           {marks.map((text) => (
-            <span key={text} className="cai-graph-badge">
+            <span key={text} className="corpdex-graph-badge">
               {text}
             </span>
           ))}
@@ -80,7 +80,7 @@ export function EdgeCard(props: EdgeCardProps): ReactElement {
     </>
   );
   const attrs = {
-    className: "cai-edge-card",
+    className: "corpdex-edge-card",
     "data-edge": edge.id,
     "data-size": size,
     "aria-label": edgeAccessibleName(props),

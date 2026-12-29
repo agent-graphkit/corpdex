@@ -3,8 +3,8 @@
  * `GET /node/{id}` and `GET /model`, keeps the Back history, draws the neighborhood snippet (FEAT-065) and offers Open in Graph explorer.
  */
 import { useCallback, useEffect, useState, type ReactElement } from "react";
-import { openStudioView, type CaidCall } from "../../caid/browser.ts";
-import { useCaidLoad } from "../../ui/useCaidLoad.ts";
+import { openStudioView, type GraphkitdCall } from "../../graphkitd/browser.ts";
+import { useGraphkitdLoad } from "../../ui/useGraphkitdLoad.ts";
 import type { NodeView } from "../model.ts";
 import { NeighborhoodSnippet } from "../snippet/NeighborhoodSnippet.tsx";
 import { loadNodeDetail, type DetailEdge } from "./data.ts";
@@ -14,9 +14,9 @@ export const EXPLORER_ONLY_IN_VS_CODE = "The Graph explorer opens only in VS Cod
 
 export interface NodeDetailPanelProps {
   nodeId: string;
-  /** How the panel calls caid. Defaults to the extension host. */
-  call?: CaidCall;
-  /** Edges outside caid's default read (FEAT-063 default: baseline and core). */
+  /** How the panel calls graphkitd. Defaults to the extension host. */
+  call?: GraphkitdCall;
+  /** Edges outside graphkitd's default read (FEAT-063 default: baseline and core). */
   include?: { include_working?: boolean; include_target?: boolean };
   onClose(): void;
   /** The panel moved to another node; a host that draws the node selects it (AC-063.3). */
@@ -45,10 +45,10 @@ export function NodeDetailPanel(props: NodeDetailPanelProps): ReactElement {
 
   const current = trail[trail.length - 1] ?? nodeId;
   const load = useCallback(
-    (caid: CaidCall) => loadNodeDetail(caid, current, { include_working: includeWorking, include_target: includeTarget }),
+    (graphkitd: GraphkitdCall) => loadNodeDetail(graphkitd, current, { include_working: includeWorking, include_target: includeTarget }),
     [current, includeWorking, includeTarget],
   );
-  const loaded = useCaidLoad({ connection: "live", call, load });
+  const loaded = useGraphkitdLoad({ connection: "live", call, load });
 
   function move(next: readonly string[]): void {
     setTrail(next);

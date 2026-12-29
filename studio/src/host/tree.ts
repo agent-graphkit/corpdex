@@ -6,11 +6,11 @@ import { emptySidebarState, NO_WORKSPACE } from "../sidebar/model.ts";
 import { isSidebarToHostMessage, type SidebarBadges, type SidebarDomain, type SidebarState } from "../sidebar/types.ts";
 import { parseBundle } from "../views/domains/model.ts";
 import { activeEditorPath } from "./active-file.ts";
-import { forwardCaidCall } from "./caid-call.ts";
+import { forwardGraphkitdCall } from "./graphkitd-call.ts";
 import { bindHost } from "./diagnostics.ts";
 import { viewErrorDocument, webviewDocument } from "./html.ts";
-import { connectedCaid, locateOpenWorkspace } from "./live-workspace.ts";
-import { getActivePanelId, onActivePanelChange, onCaidWrite, openStudioView } from "./panels.ts";
+import { connectedGraphkitd, locateOpenWorkspace } from "./live-workspace.ts";
+import { getActivePanelId, onActivePanelChange, onGraphkitdWrite, openStudioView } from "./panels.ts";
 
 const REFRESH_COOLDOWN_MS = 2_000;
 /** Wait this long after a view's write before the side panel reads its counts again. */
@@ -96,13 +96,13 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
   updateAccent(accent: string | undefined): void {
     if (!this.view) return;
     try {
-      void this.view.webview.postMessage({ type: "cai-accent", accent });
+      void this.view.webview.postMessage({ type: "corpdex-accent", accent });
     } catch {
       // Webview disposed.
     }
   }
 
-  /** Read the counts again after a view wrote to caid. Writes close together share one read. */
+  /** Read the counts again after a view wrote to graphkitd. Writes close together share one read. */
   refreshAfterWrite(): void {
     if (this.writeTimer) clearTimeout(this.writeTimer);
     this.writeTimer = setTimeout(() => {
@@ -125,14 +125,14 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
   private async runRefresh(): Promise<void> {
     const generation = ++this.generation;
     try {
-      const session = await connectedCaid(this.starts, activeEditorPath());
+      const session = await connectedGraphkitd(this.starts, activeEditorPath());
       if (generation !== this.generation) return;
       if (!session) {
         const openPath = this.findOpenWorkspace();
         const workspace = openPath
           ? { name: basename(openPath), path: openPath, branch: readGitBranch(openPath) }
           : NO_WORKSPACE;
-        // caid is not running: show the workspace and no counts rather than invented ones.
+        // graphkitd is not running: show the workspace and no counts rather than invented ones.
         this.state = {
           ...this.state,
           workspace,
@@ -164,7 +164,7 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
         this.postState();
       };
 
-      const workspaceTask = forwardCaidCall(session, "GET", "/workspace", undefined).then((res) => {
+      const workspaceTask = forwardGraphkitdCall(session, "GET", "/workspace", undefined).then((res) => {
         if (generation !== this.generation || res.kind !== "ok") return;
         const wsName = workspaceField(res.body, "name") ?? session.name;
         const wsPath = workspaceField(res.body, "path") ?? session.path;
@@ -179,7 +179,7 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
         this.postState();
       });
 
-      const modelTask = forwardCaidCall(session, "GET", "/model", undefined).then((res) => {
+      const modelTask = forwardGraphkitdCall(session, "GET", "/model", undefined).then((res) => {
         if (generation !== this.generation || res.kind !== "ok") return;
         const parsed = parseBundle(res.body).domains;
         const domains: readonly SidebarDomain[] = parsed.map((domain) => ({
@@ -190,17 +190,17 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
         this.postState();
       });
 
-      const ingestTask = forwardCaidCall(session, "GET", "/ingest/items", undefined).then((res) => {
+      const ingestTask = forwardGraphkitdCall(session, "GET", "/ingest/items", undefined).then((res) => {
         if (res.kind !== "ok") return;
         updateBadge("ingest", listCount(res.body));
       });
 
-      const notificationsTask = forwardCaidCall(session, "GET", "/notifications", undefined).then((res) => {
+      const notificationsTask = forwardGraphkitdCall(session, "GET", "/notifications", undefined).then((res) => {
         if (res.kind !== "ok") return;
         updateBadge("notifications", unseenCount(res.body));
       });
 
-      const reviewTask = forwardCaidCall(session, "GET", "/review", undefined).then((res) => {
+      const reviewTask = forwardGraphkitdCall(session, "GET", "/review", undefined).then((res) => {
         if (res.kind !== "ok") return;
         updateBadge("review", listCount(res.body));
       });
@@ -221,22 +221,22 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
 
     const listener = webviewView.webview.onDidReceiveMessage((message: unknown) => {
       if (!isSidebarToHostMessage(message)) return;
-      if (message.type === "cai-sidebar-ready") {
+      if (message.type === "corpdex-sidebar-ready") {
         this.postState();
         if (!this.inFlight && Date.now() - this.lastRefreshAt > REFRESH_COOLDOWN_MS) {
           void this.refresh();
         }
         return;
       }
-      if (message.type === "cai-sidebar-switch-workspace") {
+      if (message.type === "corpdex-sidebar-switch-workspace") {
         void vscode.commands.executeCommand(COMMANDS.switchWorkspace);
         return;
       }
-      if (message.type === "cai-sidebar-create-viewpoint") {
+      if (message.type === "corpdex-sidebar-create-viewpoint") {
         openStudioView(this.context, "viewpoints", undefined, undefined, CREATE_VIEWPOINT_FILTER);
         return;
       }
-      if (message.type === "cai-sidebar-open") {
+      if (message.type === "corpdex-sidebar-open") {
         openStudioView(
           this.context,
           message.viewId,
@@ -295,7 +295,7 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
   private postState(): void {
     if (!this.view) return;
     try {
-      void this.view.webview.postMessage({ type: "cai-sidebar-state", state: this.state });
+      void this.view.webview.postMessage({ type: "corpdex-sidebar-state", state: this.state });
     } catch {
       // Webview disposed.
     }
@@ -311,12 +311,12 @@ export function registerSidebar(context: vscode.ExtensionContext): StudioSidebar
   );
   const stopListening = onActivePanelChange((activeId) => provider.setActive(activeId));
   context.subscriptions.push({ dispose: stopListening });
-  const stopWrites = typeof onCaidWrite === "function" ? onCaidWrite(() => provider.refreshAfterWrite()) : undefined;
+  const stopWrites = typeof onGraphkitdWrite === "function" ? onGraphkitdWrite(() => provider.refreshAfterWrite()) : undefined;
   if (stopWrites) context.subscriptions.push({ dispose: stopWrites });
   let wasRunning = false;
   if (typeof bindHost === "function") {
     bindHost(context, (report) => {
-      const running = report.caidState === "running";
+      const running = report.graphkitdState === "running";
       if (running && !wasRunning) {
         void provider.refresh();
       }

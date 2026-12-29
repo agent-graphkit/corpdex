@@ -1,14 +1,14 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CaidTimeoutError, CaidUnreachableError, installCaidBridge, resetCaidBridge } from "../../caid/browser.ts";
-import type { CaidCall } from "./caid.ts";
+import { GraphkitdTimeoutError, GraphkitdUnreachableError, installGraphkitdBridge, resetGraphkitdBridge } from "../../graphkitd/browser.ts";
+import type { GraphkitdCall } from "./graphkitd.ts";
 import { fixtureBundle } from "./fixture.ts";
 import { CORE_ID, linksFromDetail, nodesFromTree } from "./model.ts";
 import { FIXTURE_BANNER, View } from "./View.tsx";
 
 afterEach(() => {
   cleanup();
-  resetCaidBridge();
+  resetGraphkitdBridge();
 });
 
 const LIVE_MODEL = {
@@ -28,9 +28,9 @@ const LIVE_MODEL = {
   vocabulary: [],
 };
 
-function liveCall(extra?: (method: string, path: string, body?: unknown) => unknown): { call: CaidCall; calls: { method: string; path: string; body?: unknown }[] } {
+function liveCall(extra?: (method: string, path: string, body?: unknown) => unknown): { call: GraphkitdCall; calls: { method: string; path: string; body?: unknown }[] } {
   const calls: { method: string; path: string; body?: unknown }[] = [];
-  const call: CaidCall = async (method, path, body) => {
+  const call: GraphkitdCall = async (method, path, body) => {
     calls.push({ method, path, body });
     if (extra) {
       const result = extra(method, path, body);
@@ -241,7 +241,7 @@ describe("Domains view", () => {
 
   it("shows live rows when the host session answers", async () => {
     // covers: AC-036.14
-    installCaidBridge({
+    installGraphkitdBridge({
       postMessage(message) {
         const call = message as { id: number; method: string; path: string };
         const body =
@@ -252,7 +252,7 @@ describe("Domains view", () => {
               : { node: { id: "OU-11111111-2222", state: "baseline" }, notes: [], edges: [] };
         window.dispatchEvent(
           new MessageEvent("message", {
-            data: { type: "cai-result", id: call.id, down: false, status: 200, body },
+            data: { type: "corpdex-result", id: call.id, down: false, status: 200, body },
           }),
         );
       },
@@ -263,23 +263,23 @@ describe("Domains view", () => {
     expect(screen.queryByText("Payments")).toBeNull();
   });
 
-  it("shows fixture data when caid is down", async () => {
+  it("shows fixture data when graphkitd is down", async () => {
     // covers: AC-036.10
     const calls: string[] = [];
-    const call: CaidCall = (method, path) => {
+    const call: GraphkitdCall = (method, path) => {
       calls.push(`${method} ${path}`);
-      return Promise.reject(new CaidUnreachableError("caid is down"));
+      return Promise.reject(new GraphkitdUnreachableError("graphkitd is down"));
     };
     render(<View connection="probe" call={call} />);
     expect(await screen.findByRole("region", { name: "Org chart" })).toBeTruthy();
-    expect(screen.getByText("caid is down. The rows are fixture data.")).toBeTruthy();
+    expect(screen.getByText("graphkitd is down. The rows are fixture data.")).toBeTruthy();
     expect(calls).toEqual(["GET /model"]);
   });
 
   it("never overwrites a live page with fixtures when GET /node fails or times out", async () => {
     const { call } = liveCall((method, path) => {
       if (method === "GET" && path.startsWith("/node/")) {
-        throw new CaidTimeoutError("caid did not respond to GET /node/OU-a1b2c3d4-e5f6 within 15s.");
+        throw new GraphkitdTimeoutError("graphkitd did not respond to GET /node/OU-a1b2c3d4-e5f6 within 15s.");
       }
       return undefined;
     });
@@ -293,7 +293,7 @@ describe("Domains view", () => {
   it("never overwrites a live page with fixtures when domain-tree fails with unreachable in probe mode", async () => {
     const { call } = liveCall((method, path) => {
       if (method === "POST" && path === "/graph/query") {
-        throw new CaidUnreachableError("caid is down");
+        throw new GraphkitdUnreachableError("graphkitd is down");
       }
       return undefined;
     });
@@ -304,7 +304,7 @@ describe("Domains view", () => {
 
   it("shows ErrorState when the load fails", async () => {
     // covers: AC-036.11
-    const call: CaidCall = () => Promise.reject(new Error("The model is invalid."));
+    const call: GraphkitdCall = () => Promise.reject(new Error("The model is invalid."));
     render(<View connection="live" call={call} />);
     expect(await screen.findByRole("heading", { name: "Domains did not load" })).toBeTruthy();
     expect(screen.getByText("The model is invalid.")).toBeTruthy();
@@ -312,19 +312,19 @@ describe("Domains view", () => {
 
   it("shows LoadingState while the load is open", () => {
     // covers: AC-036.12
-    const call: CaidCall = () => new Promise(() => undefined);
+    const call: GraphkitdCall = () => new Promise(() => undefined);
     render(<View connection="live" call={call} />);
     expect(screen.getByText("Loading domains")).toBeTruthy();
   });
 
   it("shows EmptyState when the model has no domain", async () => {
     // covers: AC-036.13
-    const call: CaidCall = async () => ({ domains: [], types: [], relations: [], unmapped: [], vocabulary: [] });
+    const call: GraphkitdCall = async () => ({ domains: [], types: [], relations: [], unmapped: [], vocabulary: [] });
     render(<View connection="live" call={call} />);
     expect(await screen.findByRole("heading", { name: "No domains" })).toBeTruthy();
   });
 
-  it("loads the model and the domain tree from caid", async () => {
+  it("loads the model and the domain tree from graphkitd", async () => {
     // covers: AC-036.14
     const { call, calls } = liveCall();
     render(<View connection="live" call={call} />);
@@ -389,15 +389,15 @@ describe("Domains view", () => {
 
   it("asks the host to open the overlay, the hub note, and Completeness", () => {
     const postMessage = vi.fn();
-    installCaidBridge({ postMessage });
+    installGraphkitdBridge({ postMessage });
     render(<View connection="offline" />);
     fireEvent.click(screen.getByRole("button", { name: "Open overlay" }));
     fireEvent.click(screen.getByRole("button", { name: "Open hub note" }));
     fireEvent.click(screen.getByRole("button", { name: "Open in Completeness" }));
     expect(postMessage.mock.calls.map(([message]) => message)).toEqual([
-      { type: "cai-open-note", path: "model/domains/organization.md" },
-      { type: "cai-open-note", path: "vault/organization/_organization.md" },
-      { type: "cai-open-view", view: "completeness", filter: "organization" },
+      { type: "corpdex-open-note", path: "model/domains/organization.md" },
+      { type: "corpdex-open-note", path: "vault/organization/_organization.md" },
+      { type: "corpdex-open-view", view: "completeness", filter: "organization" },
     ]);
   });
 

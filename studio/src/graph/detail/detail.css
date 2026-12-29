@@ -1,4 +1,4 @@
-.cai-detail {
+.corpdex-detail {
   box-sizing: border-box;
   display: flex;
   flex: none;
@@ -14,25 +14,25 @@
   font-size: 12px;
 }
 
-.cai-detail h2 {
+.corpdex-detail h2 {
   margin: 2px 0;
   font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.cai-detail h2:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+.corpdex-detail h2:focus-visible {
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: 2px;
 }
 
-.cai-detail h3 {
+.corpdex-detail h3 {
   margin: 0 0 4px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.cai-detail h4 {
+.corpdex-detail h4 {
   margin: 8px 0 2px;
   color: var(--vscode-descriptionForeground);
   font-family: var(--vscode-editor-font-family, monospace);
@@ -40,23 +40,23 @@
   font-weight: 400;
 }
 
-.cai-detail ul {
+.corpdex-detail ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cai-detail p {
+.corpdex-detail p {
   margin: 0;
 }
 
-.cai-detail-head {
+.corpdex-detail-head {
   display: flex;
   gap: 8px;
   align-items: flex-start;
 }
 
-.cai-detail-title {
+.corpdex-detail-title {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -64,12 +64,12 @@
   min-width: 0;
 }
 
-.cai-detail-meta {
+.corpdex-detail-meta {
   color: var(--vscode-descriptionForeground);
 }
 
-.cai-detail-close,
-.cai-detail-link {
+.corpdex-detail-close,
+.corpdex-detail-link {
   color: var(--vscode-descriptionForeground);
   background: none;
   border: 0;
@@ -78,92 +78,92 @@
   cursor: pointer;
 }
 
-.cai-detail-close {
+.corpdex-detail-close {
   flex: none;
   width: 24px;
   height: 24px;
 }
 
-.cai-detail-link {
+.corpdex-detail-link {
   flex: none;
   padding: 0 4px;
   color: var(--vscode-textLink-foreground);
 }
 
-.cai-detail-close:hover,
-.cai-detail-link:hover {
+.corpdex-detail-close:hover,
+.corpdex-detail-link:hover {
   background: var(--vscode-list-hoverBackground, var(--vscode-toolbar-hoverBackground));
 }
 
-.cai-detail-close:focus-visible,
-.cai-detail-link:focus-visible {
-  outline: 2px solid var(--cai-highlight, var(--vscode-focusBorder));
+.corpdex-detail-close:focus-visible,
+.corpdex-detail-link:focus-visible {
+  outline: 2px solid var(--corpdex-highlight, var(--vscode-focusBorder));
   outline-offset: -2px;
 }
 
-.cai-detail-actions {
+.corpdex-detail-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.cai-detail-actions .cai-button[aria-pressed="true"] {
-  border-color: var(--cai-highlight, var(--vscode-focusBorder));
+.corpdex-detail-actions .corpdex-button[aria-pressed="true"] {
+  border-color: var(--corpdex-highlight, var(--vscode-focusBorder));
 }
 
-.cai-detail-report:empty {
+.corpdex-detail-report:empty {
   display: none;
 }
 
-.cai-detail-report {
+.corpdex-detail-report {
   padding: 6px 10px;
   background: var(--vscode-inputValidation-infoBackground, var(--vscode-editorWidget-background));
   border: 1px solid var(--vscode-inputValidation-infoBorder, var(--vscode-widget-border, transparent));
   border-radius: 6px;
 }
 
-.cai-detail-summary {
+.corpdex-detail-summary {
   line-height: 1.45;
 }
 
-.cai-detail-props {
+.corpdex-detail-props {
   display: grid;
   grid-template-columns: 90px 1fr;
   gap: 3px 8px;
   margin: 0;
 }
 
-.cai-detail-props > div {
+.corpdex-detail-props > div {
   display: contents;
 }
 
-.cai-detail-props dt {
+.corpdex-detail-props dt {
   color: var(--vscode-descriptionForeground);
 }
 
-.cai-detail-props dd {
+.corpdex-detail-props dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.cai-detail-row {
+.corpdex-detail-row {
   display: flex;
   align-items: center;
   gap: 4px;
   border-top: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
 }
 
-.cai-detail-empty {
+.corpdex-detail-empty {
   color: var(--vscode-descriptionForeground);
 }
 
-.cai-detail-files li {
+.corpdex-detail-files li {
   display: flex;
   gap: 6px;
   align-items: baseline;
 }
 
-.cai-detail-path {
+.corpdex-detail-path {
   flex: 1;
   min-width: 0;
   font-family: var(--vscode-editor-font-family, monospace);
@@ -171,23 +171,23 @@
   overflow-wrap: anywhere;
 }
 
-.cai-detail-pick {
+.corpdex-detail-pick {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.cai-detail-ends {
+.corpdex-detail-ends {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.cai-detail-ends .cai-node-card {
+.corpdex-detail-ends .corpdex-node-card {
   height: auto;
   min-height: 52px;
 }
 
-.cai-detail-reading {
+.corpdex-detail-reading {
   color: var(--vscode-descriptionForeground);
 }

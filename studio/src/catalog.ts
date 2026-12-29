@@ -1,15 +1,15 @@
 /** Side panel groups from 02 · Information architecture and navigation. */
 
-export const ACTIVITY_CONTAINER_ID = "cai";
-export const TREE_VIEW_ID = "cai.views";
+export const ACTIVITY_CONTAINER_ID = "corpdex";
+export const TREE_VIEW_ID = "corpdex.views";
 export const CREATE_VIEWPOINT_FILTER = "__new__";
 
 export const COMMANDS = {
-  openView: "cai.openView",
-  runCheck: "cai.runCheck",
-  switchWorkspace: "cai.switchWorkspace",
-  openDomain: "cai.openDomain",
-  openSettings: "cai.openSettings",
+  openView: "corpdex.openView",
+  runCheck: "corpdex.runCheck",
+  switchWorkspace: "corpdex.switchWorkspace",
+  openDomain: "corpdex.openDomain",
+  openSettings: "corpdex.openSettings",
 } as const;
 
 export const VIEW_IDS = [
@@ -71,7 +71,7 @@ export const SHELL_GROUPS: readonly ShellGroup[] = [
   {
     id: "domains",
     label: "Domains",
-    // One entry per model domain is added from caid's model (sidebar state), so none is listed here.
+    // One entry per model domain is added from graphkitd's model (sidebar state), so none is listed here.
     entries: [
       {
         id: "relation-vocabulary",

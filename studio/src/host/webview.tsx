@@ -1,6 +1,6 @@
 import { createElement, Suspense, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import { installCaidBridge, type VsCodeApi } from "../caid/browser.ts";
+import { installGraphkitdBridge, type VsCodeApi } from "../graphkitd/browser.ts";
 import { isViewId } from "../catalog.ts";
 import "../ui/theme.css";
 import { applyAccentStyle } from "./html.ts";
@@ -11,7 +11,7 @@ function bindHostBridge(): VsCodeApi | undefined {
   if (typeof host.acquireVsCodeApi !== "function") return undefined;
   try {
     const api = host.acquireVsCodeApi();
-    installCaidBridge(api);
+    installGraphkitdBridge(api);
     return api;
   } catch {
     // A second call throws. The first call already bound the bridge.
@@ -23,13 +23,13 @@ bindHostBridge();
 
 window.addEventListener("message", (event: MessageEvent) => {
   const data = event.data as { type?: unknown; accent?: unknown } | null;
-  if (data && data.type === "cai-accent") {
+  if (data && data.type === "corpdex-accent") {
     const accent = typeof data.accent === "string" ? data.accent : undefined;
     applyAccentStyle(document.body.style, accent);
   }
 });
 
-const mount = document.querySelector("#cai-view");
+const mount = document.querySelector("#corpdex-view");
 const viewId = mount?.getAttribute("data-view-id") ?? "";
 if (mount instanceof HTMLElement && isViewId(viewId)) {
   const domainId = mount.getAttribute("data-domain-id") ?? "";

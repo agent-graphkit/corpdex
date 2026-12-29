@@ -1,6 +1,6 @@
 /**
  * Theme tokens of the shared graph vocabulary (FEAT-062, D34). `graph.css` defines each token as a
- * `--cai-graph-*` custom property built from VS Code theme variables. The 2D cards read them in
+ * `--corpdex-graph-*` custom property built from VS Code theme variables. The 2D cards read them in
  * CSS; the 3D explorer reads their resolved values here, again whenever the theme changes.
  */
 import { useEffect, useState } from "react";
@@ -40,7 +40,7 @@ const FALLBACK: GraphTokens = {
 };
 
 export function tokenVar(name: TokenName): string {
-  return `--cai-graph-${name}`;
+  return `--corpdex-graph-${name}`;
 }
 
 /** Drop the alpha of #rrggbbaa or #rgba, as Three.js wants; null when empty. */

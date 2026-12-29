@@ -1,7 +1,7 @@
 /**
  * The data contract of the Graph explorer (FEAT-045).
  *
- * The sample fixture and the live read from caid (FEAT-051) both produce an `ExplorerGraph`.
+ * The sample fixture and the live read from graphkitd (FEAT-051) both produce an `ExplorerGraph`.
  * Every later explorer feature reads this shape and nothing else.
  */
 import { neighborhood } from "../../graph/index.ts";

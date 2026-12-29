@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
-import { browserCall, openNodeNote, openStudioView, openVaultNote, type CaidCall } from "../../caid/browser.ts";
+import { browserCall, openNodeNote, openStudioView, openVaultNote, type GraphkitdCall } from "../../graphkitd/browser.ts";
 import { OfflineFixtureNotice, Page, Segmented } from "../../ui/kit/index.tsx";
 import { ViewFrame } from "../../ui/kit/ViewFrame.tsx";
-import { useCaidLoad, type ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 import {
   FIXTURE_NOTIFICATIONS,
   type JumpTarget,
@@ -38,7 +38,7 @@ export interface NotificationsModel {
 
 export interface ViewProps {
   model?: NotificationsModel;
-  call?: CaidCall;
+  call?: GraphkitdCall;
   connection?: ConnectionMode;
   onRetry?: () => void;
   onJump?: (target: JumpTarget) => void;
@@ -198,7 +198,7 @@ function NotificationRowView({
     <li className="nt-row" data-seen={row.seen ? "true" : "false"}>
       <span className="nt-ref">
         <span className="nt-dot" aria-hidden="true" />
-        <span className="cai-id">{row.ref}</span>
+        <span className="corpdex-id">{row.ref}</span>
       </span>
       <span className="nt-body">
         <span className="nt-title">
@@ -254,10 +254,10 @@ type Filter = "all" | "unseen";
 /** Notifications list for work that already ran (FEAT-039), with seen state and links (FEAT-062). */
 export function View({ model, call, connection = "probe", onRetry, onJump }: ViewProps = {}) {
   const loadNotifications = useCallback(
-    async (run: CaidCall) => parseNotifications(await run("GET", "/notifications")),
+    async (run: GraphkitdCall) => parseNotifications(await run("GET", "/notifications")),
     [],
   );
-  const loaded = useCaidLoad<NotificationsFeed>({
+  const loaded = useGraphkitdLoad<NotificationsFeed>({
     connection: model !== undefined ? "offline" : connection,
     call,
     load: loadNotifications,
@@ -273,11 +273,11 @@ export function View({ model, call, connection = "probe", onRetry, onJump }: Vie
         : { status: loaded.status, items: [], detail: loaded.detail || undefined };
   const live = model === undefined && loaded.status === "ready" && loaded.source === "live";
 
-  // Seen marks made on this screen, before or without caid's answer.
+  // Seen marks made on this screen, before or without graphkitd's answer.
   const [marked, setMarked] = useState<{ ids: ReadonlySet<string>; all: boolean }>({ ids: new Set(), all: false });
   const [saveError, setSaveError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
-  // A new read from caid carries the stored seen state, so the local marks start over.
+  // A new read from graphkitd carries the stored seen state, so the local marks start over.
   // A layout effect, so that a click right after the list appears is not undone.
   useLayoutEffect(() => {
     setMarked({ ids: new Set(), all: false });
@@ -332,13 +332,13 @@ export function View({ model, call, connection = "probe", onRetry, onJump }: Vie
             ]}
           />
           <span className="nt-bar-gap" />
-          <button type="button" className="cai-button" disabled={unseen === 0} onClick={markAll}>
+          <button type="button" className="corpdex-button" disabled={unseen === 0} onClick={markAll}>
             {MARK_ALL_LABEL}
           </button>
         </div>
       ) : null}
       {saveError ? (
-        <p className="cai-notice cai-band-warn" role="status">
+        <p className="corpdex-notice corpdex-band-warn" role="status">
           {saveError}
         </p>
       ) : null}

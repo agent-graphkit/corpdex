@@ -39,12 +39,12 @@ describe("the npm package and the workspace packages", () => {
 });
 
 // covers: AC-082.2
-describe("CAI's own files", () => {
+describe("Corpdex's own files", () => {
   it("AC-082.2 the npm package's bundle holds no file of another app", async () => {
     const bundler = await rolldown(bundleOptions({ cli: "tools/package/cli.ts", mcp: "tools/package/mcp.ts" }, "dist", Object.keys(root.dependencies ?? {})));
     const files = (await bundler.generate({ format: "es" })).output.flatMap((o) => (o.type === "chunk" ? o.moduleIds : [])).map((file) => file.replaceAll("\\", "/"));
     await bundler.close();
-    expect(files.some((file) => file.endsWith("apps/cai/program/cli.ts"))).toBe(true);
-    expect(files.filter((file) => /\/apps\/(?!cai\/)/.test(file))).toEqual([]);
+    expect(files.some((file) => file.endsWith("apps/corpdex/program/cli.ts"))).toBe(true);
+    expect(files.filter((file) => /\/apps\/(?!corpdex\/)/.test(file))).toEqual([]);
   });
 });

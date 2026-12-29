@@ -34,7 +34,7 @@ describe("Sidebar", () => {
       />,
     );
 
-    expect(screen.queryByText("CAI")).toBeNull();
+    expect(screen.queryByText("Corpdex")).toBeNull();
     expect(screen.queryByText("rev 4.0")).toBeNull();
     const switcher = screen.getByRole("button", { name: "Switch workspace: payments-platform" });
     expect(within(switcher).getByText("payments-platform")).toBeTruthy();
@@ -111,13 +111,13 @@ describe("Sidebar", () => {
     expect(within(ingestBtn).getByText("7")).toBeTruthy();
 
     const reviewBtn = screen.getByRole("button", { name: /Review queue/ });
-    expect(reviewBtn.querySelector(".cai-sb-badge")).toBeNull();
+    expect(reviewBtn.querySelector(".corpdex-sb-badge")).toBeNull();
 
     const notificationsBtn = screen.getByRole("button", { name: /Notifications/ });
     expect(within(notificationsBtn).getByText("5")).toBeTruthy();
 
     const workingBtn = screen.getByRole("button", { name: /Working memory/ });
-    expect(workingBtn.querySelector(".cai-sb-badge")).toBeNull();
+    expect(workingBtn.querySelector(".corpdex-sb-badge")).toBeNull();
 
     const frontMatterBtn = screen.getByRole("button", { name: /Front matter/ });
     expect(within(frontMatterBtn).getByText("3")).toBeTruthy();
@@ -182,11 +182,11 @@ describe("Sidebar", () => {
     );
 
     const strategyBtn = screen.getByRole("button", { name: "Strategy" });
-    expect(strategyBtn.classList.contains("cai-sb-row--active")).toBe(true);
+    expect(strategyBtn.classList.contains("corpdex-sb-row--active")).toBe(true);
     expect(strategyBtn.getAttribute("aria-current")).toBe("page");
 
     const ingestBtn = screen.getByRole("button", { name: /Ingest/ });
-    expect(ingestBtn.classList.contains("cai-sb-row--active")).toBe(false);
+    expect(ingestBtn.classList.contains("corpdex-sb-row--active")).toBe(false);
     expect(ingestBtn.getAttribute("aria-current")).toBeNull();
 
     const connectors = screen.getByRole("button", { name: "Connectors" });
@@ -206,29 +206,29 @@ describe("SidebarWebview", () => {
     const postMessage = vi.fn();
     render(<SidebarWebview hostApi={{ postMessage }} />);
 
-    expect(postMessage).toHaveBeenCalledWith({ type: "cai-sidebar-ready" });
+    expect(postMessage).toHaveBeenCalledWith({ type: "corpdex-sidebar-ready" });
 
     const nextState = sampleState({
-      workspace: { name: "cai-vault", path: "C:/Users/me/cai-vault", branch: "dev" },
+      workspace: { name: "corpdex-vault", path: "C:/Users/me/corpdex-vault", branch: "dev" },
       badges: { ingest: 12, review: 4, notifications: 5, workingMemory: 7, frontMatter: 6, health: 91 },
       activeId: "review",
     });
 
-    fireEvent(window, new MessageEvent("message", { data: { type: "cai-sidebar-state", state: nextState } }));
+    fireEvent(window, new MessageEvent("message", { data: { type: "corpdex-sidebar-state", state: nextState } }));
 
-    expect(screen.getByText("cai-vault")).toBeTruthy();
-    expect(screen.getByText("C:/Users/me/cai-vault · dev")).toBeTruthy();
+    expect(screen.getByText("corpdex-vault")).toBeTruthy();
+    expect(screen.getByText("C:/Users/me/corpdex-vault · dev")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Review queue/ }).getAttribute("aria-current")).toBe("page");
 
-    fireEvent.click(screen.getByRole("button", { name: "Switch workspace: cai-vault" }));
-    expect(postMessage).toHaveBeenLastCalledWith({ type: "cai-sidebar-switch-workspace" });
+    fireEvent.click(screen.getByRole("button", { name: "Switch workspace: corpdex-vault" }));
+    expect(postMessage).toHaveBeenLastCalledWith({ type: "corpdex-sidebar-switch-workspace" });
 
     fireEvent.click(screen.getByRole("button", { name: "Create new viewpoint" }));
-    expect(postMessage).toHaveBeenLastCalledWith({ type: "cai-sidebar-create-viewpoint" });
+    expect(postMessage).toHaveBeenLastCalledWith({ type: "corpdex-sidebar-create-viewpoint" });
 
     fireEvent.click(screen.getByRole("button", { name: /Health overview/ }));
     expect(postMessage).toHaveBeenLastCalledWith({
-      type: "cai-sidebar-open",
+      type: "corpdex-sidebar-open",
       viewId: "health",
       domainId: undefined,
       domainTitle: undefined,

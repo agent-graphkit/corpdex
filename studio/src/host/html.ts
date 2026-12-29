@@ -26,18 +26,18 @@ export function contrastForeground(hex: string): "#000000" | "#ffffff" {
 export function applyAccentStyle(target: CSSStyleDeclaration, accent: string | undefined): void {
   if (accent) {
     const fg = contrastForeground(accent);
-    target.setProperty("--cai-highlight", accent);
-    target.setProperty("--cai-highlight-strong", accent);
-    target.setProperty("--cai-highlight-foreground", fg);
-    target.setProperty("--cai-accent-bg", accent);
-    target.setProperty("--cai-accent-fg", fg);
+    target.setProperty("--corpdex-highlight", accent);
+    target.setProperty("--corpdex-highlight-strong", accent);
+    target.setProperty("--corpdex-highlight-foreground", fg);
+    target.setProperty("--corpdex-accent-bg", accent);
+    target.setProperty("--corpdex-accent-fg", fg);
     return;
   }
-  target.removeProperty("--cai-highlight");
-  target.removeProperty("--cai-highlight-strong");
-  target.removeProperty("--cai-highlight-foreground");
-  target.removeProperty("--cai-accent-bg");
-  target.removeProperty("--cai-accent-fg");
+  target.removeProperty("--corpdex-highlight");
+  target.removeProperty("--corpdex-highlight-strong");
+  target.removeProperty("--corpdex-highlight-foreground");
+  target.removeProperty("--corpdex-accent-bg");
+  target.removeProperty("--corpdex-accent-fg");
 }
 
 function safeJsonScript(data: unknown): string {
@@ -60,15 +60,15 @@ export function webviewDocument(input: {
   const accent = input.accent ? escapeHtml(input.accent) : "";
   const fg = accent ? contrastForeground(accent) : "";
   const styleAttr = accent
-    ? ` style="--cai-highlight:${accent};--cai-highlight-strong:${accent};--cai-highlight-foreground:${fg};--cai-accent-bg:${accent};--cai-accent-fg:${fg}"`
+    ? ` style="--corpdex-highlight:${accent};--corpdex-highlight-strong:${accent};--corpdex-highlight-foreground:${fg};--corpdex-accent-bg:${accent};--corpdex-accent-fg:${fg}"`
     : "";
   const csp = escapeHtml(input.cspSource);
   const domain = input.domainId ? ` data-domain-id="${escapeHtml(input.domainId)}"` : "";
   const filter = input.filter ? ` data-filter="${escapeHtml(input.filter)}"` : "";
-  const bodyClass = input.viewId === "sidebar" ? "cai-shell cai-shell--sidebar" : "cai-shell";
+  const bodyClass = input.viewId === "sidebar" ? "corpdex-shell corpdex-shell--sidebar" : "corpdex-shell";
   const stateTag =
     input.initialState !== undefined
-      ? `\n<script id="cai-initial-state" type="application/json">${safeJsonScript(input.initialState)}</script>`
+      ? `\n<script id="corpdex-initial-state" type="application/json">${safeJsonScript(input.initialState)}</script>`
       : "";
   return `<!DOCTYPE html>
 <html lang="en">
@@ -79,7 +79,7 @@ export function webviewDocument(input: {
 <title>${escapeHtml(input.title)}</title>
 </head>
 <body class="${bodyClass}"${styleAttr}>
-<div id="cai-view" data-view-id="${escapeHtml(input.viewId)}"${domain}${filter}>${input.body ?? ""}</div>${stateTag}
+<div id="corpdex-view" data-view-id="${escapeHtml(input.viewId)}"${domain}${filter}>${input.body ?? ""}</div>${stateTag}
 <script type="module" src="${escapeHtml(input.scriptHref)}"></script>
 </body>
 </html>`;
@@ -95,10 +95,10 @@ export function viewErrorDocument(input: { title: string; message: string; cspSo
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${escapeHtml(input.cspSource)} 'unsafe-inline';">
 <title>${escapeHtml(input.title)}</title>
 </head>
-<body class="cai-shell">
-<section class="cai-state" aria-live="polite">
+<body class="corpdex-shell">
+<section class="corpdex-state" aria-live="polite">
 <h1>${escapeHtml(input.title)}</h1>
-<p class="cai-muted">${escapeHtml(message)}</p>
+<p class="corpdex-muted">${escapeHtml(message)}</p>
 </section>
 </body>
 </html>`;

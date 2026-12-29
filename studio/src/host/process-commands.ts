@@ -1,4 +1,4 @@
-// Command lines of a running caid. Do not start caid.
+// Command lines of a running graphkitd. Do not start graphkitd.
 import { execFile } from "node:child_process";
 
 const LIST_MS = 2500;
@@ -13,7 +13,7 @@ export function clearProcessCommandsCache(): void {
   listing = undefined;
 }
 
-/** The workspace path on a caid serve command, or undefined. */
+/** The workspace path on a graphkitd serve command, or undefined. */
 export function workspaceFromServeCommand(command: string): string | undefined {
   if (!hasServeWord(command)) return undefined;
   const flagged = readFlag(command);

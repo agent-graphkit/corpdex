@@ -1,6 +1,6 @@
-// Domain dashboards (FEAT-036). Layout comes from apps/cai/studio/src/ui/kit.
+// Domain dashboards (FEAT-036). Layout comes from apps/corpdex/studio/src/ui/kit.
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from "react";
-import { browserCall, errorText, openStudioView, openVaultNote, type CaidCall } from "./caid.ts";
+import { browserCall, errorText, openStudioView, openVaultNote, type GraphkitdCall } from "./graphkitd.ts";
 import { SAMPLES } from "../../samples.ts";
 import { fixtureBundle } from "./fixture.ts";
 import {
@@ -49,7 +49,7 @@ import {
 } from "../../ui/kit/index.tsx";
 import { ViewFrame } from "../../ui/kit/ViewFrame.tsx";
 import { EmptyState } from "../../ui/states.tsx";
-import { useCaidLoad, type ConnectionMode } from "../../ui/useCaidLoad.ts";
+import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad.ts";
 
 export const FIXTURE_BANNER = OFFLINE_FIXTURE_LABEL;
 export const LOADING_LABEL = "Loading domains";
@@ -59,10 +59,10 @@ export const EMPTY_TITLE = "No domains";
 export const EMPTY_DETAIL = "This workspace has no domain yet.";
 export const DOMAIN_EMPTY_TITLE = "This domain is empty";
 export const DOMAIN_EMPTY_DETAIL = "This domain has no entity yet.";
-export const NO_ROUTE = "The view did not call caid.";
+export const NO_ROUTE = "The view did not call graphkitd.";
 
 export interface ViewProps {
-  call?: CaidCall;
+  call?: GraphkitdCall;
   connection?: ConnectionMode;
   initialDomainId?: string;
 }
@@ -98,8 +98,8 @@ function StateMarks(props: { node: EntityNode }): ReactElement {
 export function View({ call, connection = "probe", initialDomainId }: ViewProps): ReactElement {
   const fixture = useMemo(() => (SAMPLES ? fixtureBundle() : undefined), []);
   const initial = useMemo(() => fixture ?? parseBundle({}), [fixture]);
-  const loadModel = useCallback(async (run: CaidCall) => parseBundle(await run("GET", "/model")), []);
-  const loaded = useCaidLoad({
+  const loadModel = useCallback(async (run: GraphkitdCall) => parseBundle(await run("GET", "/model")), []);
+  const loaded = useGraphkitdLoad({
     connection,
     call,
     load: loadModel,
@@ -289,7 +289,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
         .then(async (result) => {
           const id = typeof (result as { node_id?: unknown })?.node_id === "string" ? (result as { node_id: string }).node_id : "";
           if (id === "") {
-            showNotice((result as { status?: unknown })?.status === "queued" ? "The create is queued." : "caid did not return a node ID.");
+            showNotice((result as { status?: unknown })?.status === "queued" ? "The create is queued." : "graphkitd did not return a node ID.");
             return;
           }
           if (parent && domain.hierarchy !== "") {
@@ -491,24 +491,24 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
 
   const toolbar = (
     <Toolbar>
-      <button type="button" className="cai-button" onClick={() => setPanel(panel === "add" ? "none" : "add")}>
+      <button type="button" className="corpdex-button" onClick={() => setPanel(panel === "add" ? "none" : "add")}>
         Add entity
       </button>
-      <button type="button" className="cai-button" onClick={() => setPanel(panel === "move" ? "none" : "move")}>
+      <button type="button" className="corpdex-button" onClick={() => setPanel(panel === "move" ? "none" : "move")}>
         Move under another parent
       </button>
-      <button type="button" className="cai-button" onClick={onRetire}>
+      <button type="button" className="corpdex-button" onClick={onRetire}>
         Retire entity
       </button>
-      <button type="button" className="cai-button" onClick={() => setPanel(panel === "hard" ? "none" : "hard")}>
+      <button type="button" className="corpdex-button" onClick={() => setPanel(panel === "hard" ? "none" : "hard")}>
         Hard delete
       </button>
-      <button type="button" className="cai-button" onClick={() => setPanel(panel === "edge" ? "none" : "edge")}>
+      <button type="button" className="corpdex-button" onClick={() => setPanel(panel === "edge" ? "none" : "edge")}>
         Add cross-domain edge
       </button>
       <button
         type="button"
-        className="cai-button"
+        className="corpdex-button"
         onClick={() => {
           showNotice(`Domain overlay file: ${domain.overlay}.`);
           openVaultNote(domain.overlay);
@@ -518,7 +518,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
       </button>
       <button
         type="button"
-        className="cai-button"
+        className="corpdex-button"
         onClick={() => {
           showNotice(`Hub note: ${domain.hub}.`);
           if (domain.hub !== "") openVaultNote(domain.hub);
@@ -528,7 +528,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
       </button>
       <button
         type="button"
-        className="cai-button"
+        className="corpdex-button"
         aria-pressed={panel === "skill"}
         onClick={() => setPanel(panel === "skill" ? "none" : "skill")}
       >
@@ -536,7 +536,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
       </button>
       <button
         type="button"
-        className="cai-button"
+        className="corpdex-button"
         onClick={() => {
           showNotice(`Completeness filtered to ${domain.id}.`);
           openStudioView("completeness", domain.id);
@@ -557,7 +557,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
           {`Could not load node details: ${detailError} `}
           <button
             type="button"
-            className="cai-button"
+            className="corpdex-button"
             onClick={() => setDetailAttempt((value) => value + 1)}
           >
             Retry
@@ -569,7 +569,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
         <Card>
           <SectionLabel>Hard delete</SectionLabel>
           <p>Hard delete is an explicit action at autonomy propose.</p>
-          <button type="button" className="cai-button" onClick={onHardDelete}>
+          <button type="button" className="corpdex-button" onClick={onHardDelete}>
             Confirm hard delete
           </button>
         </Card>
@@ -590,7 +590,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
             />
             <Field label="New entity title">
               <input
-                className="cai-input"
+                className="corpdex-input"
                 aria-label="New entity title"
                 value={addTitle}
                 onChange={(event) => setAddTitle(event.target.value)}
@@ -602,7 +602,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
               onChange={setAddParent}
               options={[{ id: "", label: "No parent" }].concat(nodes.map((node) => ({ id: node.id, label: node.title })))}
             />
-            <button type="submit" className="cai-button-primary">
+            <button type="submit" className="corpdex-button-primary">
               Create entity
             </button>
           </form>
@@ -620,7 +620,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
             onChange={setMoveParent}
             options={moveChoices.map((node) => ({ id: node.id, label: node.title }))}
           />
-          <button type="button" className="cai-button-primary" onClick={onMove}>
+          <button type="button" className="corpdex-button-primary" onClick={onMove}>
             Apply move
           </button>
         </Card>
@@ -629,7 +629,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
         <Card>
           <SectionLabel>Cross-domain edge</SectionLabel>
           {offers.length === 0 ? (
-            <button type="button" className="cai-button" onClick={() => showNotice("Handed to the IDE agent: propose_model_change.")}>
+            <button type="button" className="corpdex-button" onClick={() => showNotice("Handed to the IDE agent: propose_model_change.")}>
               Propose model change
             </button>
           ) : (
@@ -654,13 +654,13 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
               />
               <Field label="Target node">
                 <input
-                  className="cai-input"
+                  className="corpdex-input"
                   aria-label="Target node"
                   value={edgeTarget}
                   onChange={(event) => setEdgeTarget(event.target.value)}
                 />
               </Field>
-              <button type="button" className="cai-button-primary" onClick={onAddEdge}>
+              <button type="button" className="corpdex-button-primary" onClick={onAddEdge}>
                 Add edge
               </button>
             </>
@@ -677,7 +677,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
 
   if (kind === "org-chart") {
     return (
-      <div className="cai-shell org-shell">
+      <div className="corpdex-shell org-shell">
         <header className="org-header">{toolbar}</header>
         {hasFeedback ? <div className="org-drawer">{feedbackAndPanels}</div> : null}
         {nodes.length === 0 ? (
@@ -706,8 +706,8 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
   }
 
   return (
-    <div className="cai-shell">
-      <div className="cai-page">
+    <div className="corpdex-shell">
+      <div className="corpdex-page">
         {toolbar}
         {feedbackAndPanels}
         {nodes.length === 0 ? (
@@ -781,7 +781,7 @@ function Wiki({
         <Card>
           <nav aria-label="Strategy pages">
             <input
-              className="cai-input"
+              className="corpdex-input"
               aria-label="Search pages"
               placeholder="Search pages"
               value={query}
@@ -790,10 +790,10 @@ function Wiki({
             {groups.map((group) => (
               <div key={group.type}>
                 <SectionLabel as="h3">{group.label}</SectionLabel>
-                <ul className="cai-list">
+                <ul className="corpdex-list">
                   {group.nodes.map((node) => (
                     <li key={node.id}>
-                      <button type="button" className="cai-row" aria-pressed={current?.id === node.id} onClick={() => onSelect(node.id)}>
+                      <button type="button" className="corpdex-row" aria-pressed={current?.id === node.id} onClick={() => onSelect(node.id)}>
                         {node.title}
                       </button>
                     </li>
@@ -801,7 +801,7 @@ function Wiki({
                 </ul>
               </div>
             ))}
-            {visible.length === 0 ? <p className="cai-muted">No page matches.</p> : null}
+            {visible.length === 0 ? <p className="corpdex-muted">No page matches.</p> : null}
           </nav>
         </Card>
       }
@@ -812,7 +812,7 @@ function Wiki({
               <p>
                 {trail.map((node) => (
                   <span key={node.id}>
-                    <button type="button" className="cai-button" onClick={() => onSelect(node.id)}>
+                    <button type="button" className="corpdex-button" onClick={() => onSelect(node.id)}>
                       {node.title}
                     </button>
                     <span aria-hidden="true"> / </span>
@@ -826,7 +826,7 @@ function Wiki({
               <p>
                 <Id>{current.id}</Id>
               </p>
-              <p className="cai-muted">{current.label}</p>
+              <p className="corpdex-muted">{current.label}</p>
               <StateMarks node={current} />
               {current.body.map((line) => (
                 <p key={line}>{line}</p>
@@ -834,9 +834,9 @@ function Wiki({
               {kids.length > 0 ? (
                 <>
                   <SectionLabel as="h3">Pages below this one</SectionLabel>
-                  <div className="cai-toolbar">
+                  <div className="corpdex-toolbar">
                     {kids.map((node) => (
-                      <button key={node.id} type="button" className="cai-button" onClick={() => onSelect(node.id)}>
+                      <button key={node.id} type="button" className="corpdex-button" onClick={() => onSelect(node.id)}>
                         {node.title}
                       </button>
                     ))}
@@ -846,7 +846,7 @@ function Wiki({
               {related.length > 0 ? (
                 <>
                   <SectionLabel as="h3">Links to other domains</SectionLabel>
-                  <ul className="cai-list">
+                  <ul className="corpdex-list">
                     {related.map((link) => {
                       const outbound = link.fromId === current.id;
                       const otherId = outbound ? link.toId : link.fromId;
@@ -854,7 +854,7 @@ function Wiki({
                       return (
                         <li
                           key={`${link.relation}-${otherId}`}
-                          className="cai-row"
+                          className="corpdex-row"
                           data-state={link.state}
                           style={targetStyle(link.state)}
                         >
@@ -919,14 +919,14 @@ function Generic({
             {typeGroups.map((group) => (
               <div key={group.type}>
                 <p>
-                  <span>{group.label}</span> <span className="cai-muted">({group.nodes.length})</span>
+                  <span>{group.label}</span> <span className="corpdex-muted">({group.nodes.length})</span>
                 </p>
-                <div className="cai-toolbar">
+                <div className="corpdex-toolbar">
                   {group.nodes.map((node) => (
                     <button
                       key={node.id}
                       type="button"
-                      className="cai-button"
+                      className="corpdex-button"
                       data-state={node.state}
                       style={targetStyle(node.state)}
                       onClick={() => onSelect(node.id)}
@@ -945,7 +945,7 @@ function Generic({
             <aside aria-label="Cross-domain links">
               <SectionLabel as="h3">Cross-domain links</SectionLabel>
               <SectionLabel as="h3">Outgoing</SectionLabel>
-              {groups.outgoing.length === 0 ? <p className="cai-muted">No outgoing link.</p> : null}
+              {groups.outgoing.length === 0 ? <p className="corpdex-muted">No outgoing link.</p> : null}
               {groups.outgoing.map((group) => (
                 <div key={group.title}>
                   <SectionLabel as="h3">to {group.title}</SectionLabel>
@@ -957,7 +957,7 @@ function Generic({
                 </div>
               ))}
               <SectionLabel as="h3">Incoming</SectionLabel>
-              {groups.incoming.length === 0 ? <p className="cai-muted">No incoming link.</p> : null}
+              {groups.incoming.length === 0 ? <p className="corpdex-muted">No incoming link.</p> : null}
               {groups.incoming.map((group) => (
                 <div key={group.title}>
                   <SectionLabel as="h3">from {group.title}</SectionLabel>
@@ -993,17 +993,17 @@ function TreeRows({
 }): ReactElement {
   const drift = hasDrift(node);
   return (
-    <div className={depth > 0 ? "cai-branch" : undefined}>
+    <div className={depth > 0 ? "corpdex-branch" : undefined}>
       <DataRow selected={selected === node.id}>
         <button
           type="button"
-          className="cai-button"
+          className="corpdex-button"
           data-state={node.state}
           style={targetStyle(node.state)}
           aria-pressed={selected === node.id}
           onClick={() => onSelect(node.id)}
         >
-          <Id>{node.id}</Id> {node.title} <span className="cai-muted">{node.label}</span>
+          <Id>{node.id}</Id> {node.title} <span className="corpdex-muted">{node.label}</span>
           <StateMarks node={node} />
         </button>
         <div>
@@ -1013,7 +1013,7 @@ function TreeRows({
               <Pill tone="warn">drift</Pill>
               <Id>{node.expectedFolder}</Id>
               {selected === node.id ? (
-                <button type="button" className="cai-button" onClick={onMoveFolder}>
+                <button type="button" className="corpdex-button" onClick={onMoveFolder}>
                   Move the folder
                 </button>
               ) : null}

@@ -11,7 +11,7 @@ import { registerSidebar } from "./host/tree.ts";
 
 export function activate(context: vscode.ExtensionContext): void {
   if (typeof context.extensionPath === "string") pointEngineAtBundle(context.extensionPath);
-  // Register the side panel before the caid probe.
+  // Register the side panel before the graphkitd probe.
   const sidebar = registerSidebar(context);
   registerCommands(context, sidebar);
   if (typeof vscode.workspace.onDidChangeConfiguration === "function") {
@@ -35,7 +35,7 @@ function safeRegister(register: () => void): void {
   try {
     register();
   } catch {
-    // A caid or host error must not block the side panel.
+    // A graphkitd or host error must not block the side panel.
   }
 }
 

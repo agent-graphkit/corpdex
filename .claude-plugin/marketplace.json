@@ -1,12 +1,12 @@
 {
-  "name": "benvdbergh-cai",
-  "description": "The CAI plugin for Claude Code.",
+  "name": "agent-graphkit",
+  "description": "The Corpdex plugin for Claude Code.",
   "owner": { "name": "benvdbergh" },
   "plugins": [
     {
-      "name": "cai",
-      "source": "./apps/cai/plugin",
-      "description": "CAI knowledge graph: the agent skill and the cai-mcp server."
+      "name": "corpdex",
+      "source": "./apps/corpdex/plugin",
+      "description": "Corpdex knowledge graph: the agent skill and the corpdex-mcp server."
     }
   ]
 }

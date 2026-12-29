@@ -1,6 +1,6 @@
 /**
  * Save the explorer's filters as a viewpoint (FEAT-057): the draft viewpoint and the settings it
- * cannot hold. Pure, so it is tested without caid.
+ * cannot hold. Pure, so it is tested without graphkitd.
  *
  * Reads the filters (FEAT-052) and scope (FEAT-055) slices and writes nothing. The draft uses the
  * viewpoint shape of FEAT-037 as it is: no new fields (FEAT-057 · Scope · Out).
@@ -22,7 +22,7 @@ export interface DraftInput {
   question: string;
   /** Viewpoint ids already in `model/viewpoints/`, so the new file does not replace one. */
   existingIds?: readonly string[];
-  /** From `GET /model` when caid is connected. Without it, type labels and the graph's relations stand in. */
+  /** From `GET /model` when graphkitd is connected. Without it, type labels and the graph's relations stand in. */
   model?: ModelHints;
 }
 
@@ -130,7 +130,7 @@ export function draftViewpoint(input: DraftInput): ViewpointDraft {
     draft: true,
     positions: {},
   };
-  // A viewpoint without a measure has no measure line (caid writes none).
+  // A viewpoint without a measure has no measure line (graphkitd writes none).
   const yaml = toYaml(viewpoint)
     .split("\n")
     .filter((line) => line !== "measure: ")

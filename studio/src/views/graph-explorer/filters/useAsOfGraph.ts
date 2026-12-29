@@ -1,10 +1,10 @@
 /**
  * As-of on live data (FEAT-052, AC-052.3): the loaded graph holds only today's edges, so a past
- * date re-reads the graph from caid through FEAT-051's `explorer-graph` query. Explorer state
+ * date re-reads the graph from graphkitd through FEAT-051's `explorer-graph` query. Explorer state
  * (selection, filters, layout) stays as it is; only the graph underneath changes.
  */
 import { useEffect, useState } from "react";
-import { errorText } from "../../../caid/browser.ts";
+import { errorText } from "../../../graphkitd/browser.ts";
 import type { ExplorerGraph } from "../graph.ts";
 
 /** Reads the graph as it was at the end of a day (`YYYY-MM-DD`). */
