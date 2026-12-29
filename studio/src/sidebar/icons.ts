@@ -1,4 +1,4 @@
-/** 16x16 stroke SVG path definitions matching design/studio/CAI Studio.html. */
+/** 16x16 stroke SVG path definitions matching design/studio/Corpdex Studio.html. */
 export const SIDEBAR_ICONS = {
   ingest: "M12 3v12m0 0l-4-4m4 4l4-4M4 17v4h16v-4",
   review: "M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5",

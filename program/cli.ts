@@ -3,6 +3,6 @@
 // `corpdex serve` starts graphkitd with Corpdex's app definition.
 import "./assets.ts";
 import { run } from "@graphkit/cli/commands";
-import { Corpdex } from "./app.ts";
+import { CORPDEX } from "./app.ts";
 
-process.exitCode = await run(process.argv.slice(2), { out: (l) => console.log(l), err: (l) => console.error(l) }, Corpdex);
+process.exitCode = await run(process.argv.slice(2), { out: (l) => console.log(l), err: (l) => console.error(l) }, CORPDEX);

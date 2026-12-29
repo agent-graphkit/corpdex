@@ -3,4 +3,4 @@
 import { type Program, programOf } from "@graphkit/cli/program";
 
 /** Corpdex and the connectors that it ships besides the vault. A new connector is added here and nowhere else. */
-export const Corpdex: Program = programOf({ name: "Corpdex", description: "the user's company knowledge graph", externalWrites: false }, []);
+export const CORPDEX: Program = programOf({ name: "Corpdex", description: "the user's company knowledge graph", externalWrites: false }, []);

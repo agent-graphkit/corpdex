@@ -5,6 +5,6 @@ import { readFileSync } from "node:fs";
 import { agentInstructions, GUIDE_FILE } from "@graphkit/agent-kit";
 import { engineAsset } from "@graphkit/core/assets";
 import { startMcp } from "@graphkit/mcp/start";
-import { Corpdex } from "./app.ts";
+import { CORPDEX } from "./app.ts";
 
-await startMcp(process.argv.slice(2), Corpdex.app, agentInstructions(Corpdex.app, readFileSync(engineAsset(`methods/${GUIDE_FILE}`), "utf8")));
+await startMcp(process.argv.slice(2), CORPDEX.app, agentInstructions(CORPDEX.app, readFileSync(engineAsset(`methods/${GUIDE_FILE}`), "utf8")));
