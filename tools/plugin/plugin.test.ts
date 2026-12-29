@@ -154,7 +154,7 @@ describe("FEAT-076 Claude Code plugin", () => {
     expect(() => stampVersion(readFileSync(MANIFEST, "utf8"), "v1.2.3")).toThrow(/major/);
 
     const workflow = parse(readFileSync(join(ROOT, ".github", "workflows", "release.yml"), "utf8")) as { on: unknown; jobs: Record<string, any> };
-    expect(workflow.on).toEqual({ push: { tags: ["v*"] } });
+    expect(workflow.on).toEqual({ push: { tags: ["cai-v*"] } });
     const job = workflow.jobs.plugin;
     expect(job.needs).toEqual(["build", "npm"]);
     expect(job.permissions).toEqual({ contents: "write" });
