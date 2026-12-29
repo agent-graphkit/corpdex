@@ -1,0 +1,434 @@
+/*
+ * Shared graph vocabulary (FEAT-062, D34). Every color is a VS Code theme variable; a hex value is
+ * only the fallback outside VS Code (AC-062.10). Kind, target and change never rely on color alone.
+ */
+
+.corpdex-shell,
+.corpdex-graph {
+  --corpdex-graph-surface: var(--vscode-editorWidget-background, #252526);
+  --corpdex-graph-text: var(--vscode-foreground, #cccccc);
+  --corpdex-graph-muted: var(--vscode-descriptionForeground, #9d9d9d);
+  --corpdex-graph-outline: var(--vscode-contrastBorder, var(--vscode-widget-border, #6b6b6b));
+  --corpdex-graph-edge: var(--vscode-descriptionForeground, #9d9d9d);
+  --corpdex-graph-focus: var(--vscode-focusBorder, #0078d4);
+  --corpdex-graph-selection: var(--corpdex-highlight, var(--vscode-focusBorder, #0078d4));
+  --corpdex-graph-background: var(--vscode-editor-background, #1e1e1e);
+  --corpdex-graph-added: var(--vscode-gitDecoration-addedResourceForeground, #81b88b);
+  --corpdex-graph-changed: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d);
+  --corpdex-graph-removed: var(--vscode-gitDecoration-deletedResourceForeground, #c74e39);
+  --corpdex-graph-unchanged: var(--vscode-descriptionForeground, #9d9d9d);
+}
+
+/* ---- Node card ------------------------------------------------------------------------------ */
+
+.corpdex-node-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 6px 12px;
+  color: var(--corpdex-graph-text);
+  background: var(--corpdex-graph-surface);
+  border: 1px solid var(--corpdex-graph-outline);
+  border-radius: 16px;
+  font-family: var(--vscode-font-family);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.corpdex-node-card[data-shape="square"],
+.corpdex-node-card[data-shape="diamond"] {
+  border-radius: 2px;
+}
+
+.corpdex-node-card[data-target="true"] {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+.corpdex-node-card[data-change="added"] {
+  border-color: var(--corpdex-graph-added);
+}
+
+.corpdex-node-card[data-change="changed"] {
+  border-color: var(--corpdex-graph-changed);
+}
+
+.corpdex-node-card[data-change="removed"] {
+  border-color: var(--corpdex-graph-removed);
+}
+
+.corpdex-node-card[data-change="unchanged"] {
+  border-color: var(--corpdex-graph-unchanged);
+}
+
+.corpdex-node-card[data-selected="true"],
+.corpdex-node-card[aria-pressed="true"],
+.corpdex-edge-card[aria-pressed="true"] {
+  outline: 2px solid var(--corpdex-graph-selection);
+  outline-offset: 2px;
+}
+
+.corpdex-node-card[data-highlighted="true"] {
+  outline: 1px solid var(--corpdex-graph-selection);
+  outline-offset: 1px;
+}
+
+.corpdex-node-card[data-dimmed="true"] {
+  opacity: 0.35;
+}
+
+button.corpdex-node-card {
+  cursor: pointer;
+}
+
+button.corpdex-node-card:hover {
+  background: var(--vscode-list-hoverBackground, var(--corpdex-graph-surface));
+}
+
+button.corpdex-node-card:focus-visible {
+  outline: 2px solid var(--corpdex-graph-focus);
+  outline-offset: 1px;
+}
+
+.corpdex-node-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.corpdex-node-card-mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--corpdex-graph-text);
+  transform: rotate(45deg);
+}
+
+.corpdex-node-card-title {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.corpdex-node-card-title[data-id="true"] {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-weight: 400;
+}
+
+.corpdex-node-card-meta {
+  overflow: hidden;
+  color: var(--corpdex-graph-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.corpdex-graph-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.corpdex-graph-badge {
+  display: inline-block;
+  padding: 0 6px;
+  color: var(--corpdex-graph-muted);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.corpdex-graph-badge[data-tone="added"] {
+  color: var(--corpdex-graph-added);
+}
+
+.corpdex-graph-badge[data-tone="changed"] {
+  color: var(--corpdex-graph-changed);
+}
+
+.corpdex-graph-badge[data-tone="removed"] {
+  color: var(--corpdex-graph-removed);
+}
+
+.corpdex-graph-badge[data-tone="unchanged"] {
+  color: var(--corpdex-graph-unchanged);
+}
+
+/* ---- Edge card ------------------------------------------------------------------------------ */
+
+.corpdex-edge-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 4px;
+  color: var(--corpdex-graph-text);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+
+button.corpdex-edge-card {
+  cursor: pointer;
+}
+
+button.corpdex-edge-card:hover {
+  background: var(--vscode-list-hoverBackground, var(--corpdex-graph-surface));
+}
+
+button.corpdex-edge-card:focus-visible {
+  outline: 2px solid var(--corpdex-graph-focus);
+  outline-offset: -2px;
+}
+
+.corpdex-edge-card-line {
+  flex: none;
+  width: 18px;
+  border-top: 2px solid var(--corpdex-graph-edge);
+}
+
+.corpdex-edge-card-line[data-dashed="true"] {
+  border-top-style: dashed;
+}
+
+.corpdex-edge-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.corpdex-edge-card-relation {
+  color: var(--corpdex-graph-muted);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 11px;
+}
+
+.corpdex-edge-card-other {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.corpdex-edge-card-meta {
+  overflow: hidden;
+  color: var(--corpdex-graph-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- Legend --------------------------------------------------------------------------------- */
+
+.corpdex-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--corpdex-graph-muted);
+  font-size: 11px;
+  list-style: none;
+}
+
+.corpdex-graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.corpdex-graph-glyph {
+  box-sizing: border-box;
+  flex: none;
+  width: 14px;
+  height: 10px;
+  border: 1px solid var(--corpdex-graph-text);
+}
+
+.corpdex-graph-glyph[data-glyph="rounded"] {
+  border-radius: 5px;
+}
+
+.corpdex-graph-glyph[data-glyph="diamond"] {
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  transform: rotate(45deg);
+}
+
+.corpdex-graph-glyph[data-glyph="dashed-outline"] {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+.corpdex-graph-glyph[data-glyph="dashed-line"] {
+  height: 0;
+  border: 0;
+  border-top: 2px dashed var(--corpdex-graph-edge);
+}
+
+.corpdex-graph-glyph[data-glyph="tone-added"] {
+  border: 2px solid var(--corpdex-graph-added);
+}
+
+.corpdex-graph-glyph[data-glyph="tone-changed"] {
+  border: 2px solid var(--corpdex-graph-changed);
+}
+
+.corpdex-graph-glyph[data-glyph="tone-removed"] {
+  border: 2px solid var(--corpdex-graph-removed);
+}
+
+.corpdex-graph-glyph[data-glyph="tone-unchanged"] {
+  border: 2px solid var(--corpdex-graph-unchanged);
+}
+
+/* ---- 2D canvas ------------------------------------------------------------------------------ */
+
+.corpdex-graph-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  color: var(--corpdex-graph-text);
+}
+
+.corpdex-graph-canvas-flow {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.corpdex-graph-canvas .react-flow {
+  --xy-background-color: var(--corpdex-graph-background);
+  --xy-edge-stroke: var(--corpdex-graph-edge);
+  --xy-edge-stroke-selected: var(--corpdex-graph-selection);
+  --xy-node-border: none;
+  --xy-node-color: var(--corpdex-graph-text);
+  --xy-handle-background-color: var(--corpdex-graph-outline);
+  --xy-attribution-background-color: var(--corpdex-graph-background);
+}
+
+.corpdex-graph-canvas .react-flow__node {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.corpdex-graph-canvas .react-flow__node:focus-visible {
+  outline: 2px solid var(--corpdex-graph-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.corpdex-graph-canvas .react-flow__handle {
+  visibility: hidden;
+}
+
+.corpdex-graph-canvas .react-flow__edge-path {
+  stroke: var(--corpdex-graph-edge);
+  stroke-width: 1.5;
+}
+
+.corpdex-graph-canvas .react-flow__edge.corpdex-edge-dashed .react-flow__edge-path {
+  stroke-dasharray: 6 4;
+}
+
+.corpdex-graph-canvas .react-flow__edge.corpdex-edge-highlighted .react-flow__edge-path {
+  stroke: var(--corpdex-graph-selection);
+  stroke-width: 2;
+}
+
+.corpdex-graph-canvas .react-flow__edge.corpdex-edge-dimmed {
+  opacity: 0.2;
+}
+
+.corpdex-graph-canvas .react-flow__edge.corpdex-edge-added .react-flow__edge-path {
+  stroke: var(--corpdex-graph-added);
+}
+
+.corpdex-graph-canvas .react-flow__edge.corpdex-edge-changed .react-flow__edge-path {
+  stroke: var(--corpdex-graph-changed);
+}
+
+.corpdex-graph-canvas .react-flow__edge.corpdex-edge-removed .react-flow__edge-path {
+  stroke: var(--corpdex-graph-removed);
+}
+
+.corpdex-graph-canvas .react-flow__edge-text {
+  fill: var(--corpdex-graph-muted);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 10px;
+}
+
+.corpdex-graph-canvas .react-flow__edge-textbg {
+  fill: var(--corpdex-graph-background);
+}
+
+.corpdex-graph-canvas .react-flow__controls {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--corpdex-graph-outline);
+}
+
+.corpdex-graph-canvas .react-flow__controls-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  color: var(--corpdex-graph-text);
+  background: var(--corpdex-graph-surface);
+  border: 0;
+  cursor: pointer;
+}
+
+.corpdex-graph-canvas .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.corpdex-graph-canvas .react-flow__controls-button:focus-visible {
+  outline: 2px solid var(--corpdex-graph-focus);
+}
+
+.corpdex-graph-tooltip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  max-width: 60%;
+  padding: 4px 8px;
+  color: var(--vscode-editorHoverWidget-foreground, var(--corpdex-graph-text));
+  background: var(--vscode-editorHoverWidget-background, var(--corpdex-graph-surface));
+  border: 1px solid var(--vscode-editorHoverWidget-border, var(--corpdex-graph-outline));
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.corpdex-graph-status {
+  margin: 4px 0;
+  color: var(--corpdex-graph-muted);
+  font-size: 11px;
+}
+
+.corpdex-graph-status[data-failed="true"] {
+  color: var(--vscode-editorWarning-foreground, var(--corpdex-graph-text));
+}

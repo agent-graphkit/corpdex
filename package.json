@@ -1,0 +1,68 @@
+{
+  "name": "@benvdbergh/corpdex",
+  "version": "0.0.0",
+  "description": "Corpdex, a corporate second brain: a local knowledge graph and second brain for knowledge workers, shared by you and your AI agents over MCP. Ships the graphkitd engine, the corpdex CLI and the corpdex-mcp server.",
+  "keywords": [
+    "knowledge-graph",
+    "second-brain",
+    "mcp",
+    "model-context-protocol",
+    "enterprise-architecture",
+    "ai-agents",
+    "local-first",
+    "claude-code"
+  ],
+  "homepage": "https://github.com/agent-graphkit/corpdex#readme",
+  "bugs": {
+    "url": "https://github.com/agent-graphkit/corpdex/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agent-graphkit/corpdex.git"
+  },
+  "license": "MIT",
+  "author": "benvdbergh (https://github.com/benvdbergh)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "corpdex": "dist/cli.js",
+    "corpdex-mcp": "dist/mcp.js"
+  },
+  "files": [
+    "dist/",
+    "methods/",
+    "!methods/**/*.test.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "gen:studio-client": "node tools/studio-client/generate.ts",
+    "gen:plugin": "node tools/plugin/generate.ts",
+    "corpdex": "node program/cli.ts",
+    "corpdex-mcp": "node program/mcp.ts",
+    "studio:preview": "npm --prefix studio run preview",
+    "studio:test": "npm --prefix studio run test",
+    "studio:typecheck": "npm --prefix studio run typecheck",
+    "studio:build": "npm --prefix studio run build",
+    "build:package": "node tools/package/build.ts",
+    "prepack": "npm run build:package"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "rolldown": "~1.6.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "agent-graphkit": "0.1.0"
+  }
+}

@@ -1,0 +1,14 @@
+.rv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rv-grid > section {
+  flex: 1 1 280px;
+}
+
+.rv-target {
+  outline: 1px dashed var(--vscode-descriptionForeground);
+  outline-offset: 2px;
+}

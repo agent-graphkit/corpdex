@@ -1,0 +1,48 @@
+/* The change graph (FEAT-064): the drawing, then its edges as edge cards. */
+
+.corpdex-change-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.corpdex-change-graph-drawing {
+  display: flex;
+  min-height: 240px;
+}
+
+.corpdex-change-edges {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.corpdex-change-edge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.corpdex-change-edge-from {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  color: var(--corpdex-graph-text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.corpdex-change-edge > .corpdex-edge-card {
+  flex: 1;
+}
+
+.corpdex-change-edge > .corpdex-graph-badge {
+  flex: none;
+  font-family: var(--vscode-editor-font-family, monospace);
+}

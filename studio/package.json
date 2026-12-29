@@ -1,0 +1,572 @@
+{
+  "name": "corpdex-studio",
+  "version": "0.0.0",
+  "private": true,
+  "displayName": "Corpdex Studio",
+  "description": "Browse and maintain your Corpdex knowledge graph in VS Code: domain dashboards, the graph explorer, the review queue and viewpoints. Needs the Corpdex engine (npm i -g @benvdbergh/corpdex).",
+  "publisher": "benvdbergh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/agent-graphkit/corpdex.git"
+  },
+  "homepage": "https://github.com/agent-graphkit/corpdex#readme",
+  "bugs": {
+    "url": "https://github.com/agent-graphkit/corpdex/issues"
+  },
+  "categories": ["Visualization", "Other"],
+  "keywords": ["knowledge graph", "second brain", "mcp", "enterprise architecture", "ai agents"],
+  "engines": {
+    "node": ">=22.18",
+    "vscode": "^1.99.0"
+  },
+  "main": "./out/extension.cjs",
+  "activationEvents": [
+    "workspaceContains:workspace.yaml"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "preview": "vite --host 127.0.0.1 --port 5190 --strictPort",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "vite build --mode extension && vite build --mode webview",
+    "build:dev": "vite build --mode extension --sourcemap && vite build --mode webview --sourcemap",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "3d-force-graph": "^1.81.9",
+    "@xyflow/react": "^13.1.0",
+    "elkjs": "^0.12.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.188.0",
+    "@types/vscode": "~1.99.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vscode/vsce": "^4.1.1",
+    "jsdom": "^31.3.0",
+    "ovsx": "1.5.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "corpdex",
+          "title": "Corpdex",
+          "icon": "media/corpdex.svg"
+        }
+      ]
+    },
+    "views": {
+      "corpdex": [
+        {
+          "id": "corpdex.views",
+          "name": "Studio",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "corpdex.runCheck",
+        "title": "Corpdex: Run check"
+      },
+      {
+        "command": "corpdex.switchWorkspace",
+        "title": "Corpdex: Switch workspace"
+      },
+      {
+        "command": "corpdex.openDomain",
+        "title": "Corpdex: Open domain"
+      },
+      {
+        "command": "corpdex.openView",
+        "title": "Corpdex: Open view"
+      },
+      {
+        "command": "corpdex.serviceActions",
+        "title": "Corpdex: Service actions"
+      },
+      {
+        "command": "corpdex.openSettings",
+        "title": "Corpdex: Open settings",
+        "icon": "$(settings-gear)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "corpdex.openView",
+          "when": "false"
+        },
+        {
+          "command": "corpdex.serviceActions",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "corpdex.openSettings",
+          "when": "view == corpdex.views",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": [
+      {
+        "title": "Corpdex Studio",
+        "order": 1,
+        "properties": {
+          "studio.highlight_color": {
+            "type": "string",
+            "default": "theme",
+            "description": "Accent color for selection, focus and primary buttons. Use theme or a hex value."
+          },
+          "corpdex.autoStart": {
+            "type": "boolean",
+            "default": true,
+            "description": "Start graphkitd when the Studio activates in a trusted window. Set false to start graphkitd from the status item."
+          }
+        }
+      },
+      {
+        "title": "Corpdex: Workspace & Folders",
+        "order": 2,
+        "properties": {
+          "corpdex.workspace.path": {
+            "type": "string",
+            "default": "",
+            "scope": "resource",
+            "description": "Optional explicit path to the Corpdex workspace folder containing workspace.yaml."
+          },
+          "corpdex.connectors.vault.root": {
+            "type": "string",
+            "default": "vault/",
+            "scope": "resource",
+            "description": "Root folder of the vault, relative to the workspace folder or absolute."
+          },
+          "corpdex.folders.inbox": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": ["TO BE SORTED"],
+            "scope": "resource",
+            "description": "Inbox folder names."
+          },
+          "corpdex.folders.reviews": {
+            "type": "string",
+            "default": "reviews",
+            "scope": "resource",
+            "description": "Folder for the review notes."
+          },
+          "corpdex.ingest.watchFolders": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": ["TO BE SORTED"],
+            "scope": "resource",
+            "description": "Folders that the ingest watch reads."
+          },
+          "corpdex.excludedFolders": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": [],
+            "scope": "resource",
+            "description": "Folders that ingest skips."
+          }
+        }
+      },
+      {
+        "title": "Corpdex: Classifier, Confidence & Ranking",
+        "order": 3,
+        "properties": {
+          "corpdex.classifier.minTypeScore": {
+            "type": "number",
+            "default": 0.4,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Classifier score below which ingest does not set a type. A classifier score, not a confidence."
+          },
+          "corpdex.classifier.sureScore": {
+            "type": "number",
+            "default": 0.7,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Classifier score at or above which a type counts as sure, as in Apply all sure."
+          },
+          "corpdex.classifier.ambiguityMargin": {
+            "type": "number",
+            "default": 0.1,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Gap between two classifier scores that marks the candidates as ambiguous."
+          },
+          "corpdex.classifier.autoApplyScore": {
+            "type": "number",
+            "default": 0.85,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Classifier score at or above which ingest.apply at level auto applies an item."
+          },
+          "corpdex.minimumConfidence.impact": {
+            "type": "number",
+            "default": 0.7,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Impact follows only edges at or above this strength. 0 follows every edge, unrated too."
+          },
+          "corpdex.minimumConfidence.searchFlag": {
+            "type": "number",
+            "default": 0.7,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Search flags core entities rated below this relevance. Unrated entities are not flagged."
+          },
+          "corpdex.minimumConfidence.explorer": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "The graph explorer colours edges below this strength as low confidence. 0 colours none."
+          },
+          "corpdex.minimumConfidence.health": {
+            "type": "number",
+            "default": 0.7,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "The health check reports core edges below this strength. 0 turns the check off."
+          },
+          "corpdex.minimumConfidence.expectations": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Expectations count only edges at or above this strength. 0 counts every edge, rated or unrated."
+          },
+          "corpdex.ranking.core.layerWeight": {
+            "type": "number",
+            "default": 1.0,
+            "minimum": 0,
+            "scope": "resource",
+            "description": "Core layer weight in the rank product."
+          },
+          "corpdex.ranking.core.halfLifeDays": {
+            "type": "number",
+            "default": 180,
+            "minimum": 1,
+            "scope": "resource",
+            "description": "Core layer half-life in days for priority decay."
+          },
+          "corpdex.ranking.working.layerWeight": {
+            "type": "number",
+            "default": 0.6,
+            "minimum": 0,
+            "scope": "resource",
+            "description": "Working layer weight in the rank product."
+          },
+          "corpdex.ranking.working.halfLifeDays": {
+            "type": "number",
+            "default": 30,
+            "minimum": 1,
+            "scope": "resource",
+            "description": "Working layer half-life in days for priority decay."
+          }
+        }
+      },
+      {
+        "title": "Corpdex: Autonomy",
+        "order": 4,
+        "properties": {
+          "corpdex.autonomy.notes.edit": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "auto",
+            "scope": "resource",
+            "description": "Edit notes in the vault."
+          },
+          "corpdex.autonomy.nodes.organize": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "auto",
+            "scope": "resource",
+            "description": "Create, rename, or move nodes and notes (up to 25 files)."
+          },
+          "corpdex.autonomy.core.write": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "auto",
+            "scope": "resource",
+            "description": "Agent writes to the core through MCP. Edges below the trust threshold wait in the review queue."
+          },
+          "corpdex.autonomy.working.write": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "auto",
+            "scope": "resource",
+            "description": "Write working-layer nodes and edges."
+          },
+          "corpdex.autonomy.proposals.queue": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "auto",
+            "scope": "resource",
+            "description": "Classify and queue proposals."
+          },
+          "corpdex.autonomy.ingest.apply": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "propose",
+            "scope": "resource",
+            "description": "Apply ingest items without a person deciding. At level auto, items at or above classifier.auto_apply_score are applied."
+          },
+          "corpdex.autonomy.ingest.run": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "propose",
+            "scope": "resource",
+            "description": "Re-read vault notes for an agent (run_ingest). At propose, the graph changes go to the review queue as one batch. At notify or auto, an agent can write them directly when you ask it to; notify also tells you. Blocked refuses the call."
+          },
+          "corpdex.autonomy.review.decide": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "notify",
+            "scope": "resource",
+            "description": "Decide edges that wait in the review queue."
+          },
+          "corpdex.autonomy.edge.supersede": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "notify",
+            "scope": "resource",
+            "description": "Supersede a core edge."
+          },
+          "corpdex.autonomy.working.promote": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "propose",
+            "scope": "resource",
+            "description": "Promote a working item to the core."
+          },
+          "corpdex.autonomy.working.merge": {
+            "type": "string",
+            "enum": ["notify", "propose", "blocked"],
+            "default": "propose",
+            "scope": "resource",
+            "description": "Merge a working node into a core node. Do not set this class to auto."
+          },
+          "corpdex.autonomy.node.retire": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "notify",
+            "scope": "resource",
+            "description": "Retire a node."
+          },
+          "corpdex.autonomy.bulk.change": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "propose",
+            "scope": "resource",
+            "description": "Hard-delete nodes, or change more than 25 files. This limit includes a folder move."
+          },
+          "corpdex.autonomy.model.change": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "propose",
+            "scope": "resource",
+            "description": "Change domains, types, relations, or expectations."
+          },
+          "corpdex.autonomy.viewpoint.change": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "notify",
+            "scope": "resource",
+            "description": "Create, edit, or delete a saved viewpoint."
+          },
+          "corpdex.autonomy.target.realize": {
+            "type": "string",
+            "enum": ["auto", "notify", "propose", "blocked"],
+            "default": "propose",
+            "scope": "resource",
+            "description": "Realize a target element."
+          },
+          "corpdex.autonomy.external.write": {
+            "type": "string",
+            "enum": ["blocked"],
+            "default": "blocked",
+            "scope": "resource",
+            "description": "External writes of any kind. Do not lift this class in v1."
+          }
+        }
+      },
+      {
+        "title": "Corpdex: Ingest, Promotion & Working Layer",
+        "order": 5,
+        "properties": {
+          "corpdex.ingest.coverageTarget": {
+            "type": "number",
+            "default": 0.95,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Coverage that lets a folder graduate."
+          },
+          "corpdex.ingest.extract": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": ["decisions", "entities", "actions"],
+            "scope": "resource",
+            "description": "Items that ingest extracts from notes."
+          },
+          "corpdex.ingest.bulkLimit": {
+            "type": "integer",
+            "default": 25,
+            "minimum": 1,
+            "scope": "resource",
+            "description": "File count that needs approval."
+          },
+          "corpdex.review.maxBatchSize": {
+            "type": "integer",
+            "default": 15,
+            "minimum": 1,
+            "scope": "resource",
+            "description": "Most changes in one review batch. A bigger ingest is split into parts."
+          },
+          "corpdex.context.gate": {
+            "type": "string",
+            "enum": ["require", "warn", "off"],
+            "enumDescriptions": [
+              "Refuse an agent's write without a context that covers it.",
+              "Let the write through and log the miss.",
+              "Do not check."
+            ],
+            "default": "warn",
+            "scope": "resource",
+            "description": "What graphkitd does when an agent writes without a recent context. It steers agents and is not a security boundary."
+          },
+          "corpdex.context.clearScore": {
+            "type": "number",
+            "default": 0.85,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Match score at or above which an entity clearly matches an agent's task. A score, not a confidence."
+          },
+          "corpdex.context.candidateScore": {
+            "type": "number",
+            "default": 0.5,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Match score below which an entity does not match an agent's task. A score, not a confidence."
+          },
+          "corpdex.promotion.minEvidence": {
+            "type": "integer",
+            "default": 2,
+            "minimum": 1,
+            "scope": "resource",
+            "description": "Evidence count before creating a promotion candidate."
+          },
+          "corpdex.promotion.minScore": {
+            "type": "number",
+            "default": 0.4,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Promotion score below which no promotion candidate is made. A score, not a confidence."
+          },
+          "corpdex.resolution.mergeThreshold": {
+            "type": "number",
+            "default": 0.9,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "resource",
+            "description": "Similarity that queues a merge."
+          },
+          "corpdex.working.extractFromNotes": {
+            "type": "string",
+            "enum": ["off", "on"],
+            "default": "off",
+            "scope": "resource",
+            "description": "Extract working items from weak notes."
+          }
+        }
+      },
+      {
+        "title": "Corpdex: Providers & Ports",
+        "order": 6,
+        "properties": {
+          "corpdex.embedding.provider": {
+            "type": "string",
+            "enum": ["local", "none", "hosted"],
+            "default": "local",
+            "scope": "resource",
+            "description": "Provider that embeds text."
+          },
+          "corpdex.embedding.model": {
+            "type": "string",
+            "default": "nomic-embed-text",
+            "scope": "resource",
+            "description": "Model that the local runtime embeds with."
+          },
+          "corpdex.embedding.dimensions": {
+            "type": "integer",
+            "default": 768,
+            "minimum": 1,
+            "scope": "resource",
+            "description": "Size of each embedding vector."
+          },
+          "corpdex.embedding.idleMinutes": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 0,
+            "scope": "resource",
+            "description": "Idle minutes before the local model stops."
+          },
+          "corpdex.agent.provider": {
+            "type": "string",
+            "enum": ["none", "local", "hosted"],
+            "default": "none",
+            "scope": "resource",
+            "description": "Provider for agent steps in automations."
+          },
+          "corpdex.ports.graphkitd": {
+            "type": "integer",
+            "default": 7421,
+            "minimum": 1024,
+            "maximum": 65535,
+            "scope": "resource",
+            "description": "Local port for graphkitd."
+          },
+          "corpdex.ports.embedding": {
+            "type": "integer",
+            "default": 11434,
+            "minimum": 1024,
+            "maximum": 65535,
+            "scope": "resource",
+            "description": "Local port for the embedding runtime."
+          }
+        }
+      }
+    ]
+  }
+}

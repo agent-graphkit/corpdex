@@ -1,0 +1,43 @@
+{
+  "name": "corpdex",
+  "displayName": "Corpdex",
+  "description": "Use your Corpdex knowledge graph from Claude Code: the agent skill and the corpdex-mcp server.",
+  "author": {
+    "name": "benvdbergh",
+    "url": "https://github.com/benvdbergh"
+  },
+  "homepage": "https://github.com/agent-graphkit/corpdex#readme",
+  "repository": "https://github.com/agent-graphkit/corpdex",
+  "license": "MIT",
+  "keywords": [
+    "knowledge-graph",
+    "mcp",
+    "enterprise-architecture"
+  ],
+  "userConfig": {
+    "workspace": {
+      "type": "directory",
+      "title": "Corpdex workspace",
+      "description": "The workspace folder. Leave it empty to use GRAPHKIT_WORKSPACE or the folder that Claude Code opens.",
+      "default": ""
+    },
+    "profile": {
+      "type": "string",
+      "title": "Autonomy profile",
+      "description": "An autonomy profile from workspace.yaml. Leave it empty for the general profile.",
+      "default": ""
+    }
+  },
+  "mcpServers": {
+    "corpdex": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/corpdex-mcp.mjs"
+      ],
+      "env": {
+        "CORPDEX_PLUGIN_WORKSPACE": "${user_config.workspace}",
+        "CORPDEX_PLUGIN_PROFILE": "${user_config.profile}"
+      }
+    }
+  }
+}

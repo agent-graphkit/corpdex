@@ -1,0 +1,257 @@
+.corpdex-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  font-size: inherit;
+}
+
+.corpdex-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.corpdex-page-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.corpdex-page-lede {
+  margin: 4px 0 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 13px;
+}
+
+.corpdex-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.corpdex-section-label {
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.corpdex-card {
+  background: var(--vscode-sideBar-background, var(--vscode-editorWidget-background));
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 4px;
+}
+
+.corpdex-card-pad {
+  padding: 12px;
+}
+
+.corpdex-toolbar,
+.corpdex-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.corpdex-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, var(--vscode-contrastBorder, transparent)));
+  border-radius: 6px;
+}
+
+.corpdex-segmented-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 9px;
+  font: inherit;
+  font-size: 12px;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  cursor: pointer;
+}
+
+.corpdex-segmented-item:hover:not(:disabled):not([aria-pressed="true"]) {
+  color: var(--vscode-foreground);
+  background: var(--vscode-list-hoverBackground, transparent);
+}
+
+.corpdex-segmented-item[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--corpdex-highlight, var(--vscode-focusBorder)) 18%, transparent);
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
+}
+
+.corpdex-segmented-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.corpdex-segmented-item:focus-visible {
+  outline: 1px solid var(--corpdex-highlight, var(--vscode-focusBorder));
+  outline-offset: 1px;
+}
+
+.corpdex-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.corpdex-pill {
+  display: inline-block;
+  margin: 0 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.corpdex-pill-accent {
+  color: var(--corpdex-highlight, var(--vscode-focusBorder));
+  border-color: var(--corpdex-highlight, var(--vscode-focusBorder));
+}
+
+.corpdex-pill-target {
+  border-style: dashed;
+  border-color: var(--vscode-descriptionForeground);
+}
+
+.corpdex-notice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 6px;
+  background: var(--vscode-editorWidget-background, transparent);
+  font-size: 13px;
+}
+
+.corpdex-notice-info {
+  color: var(--vscode-foreground);
+}
+
+.corpdex-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.corpdex-field-label {
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+}
+
+.corpdex-id {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+}
+
+.corpdex-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.corpdex-split-main {
+  flex: 2 1 480px;
+  min-width: 0;
+}
+
+.corpdex-split-side {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.corpdex-data-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 5px;
+}
+
+.corpdex-data-row[data-selected="true"] {
+  background: var(--vscode-list-activeSelectionBackground, var(--vscode-list-hoverBackground));
+  color: var(--vscode-list-activeSelectionForeground);
+}
+
+.corpdex-meter-track {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 5px;
+  background: var(--vscode-input-background, transparent);
+}
+
+.corpdex-meter-fill {
+  height: 100%;
+}
+
+.corpdex-meter-ok {
+  background: var(--vscode-testing-iconPassed, var(--vscode-charts-green));
+}
+
+.corpdex-meter-warn {
+  background: var(--vscode-editorWarning-foreground);
+}
+
+.corpdex-meter-fail {
+  background: var(--vscode-editorError-foreground);
+}
+
+.corpdex-diff {
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+}
+
+.corpdex-diff-add {
+  color: var(--vscode-gitDecoration-addedResourceForeground, var(--vscode-testing-iconPassed));
+}
+
+.corpdex-diff-remove {
+  color: var(--vscode-gitDecoration-deletedResourceForeground, var(--vscode-editorError-foreground));
+}
+
+.corpdex-diff-change {
+  color: var(--vscode-gitDecoration-modifiedResourceForeground, var(--vscode-editorWarning-foreground));
+}
+
+.corpdex-ref {
+  color: var(--vscode-textLink-foreground);
+}
+
+.corpdex-drop {
+  padding: 16px;
+  border: 1px dashed var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 8px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.corpdex-branch {
+  margin: 4px 0 4px 12px;
+}
+
+.corpdex-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}

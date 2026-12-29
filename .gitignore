@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.state/
+.env
+.env.*
+.DS_Store
+studio/out/
+*.vsix
+debug.log
+*.tgz
