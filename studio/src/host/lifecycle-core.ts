@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
-import { isUnder, toPosix } from "@graphkit/core/paths";
+import { isUnder, toPosix } from "@agent-graphkit/core/paths";
 
 export const PARENT_LIMIT = 8;
 export const DEFAULT_GRAPHKITD_PORT = 7421;

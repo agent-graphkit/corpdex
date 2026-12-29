@@ -2,7 +2,7 @@
 // (methods/ and the bundled CLI that `corpdex serve` runs), then runs the CLI.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { setEngineAssetRoot, setEngineCliEntry } from "@graphkit/core/assets";
+import { setEngineAssetRoot, setEngineCliEntry } from "@agent-graphkit/core/assets";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 setEngineAssetRoot(packageRoot);

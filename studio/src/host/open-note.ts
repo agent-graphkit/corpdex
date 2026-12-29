@@ -2,9 +2,9 @@
 // A file must resolve, after realpath, inside the vault root or the model root, and must exist.
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import { vaultConfig, vaultSettingsIn } from "@graphkit/connector-vault/config";
-import { readWorkspaceDoc } from "@graphkit/core/config";
-import { toPosix, vaultPrefix } from "@graphkit/core/paths";
+import { vaultConfig, vaultSettingsIn } from "@agent-graphkit/connector-vault/config";
+import { readWorkspaceDoc } from "@agent-graphkit/core/config";
+import { toPosix, vaultPrefix } from "@agent-graphkit/core/paths";
 
 export interface TrustedFile {
   file: string;
