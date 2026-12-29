@@ -3,7 +3,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GUIDE_FILE, renderCorpdexSkill } from "@agent-graphkit/agent-kit";
+import { GUIDE_FILE, renderSkill } from "@agent-graphkit/agent-kit";
+import { CORPDEX } from "../../apps/corpdex/program/app.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const GUIDE = join(ROOT, "packages", "agent-kit", "methods", GUIDE_FILE);
@@ -11,7 +12,7 @@ export const OUTPUT = join(ROOT, "apps", "corpdex", "plugin", "skills", "corpdex
 
 /** The plugin skill: the guide with no workspace header, so the agent reads the model through get_model. */
 export function generate(): string {
-  return renderCorpdexSkill(readFileSync(GUIDE, "utf8"));
+  return renderSkill(CORPDEX.app, readFileSync(GUIDE, "utf8"));
 }
 
 const entry = process.argv[1];
