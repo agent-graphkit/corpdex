@@ -6,8 +6,8 @@
     "name": "benvdbergh",
     "url": "https://github.com/benvdbergh"
   },
-  "homepage": "https://github.com/benvdbergh/graphkit#readme",
-  "repository": "https://github.com/benvdbergh/graphkit",
+  "homepage": "https://github.com/agent-graphkit/graphkit#readme",
+  "repository": "https://github.com/agent-graphkit/graphkit",
   "license": "MIT",
   "keywords": [
     "knowledge-graph",

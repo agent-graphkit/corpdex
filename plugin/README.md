@@ -18,13 +18,13 @@ The plugin does not hold the engine. Install the engine first.
 2. In Claude Code, add the marketplace and install the plugin:
 
    ```
-   /plugin marketplace add benvdbergh/graphkit#release
+   /plugin marketplace add agent-graphkit/graphkit#release
    /plugin install cai@benvdbergh-cai
    ```
 
-   From a shell, use `claude plugin marketplace add benvdbergh/graphkit#release`, then `claude plugin install cai@benvdbergh-cai`.
+   From a shell, use `claude plugin marketplace add agent-graphkit/graphkit#release`, then `claude plugin install cai@benvdbergh-cai`.
 
-The `release` branch holds the latest release. It exists after the first release that includes the plugin. Until then, add `benvdbergh/graphkit` (the default branch).
+The `release` branch holds the latest release. It exists after the first release that includes the plugin. Until then, add `agent-graphkit/graphkit` (the default branch).
 
 ## Configure
 
