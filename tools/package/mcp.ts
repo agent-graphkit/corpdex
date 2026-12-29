@@ -2,7 +2,7 @@
 // corpdex-mcp starts on demand runs from this package.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { setEngineAssetRoot, setEngineCliEntry } from "@graphkit/core/assets";
+import { setEngineAssetRoot, setEngineCliEntry } from "@agent-graphkit/core/assets";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 setEngineAssetRoot(packageRoot);

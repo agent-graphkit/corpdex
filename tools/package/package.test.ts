@@ -24,7 +24,7 @@ describe("the npm package and the workspace packages", () => {
     const used: Record<string, string> = {};
     for (const member of members) {
       for (const [name, range] of Object.entries(member.dependencies ?? {})) {
-        if (name.startsWith("@graphkit/")) continue;
+        if (name.startsWith("@agent-graphkit/")) continue;
         expect(range, `${name} in ${member.name}`).toBe(root.dependencies?.[name]);
         used[name] = range;
       }

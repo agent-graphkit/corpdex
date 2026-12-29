@@ -4,8 +4,8 @@
 // generate.test.ts fails while the checked-in file is out of date.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { OPERATIONS, type Operation } from "@graphkit/core/api/operations";
-import type { JsonSchema, JsonType } from "@graphkit/core/api/schema";
+import { OPERATIONS, type Operation } from "@agent-graphkit/core/api/operations";
+import type { JsonSchema, JsonType } from "@agent-graphkit/core/api/schema";
 
 export const OUTPUT = fileURLToPath(new URL("../../apps/corpdex/studio/src/graphkitd/operations.gen.ts", import.meta.url));
 
