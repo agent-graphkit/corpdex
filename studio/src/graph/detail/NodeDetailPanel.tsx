@@ -1,6 +1,6 @@
 /**
  * The shared detail panel for every host view outside the Graph explorer (FEAT-063): it reads
- * `GET /node/{id}` and `GET /model`, keeps the Back history, draws the neighborhood snippet (FEAT-065) and offers Open in Graph explorer.
+ * `GET /nodes/{id}` and `GET /model`, keeps the Back history, draws the neighborhood snippet (FEAT-065) and offers Open in Graph explorer.
  */
 import { useCallback, useEffect, useState, type ReactElement } from "react";
 import { openStudioView, type GraphkitdCall } from "../../graphkitd/browser.ts";

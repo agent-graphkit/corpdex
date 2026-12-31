@@ -51,7 +51,7 @@ export async function forwardGraphkitdCall(
       headers: {
         accept: "application/json",
         authorization: `Bearer ${session.token}`,
-        "graphkit-api-version": "1",
+        "graphkit-api-version": "2",
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -98,8 +98,12 @@ export async function forwardGraphkitdCall(
   }
 }
 
-/** A view may not reach `/control/*`. Only the host stops graphkitd (FEAT-048). */
-function safePath(path: string): boolean {
+/**
+ * A view may not reach `/service/*`. Only the host stops graphkitd (FEAT-048). The query is left alone: it
+ * can't change where the call goes, and it holds free text such as a search for a URL.
+ */
+function safePath(address: string): boolean {
+  const path = address.split("?", 1)[0] ?? "";
   let decoded: string;
   try {
     decoded = decodeURIComponent(path);
@@ -109,7 +113,7 @@ function safePath(path: string): boolean {
   for (const text of [path, decoded]) {
     if (!text.startsWith("/") || text.startsWith("//")) return false;
     if (text.includes("://") || text.includes("\\") || text.includes("..")) return false;
-    if (/^\/control(?:[/?#]|$)/i.test(text)) return false;
+    if (/^\/service(?:[/?#]|$)/i.test(text)) return false;
   }
   return true;
 }

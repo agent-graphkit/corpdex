@@ -33,7 +33,7 @@ export interface ViewProps {
   call?: GraphkitdCall;
   /** `offline` skips the probe. Tests use `live` with a caller. */
   connection?: ConnectionMode;
-  /** Level for promotion when graphkitd is down. A live view shows the level `GET /working` returns. */
+  /** Level for promotion when graphkitd is down. A live view shows the level `GET /working-items` returns. */
   promoteLevel?: string;
 }
 
@@ -62,7 +62,7 @@ function priorityTone(priority: number | null): "ok" | "warn" {
 
 export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
   const fixture = useMemo<WorkingData | undefined>(() => (SAMPLES ? { items: fixtureItems(), edges: fixtureEdges() } : undefined), []);
-  const loadWorkspace = useCallback(async (run: GraphkitdCall): Promise<WorkingData> => readWorkingList(await run("GET", "/working")), []);
+  const loadWorkspace = useCallback(async (run: GraphkitdCall): Promise<WorkingData> => readWorkingList(await run("GET", "/working-items")), []);
   const loaded = useGraphkitdLoad<WorkingData>({
     connection,
     call,
@@ -143,7 +143,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
       const body: Record<string, unknown> = { title: nextTitle };
       if (nextLabel !== "") body.label = nextLabel;
       if (nextRelation !== "") body.relations = [{ relation: nextRelation, to: nextTarget, confidence: 1 }];
-      const result = readRemember(await run("POST", "/working", body));
+      const result = readRemember(await run("POST", "/working-items", body));
       if (result.status === "queued") {
         setNotice("The write is queued.");
         return;
@@ -162,11 +162,11 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
       }
       let nextEdges = edges;
       try {
-        const detail = await run("GET", `/node/${encodeURIComponent(result.node_id)}?include_working=true`);
+        const detail = await run("GET", `/nodes/${encodeURIComponent(result.node_id)}?include_working=true`);
         const mapped = edgesFromNode(result.node_id, nextTitle, detail);
         if (mapped.length > 0) nextEdges = [...edges, ...mapped];
       } catch {
-        // The item still shows. GET /node did not return edges.
+        // The item still shows. GET /nodes/{id} did not return edges.
       }
       const item: WorkingItem = {
         id: result.node_id,
@@ -210,7 +210,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
     const run = call ?? browserCall;
     try {
       const result = readPromote(
-        await run("POST", `/working/${encodeURIComponent(item.id)}/promote`, { type, confidence: value }),
+        await run("POST", `/working-items/${encodeURIComponent(item.id)}/promote`, { type, confidence: value }),
       );
       if (result.status === "queued") {
         setItems((current) => current.map((row) => (row.id === item.id ? { ...row, proposed: true } : row)));
@@ -241,7 +241,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
     const run = call ?? browserCall;
     try {
       const result = readPromote(
-        await run("POST", `/working/${encodeURIComponent(item.id)}/promote`, { merge_into: into }),
+        await run("POST", `/working-items/${encodeURIComponent(item.id)}/promote`, { merge_into: into }),
       );
       if (result.status === "queued") {
         setItems((current) => current.map((row) => (row.id === item.id ? { ...row, proposed: true } : row)));
@@ -261,7 +261,7 @@ export function View({ call, connection = "probe", promoteLevel }: ViewProps) {
     if (loaded.source === "live") {
       const run = call ?? browserCall;
       try {
-        await run("POST", `/working/${encodeURIComponent(item.id)}/archive`, {});
+        await run("POST", `/working-items/${encodeURIComponent(item.id)}/archive`, {});
       } catch (error) {
         setNotice(errorText(error));
         return;

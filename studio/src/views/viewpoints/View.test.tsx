@@ -328,9 +328,9 @@ describe("Viewpoints view", () => {
         };
       }
       if (method === "GET" && path === "/viewpoints") {
-        return { viewpoints: [{ id: "apps", title: "Apps", question: "Which apps exist?", origin: "user", scope: { domains: ["systems"], types: ["App"], relations: ["RUNS_ON"], depth: 1 }, layout: "list", group_by: "none", measure: "count(RUNS_ON)" }] };
+        return { items: [{ id: "apps", title: "Apps", question: "Which apps exist?", origin: "user", scope: { domains: ["systems"], types: ["App"], relations: ["RUNS_ON"], depth: 1 }, layout: "list", group_by: "none", measure: "count(RUNS_ON)" }] };
       }
-      if (method === "POST" && path === "/viewpoints/apps/run") {
+      if (method === "GET" && path === "/viewpoints/apps/result") {
         return { nodes: [{ id: "APP-00000001-0001", title: "Booking", type: "App", type_label: "Application", domain: "systems", state: "baseline", layer: "core", status: "active", props: {}, in_scope: true }], edges: [] };
       }
       if (method === "PUT" && path === "/viewpoints/apps") return { viewpoint: {}, created: false };

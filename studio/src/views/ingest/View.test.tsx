@@ -65,25 +65,25 @@ function responder(options: {
   failApply?: boolean;
 }): GraphkitdCall {
   return async (method, path, body) => {
-    if (options.itemsError && method === "GET" && path === "/ingest/items") {
+    if (options.itemsError && method === "GET" && path === "/ingest/inbox-items") {
       throw new Error(options.itemsError);
     }
-    if (options.failItems && method === "GET" && path === "/ingest/items") {
+    if (options.failItems && method === "GET" && path === "/ingest/inbox-items") {
       throw new GraphkitdUnreachableError("graphkitd is down");
     }
-    if (method === "GET" && path === "/ingest/items") return { items: options.items ?? [] };
-    if (method === "GET" && path === "/ingest/batches") return { batches: options.batches ?? [] };
+    if (method === "GET" && path === "/ingest/inbox-items") return { items: options.items ?? [] };
+    if (method === "GET" && path === "/ingest/batches") return { items: options.batches ?? [] };
     if (method === "GET" && path === "/model") return { domains: options.domains ?? [], types: options.types ?? [] };
-    if (method === "POST" && path === "/ingest/scan") return { scan: { notes: [], needs_text: [] } };
-    if (method === "POST" && path === "/ingest/plan") return { plan: options.plan ?? { notes: [], counts: { by_folder: {}, by_domain: {} } } };
-    if (method === "POST" && path === "/ingest/items") return { items: options.items ?? [] };
-    if (method === "POST" && path.endsWith("/decide")) return { ignored: true };
+    if (method === "GET" && path === "/ingest/notes") return { items: [], needs_text: [] };
+    if (method === "POST" && path === "/ingest/plans") return { plan: options.plan ?? { notes: [], counts: { by_folder: {}, by_domain: {} } } };
+    if (method === "POST" && path === "/ingest/inbox-items") return { items: options.items ?? [] };
+    if (method === "POST" && path.endsWith("/ignore")) return { ignored: true };
     if (method === "POST" && path.endsWith("/revert")) return { batch: { id: "batch-0412", files: [], commit: null, createdAt: "2026-11-24" } };
-    if (method === "POST" && path === "/ingest/folders/graduate") {
-      const b = body as { folder: string; undo?: boolean };
-      return { folder: b.folder, diff: [`${b.undo ? "-" : "+"} validation.enforced_folders: ${b.folder}`] };
+    if (path.startsWith("/ingest/enforced-folders/")) {
+      const folder = decodeURIComponent(path.slice("/ingest/enforced-folders/".length).split("?")[0]!);
+      return { folder, diff: [`${method === "DELETE" ? "-" : "+"} validation.enforced_folders: ${folder}`] };
     }
-    if (method === "POST" && path === "/ingest/apply") {
+    if (method === "POST" && path === "/ingest/batches") {
       if (options.failApply) throw new Error("Apply failed.");
       return { dry_run: body && typeof body === "object" ? (body as { dry_run?: boolean }).dry_run : true, applied: true };
     }
@@ -134,7 +134,7 @@ describe("Ingest view", () => {
     expect(screen.queryByRole("region", { name: "Proposal" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Try again|Retry/ }));
     await waitFor(() => {
-      expect(call.mock.calls.filter((entry) => entry[1] === "/ingest/items").length).toBe(2);
+      expect(call.mock.calls.filter((entry) => entry[1] === "/ingest/inbox-items").length).toBe(2);
     });
   });
 
@@ -145,10 +145,10 @@ describe("Ingest view", () => {
     const sent = call.mock.calls.map((entry) => `${entry[0]} ${entry[1]}`).sort();
     expect(sent).toEqual([
       "GET /ingest/batches",
-      "GET /ingest/items",
+      "GET /ingest/inbox-items",
+      "GET /ingest/notes",
       "GET /model",
-      "POST /ingest/plan",
-      "POST /ingest/scan",
+      "POST /ingest/plans",
     ]);
   });
 
@@ -175,7 +175,7 @@ describe("Ingest view", () => {
     const diff = screen.getByRole("region", { name: "Diff" });
     expect(diff.textContent).toContain("Ledger Service");
     expect(screen.getByRole("button", { name: "Confirm apply" })).toBeTruthy();
-    expect(call.mock.calls.some((entry) => entry[1] === "/ingest/apply" && (entry[2] as { dry_run?: boolean } | undefined)?.dry_run === false)).toBe(false);
+    expect(call.mock.calls.some((entry) => entry[1] === "/ingest/batches" && (entry[2] as { dry_run?: boolean } | undefined)?.dry_run === false)).toBe(false);
   });
 
   it("closes the diff after a successful apply and sends dry_run false once", async () => {
@@ -187,7 +187,7 @@ describe("Ingest view", () => {
     expect(await screen.findByText("The folder plan is applied.")).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Diff" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Confirm apply" })).toBeNull();
-    const writes = call.mock.calls.filter((entry) => entry[1] === "/ingest/apply" && (entry[2] as { dry_run?: boolean } | undefined)?.dry_run === false);
+    const writes = call.mock.calls.filter((entry) => entry[1] === "/ingest/batches" && (entry[2] as { dry_run?: boolean } | undefined)?.dry_run === false);
     expect(writes).toHaveLength(1);
   });
 
@@ -241,17 +241,17 @@ describe("Ingest view", () => {
     expect(await screen.findByRole("heading", { name: "The call failed" })).toBeTruthy();
     expect(screen.getByText("Apply failed.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Diff" }).textContent).toContain("Ledger Service");
-    expect(call).toHaveBeenCalledWith("POST", "/ingest/apply", { folder: APPLY_FOLDER, dry_run: false });
+    expect(call).toHaveBeenCalledWith("POST", "/ingest/batches", { folder: APPLY_FOLDER, dry_run: false });
   });
 
-  it("sends pasted text to POST /ingest/items", async () => {
+  it("sends pasted text to POST /ingest/inbox-items", async () => {
     // covers: AC-035.8
     const { call } = renderLive({ items: [liveItem()] });
     fireEvent.click(await screen.findByRole("button", { name: "Paste text" }));
     fireEvent.change(screen.getByLabelText("Pasted note text"), { target: { value: "Hello vault" } });
     fireEvent.click(screen.getByRole("button", { name: "Add to inbox" }));
     await waitFor(() => {
-      expect(call).toHaveBeenCalledWith("POST", "/ingest/items", { text: "Hello vault" });
+      expect(call).toHaveBeenCalledWith("POST", "/ingest/inbox-items", { text: "Hello vault" });
     });
   });
 
@@ -262,7 +262,7 @@ describe("Ingest view", () => {
     });
     fireEvent.click(await screen.findByRole("button", { name: "Ignore" }));
     await waitFor(() => {
-      expect(call).toHaveBeenCalledWith("POST", "/ingest/items/NOTE-a1b2c3d4-e5f6/decide", { decision: "ignore" });
+      expect(call).toHaveBeenCalledWith("POST", "/nodes/NOTE-a1b2c3d4-e5f6/ignore", {});
     });
   });
 
@@ -272,7 +272,7 @@ describe("Ingest view", () => {
     await openBulk();
     fireEvent.click(screen.getByRole("button", { name: "Run scan" }));
     expect(await screen.findByText("The scan wrote nothing.")).toBeTruthy();
-    expect(call).toHaveBeenCalledWith("POST", "/ingest/scan", {});
+    expect(call).toHaveBeenCalledWith("GET", "/ingest/notes");
   });
 
   it("heads each domain group with the domain title", async () => {
@@ -324,7 +324,7 @@ describe("Ingest view", () => {
     expect(proposal.textContent).toContain("vault/markets/customers/");
     expect(proposal.textContent).toContain("APP-b2c3d4e5-f6a7");
     expect(call.mock.calls.length).toBe(callsBefore);
-    expect(call.mock.calls.some((entry) => entry[1] === "/ingest/apply")).toBe(false);
+    expect(call.mock.calls.some((entry) => entry[0] === "POST" && entry[1] === "/ingest/batches")).toBe(false);
   });
 
   it("keeps a left file in the list and does not call decide", async () => {
@@ -338,7 +338,7 @@ describe("Ingest view", () => {
     expect(call.mock.calls.some((entry) => String(entry[1]).includes("/decide"))).toBe(false);
   });
 
-  it("graduates a folder at the coverage target with POST /ingest/folders/graduate", async () => {
+  it("graduates a folder at the coverage target with PUT /ingest/enforced-folders/{folder}", async () => {
     // covers: AC-035.15
     const { call } = renderLive({
       items: [liveItem()],
@@ -347,19 +347,21 @@ describe("Ingest view", () => {
         counts: { by_folder: { "03-Intelligence": { linked: 96, planned: 0, review: 4 } }, by_domain: {} },
       },
     });
+    const FOLDER_PATH = "/ingest/enforced-folders/03-Intelligence";
+    const folderCalls = () => call.mock.calls.filter((entry) => entry[1].startsWith(FOLDER_PATH));
     await openBulk();
     fireEvent.click(screen.getByRole("button", { name: "Graduate" }));
     const confirm = await screen.findByRole("button", { name: "Confirm graduate" });
     // The first call is the dry run; nothing is written before Confirm.
-    expect(call.mock.calls.filter((entry) => entry[1] === "/ingest/folders/graduate").map((entry) => entry[2])).toEqual([{ folder: "03-Intelligence" }]);
+    expect(folderCalls()).toEqual([["PUT", FOLDER_PATH, { dry_run: true }]]);
     expect(screen.getByRole("region", { name: "Graduation" }).textContent).toContain("+ validation.enforced_folders: 03-Intelligence");
     fireEvent.click(confirm);
     expect(await screen.findByText(/Graduated 03-Intelligence\./)).toBeTruthy();
-    expect(call.mock.calls.some((entry) => entry[1] === "/ingest/folders/graduate" && (entry[2] as { dry_run?: boolean }).dry_run === false)).toBe(true);
+    expect(folderCalls()).toContainEqual(["PUT", FOLDER_PATH, { dry_run: false }]);
     fireEvent.click(screen.getByRole("button", { name: "Undo graduation" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm undo" }));
     expect(await screen.findByText(/Undid the graduation of 03-Intelligence\./)).toBeTruthy();
-    expect(call.mock.calls.some((entry) => entry[1] === "/ingest/folders/graduate" && (entry[2] as { undo?: boolean }).undo === true)).toBe(true);
+    expect(folderCalls()).toContainEqual(["DELETE", `${FOLDER_PATH}?dry_run=false`, undefined]);
   });
 
   it("uses American spelling on the fixture screen", async () => {
@@ -381,7 +383,7 @@ describe("Ingest view", () => {
     await openBulk();
     fireEvent.click(screen.getByRole("button", { name: "Build plan" }));
     expect(await screen.findByText("The plan wrote nothing.")).toBeTruthy();
-    expect(call).toHaveBeenCalledWith("POST", "/ingest/plan", {});
+    expect(call).toHaveBeenCalledWith("POST", "/ingest/plans", {});
   });
 
   it("shows a folder diff and does not confirm a write", async () => {
@@ -391,7 +393,7 @@ describe("Ingest view", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Preview diff" }));
     expect(screen.getByRole("region", { name: "Diff" }).textContent).toContain("Ledger Service");
     expect(screen.queryByRole("button", { name: "Confirm apply" })).toBeNull();
-    expect(call.mock.calls.some((entry) => entry[1] === "/ingest/apply")).toBe(false);
+    expect(call.mock.calls.some((entry) => entry[0] === "POST" && entry[1] === "/ingest/batches")).toBe(false);
   });
 
   it("shows Apply ingest items at propose", () => {

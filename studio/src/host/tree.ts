@@ -190,7 +190,7 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
         this.postState();
       });
 
-      const ingestTask = forwardGraphkitdCall(session, "GET", "/ingest/items", undefined).then((res) => {
+      const ingestTask = forwardGraphkitdCall(session, "GET", "/ingest/inbox-items", undefined).then((res) => {
         if (res.kind !== "ok") return;
         updateBadge("ingest", listCount(res.body));
       });
@@ -200,7 +200,7 @@ export class StudioSidebarProvider implements vscode.WebviewViewProvider {
         updateBadge("notifications", unseenCount(res.body));
       });
 
-      const reviewTask = forwardGraphkitdCall(session, "GET", "/review", undefined).then((res) => {
+      const reviewTask = forwardGraphkitdCall(session, "GET", "/proposals", undefined).then((res) => {
         if (res.kind !== "ok") return;
         updateBadge("review", listCount(res.body));
       });

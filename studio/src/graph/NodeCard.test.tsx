@@ -159,7 +159,7 @@ describe("source cards (FEAT-071)", () => {
 });
 
 describe("source kind on the node read itself (FEAT-071)", () => {
-  it("reads the kind from props on GET /node, and names the card by it", () => {
+  it("reads the kind from props on GET /nodes/{id}, and names the card by it", () => {
     const view = toNodeView({ id: "SRC-1", kind: "source", layer: "core", type: "Source", title: "Ops dashboard", props: { source_kind: "dashboard" } }, readModelLabels({}));
     expect(nodeSubtitle(view)).toBe("Source · dashboard");
     expect(nodeAccessibleName(view)).toBe("Ops dashboard, Source, dashboard");

@@ -97,7 +97,7 @@ describe("Edit a proposal before accepting it (FEAT-061)", () => {
     await pickCustomer();
     fireEvent.change(screen.getByLabelText("Confidence"), { target: { value: "0.55" } });
     fireEvent.click(button("Save changes"));
-    await waitFor(() => expect(c.editProposal).toHaveBeenCalledWith("EDG-1", { type: "USES", from: "CUS-1", confidence: 0.55 }));
+    await waitFor(() => expect(c.editProposal).toHaveBeenCalledWith("edge:EDG-1", { type: "USES", from: "CUS-1", confidence: 0.55 }));
     expect(await screen.findByText("edge:EDG-2")).toBeTruthy();
     expect(screen.queryByLabelText("Relation")).toBeNull();
     expect(screen.getAllByText("portfolio/Nuvia.md").length).toBeGreaterThan(0);
@@ -178,7 +178,7 @@ describe("Edit a proposed node (FEAT-061)", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Rename Invoicing to Billing service" })).toBeTruthy();
     fireEvent.click(button("Save changes"));
     await waitFor(() =>
-      expect(editProposal).toHaveBeenCalledWith("SRV-9", { title: "Billing service", props: { tier: "gold", seats: 5 } }),
+      expect(editProposal).toHaveBeenCalledWith("node:SRV-9", { title: "Billing service", props: { tier: "gold", seats: 5 } }),
     );
     expect(await screen.findByRole("heading", { level: 2, name: "Rename Invoicing to Billing service" })).toBeTruthy();
   });

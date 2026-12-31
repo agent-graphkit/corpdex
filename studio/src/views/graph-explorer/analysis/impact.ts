@@ -1,9 +1,10 @@
 /**
  * Impact (FEAT-056): what depends on the selected node, from graphkitd's `impact` named query
- * (`POST /graph/query`, packages/core/query/impact.ts). The Studio adds no impact rule (D21): it shows what
+ * (`GET /nodes/{node_id}/impact`, packages/core/query/impact.ts). The Studio adds no impact rule (D21): it shows what
  * graphkitd returns, dependents only (the spec's default).
  */
 import { browserCall, errorText, type GraphkitdCall } from "../../../graphkitd/browser.ts";
+import { callOperation } from "../../../graphkitd/operations.ts";
 import { nodeIndex, type ExplorerGraph, type ExplorerNode } from "../graph.ts";
 import type { Highlight } from "../highlight/state.ts";
 import type { ExplorerSlotProps } from "../slots.ts";
@@ -40,9 +41,9 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-/** Read the rows of `POST /graph/query` with name `impact`. Rows without an ID are skipped. */
+/** Read the items of `GET /nodes/{node_id}/impact`. Items without an ID are skipped. */
 export function readImpactHits(body: unknown): ImpactHit[] {
-  const rows = record(body)?.rows;
+  const rows = record(body)?.items;
   if (!Array.isArray(rows)) return [];
   const out: ImpactHit[] = [];
   for (const raw of rows) {
@@ -69,10 +70,7 @@ export function readImpactHits(body: unknown): ImpactHit[] {
 export function graphkitdImpact(call: GraphkitdCall = browserCall): ImpactSource {
   return async (nodeId) =>
     readImpactHits(
-      await call("POST", "/graph/query", {
-        name: "impact",
-        params: { node_id: nodeId, direction: "dependents", include_target: true },
-      }),
+      await callOperation(call, "graph.impact", { node_id: nodeId, direction: "dependents", include_target: true }),
     );
 }
 

@@ -253,16 +253,16 @@ describe("Graph explorer", () => {
     const row = (id: string) => ({ element: "node", id, kind: "entity", layer: "core", type: "App", type_label: null, domain: "systems", state: "baseline", title: `Live ${id}`, confidence: 1, status: "active", path: null });
 
     it("AC-051.1 shows the live graph from graphkitd and no sample data label", async () => {
-      const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? MODEL : { rows: [row("APP-1"), row("APP-2")] }));
+      const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? MODEL : { items: [row("APP-1"), row("APP-2")] }));
       render(<LiveView connection="live" call={call} />);
       expect(await screen.findByText("Live APP-1")).toBeTruthy();
       expect(screen.queryByText(SAMPLE_GRAPH_LABEL)).toBeNull();
       expect(screen.queryByText(TRUNCATED_LABEL)).toBeNull();
-      expect(call).toHaveBeenCalledWith("POST", "/graph/query", expect.objectContaining({ name: "explorer-graph" }));
+      expect(call).toHaveBeenCalledWith("GET", "/graph?include_working=true&include_target=true&include_notes=true", undefined);
     });
 
     it("AC-051.5 shows that the graph is cut when graphkitd says so", async () => {
-      const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? MODEL : { rows: [row("APP-1")], truncated: true }));
+      const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? MODEL : { items: [row("APP-1")], truncated: true }));
       render(<LiveView connection="live" call={call} />);
       expect(await screen.findByText(TRUNCATED_LABEL)).toBeTruthy();
     });

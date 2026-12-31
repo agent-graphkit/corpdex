@@ -295,7 +295,7 @@ export function View({ model, call, connection = "probe", onRetry, onJump }: Vie
   const save = (body: { ids?: string[]; all?: boolean }): void => {
     if (!live) return;
     setSaveError(null);
-    (call ?? browserCall)("POST", "/notifications/seen", body).catch(() => {
+    (call ?? browserCall)("POST", "/notifications/mark-seen", body).catch(() => {
       setSaveError("The seen state was not saved. It shows here until the list reloads.");
     });
   };

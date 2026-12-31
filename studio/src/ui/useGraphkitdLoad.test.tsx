@@ -52,9 +52,9 @@ describe("useGraphkitdLoad", () => {
 
   it("enters error state on GraphkitdTimeoutError even in probe mode and never falls back to fixture", async () => {
     const call = vi.fn<GraphkitdCall>(async () => {
-      throw new GraphkitdTimeoutError("graphkitd did not respond to GET /review within 15s.", 15_000);
+      throw new GraphkitdTimeoutError("graphkitd did not respond to GET /proposals within 15s.", 15_000);
     });
-    const load = (run: GraphkitdCall) => run("GET", "/review");
+    const load = (run: GraphkitdCall) => run("GET", "/proposals");
     const { result } = renderHook(() =>
       useGraphkitdLoad({ connection: "probe", call, load, fixture }),
     );

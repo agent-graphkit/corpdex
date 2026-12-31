@@ -25,7 +25,8 @@ export function operationRequest<K extends OperationId>(id: K, args: Record<stri
   for (const name of route.query) {
     const value = rest[name];
     delete rest[name];
-    if (value !== undefined) query.set(name, String(value));
+    if (Array.isArray(value)) for (const one of value) query.append(name, String(one));
+    else if (value !== undefined) query.set(name, String(value));
   }
   const qs = query.toString();
   const body = route.body ? Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) : undefined;

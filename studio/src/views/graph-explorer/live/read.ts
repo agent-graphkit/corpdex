@@ -1,9 +1,9 @@
-// The live graph read (FEAT-051): graphkitd's `explorer-graph` named query plus the model, mapped to
+// The live graph read (FEAT-051): graphkitd's `GET /graph` plus the model, mapped to
 // the explorer's `ExplorerGraph`. Pure mapping, so it is tested without graphkitd.
 import type { GraphkitdCall } from "../../../graphkitd/browser.ts";
+import { callOperation } from "../../../graphkitd/operations.ts";
 import type { ExplorerDomain, ExplorerEdge, ExplorerGraph, ExplorerNode, NodeKind } from "../graph.ts";
 
-export const EXPLORER_QUERY = "explorer-graph";
 /** The whole read: the Studio filters working items, target elements, notes and sources itself (FEAT-052). */
 export const EXPLORER_PARAMS = { include_working: true, include_target: true, include_notes: true } as const;
 const ENGINE_RELATIONS = new Set(["DESCRIBES", "HAS_SOURCE"]);
@@ -52,10 +52,10 @@ export function readModel(body: unknown): ModelInfo {
   return { domains, typeLabels, terms };
 }
 
-/** Map the rows of `explorer-graph` to the explorer's graph. */
+/** Map the items of `GET /graph` to the explorer's graph. */
 export function toExplorerGraph(model: ModelInfo, answer: unknown): ExplorerGraph {
   const body = rec(answer);
-  const rows = list(body?.rows).flatMap((raw) => (rec(raw) ? [rec(raw)!] : []));
+  const rows = list(body?.items).flatMap((raw) => (rec(raw) ? [rec(raw)!] : []));
   const nodeRows = rows.filter((r) => r.element === "node" && str(r.id) !== "");
   const edgeRows = rows.filter((r) => r.element === "edge" && str(r.id) !== "");
 
@@ -132,13 +132,13 @@ export function toExplorerGraph(model: ModelInfo, answer: unknown): ExplorerGrap
 }
 
 /**
- * Read the live graph from graphkitd (FEAT-051): the model, then the named query. With `asOf`
+ * Read the live graph from graphkitd (FEAT-051): the model, then the graph. With `asOf`
  * (`YYYY-MM-DD`, the end of that day in UTC) graphkitd returns the edges that held then (AC-052.3).
  */
 export async function loadExplorerGraph(call: GraphkitdCall, asOf?: string | null): Promise<ExplorerGraph> {
   const model = readModel(await call("GET", "/model"));
   const params = asOf ? { ...EXPLORER_PARAMS, as_of: asOf } : EXPLORER_PARAMS;
-  const answer = await call("POST", "/graph/query", { name: EXPLORER_QUERY, params });
+  const answer = await callOperation(call, "graph.explorer", params);
   const graph = toExplorerGraph(model, answer);
   const lowConfidence = await call("GET", "/workspace").then(explorerMinimum, () => undefined);
   return lowConfidence !== undefined ? { ...graph, lowConfidence } : graph;

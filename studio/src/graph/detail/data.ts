@@ -1,5 +1,5 @@
 /**
- * What the shared detail panel shows (FEAT-063), and the adapter from `GET /node/{id}` with
+ * What the shared detail panel shows (FEAT-063), and the adapter from `GET /nodes/{id}` with
  * `GET /model`. The Graph explorer builds the same shape from its own graph.
  */
 import { GraphkitdError, type GraphkitdCall } from "../../graphkitd/browser.ts";
@@ -91,7 +91,7 @@ const rec = (v: unknown): Rec | undefined => (v !== null && typeof v === "object
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
-/** Map `GET /node/{id}` to the panel's shape, with labels from `GET /model`. */
+/** Map `GET /nodes/{id}` to the panel's shape, with labels from `GET /model`. */
 export function fromNodeRead(body: unknown, labels: ModelLabels): NodeDetail | null {
   const read = rec(body);
   const raw = rec(read?.node);
@@ -152,13 +152,13 @@ export function nodeReadPath(id: string, options: { include_working?: boolean; i
   if (options.include_working) query.set("include_working", "true");
   if (options.include_target) query.set("include_target", "true");
   const text = query.toString();
-  return `/node/${encodeURIComponent(id)}${text === "" ? "" : `?${text}`}`;
+  return `/nodes/${encodeURIComponent(id)}${text === "" ? "" : `?${text}`}`;
 }
 
 export type NodeDetailLoad = { found: true; detail: NodeDetail } | { found: false; id: string };
 
 /**
- * Read one node for the panel: `GET /node/{id}` and `GET /model` side by side. A node graphkitd does
+ * Read one node for the panel: `GET /nodes/{id}` and `GET /model` side by side. A node graphkitd does
  * not find is not an error: the panel says so (AC-063.12).
  */
 export async function loadNodeDetail(

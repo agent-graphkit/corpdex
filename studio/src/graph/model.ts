@@ -1,6 +1,6 @@
 /**
  * The view model of every graph drawing and list (FEAT-062): one node shape and one edge shape,
- * mapped from graphkitd's reads. The explorer graph, `GET /node/{id}`, the review queue's node
+ * mapped from graphkitd's reads. The explorer graph, `GET /nodes/{id}`, the review queue's node
  * references, `domain-tree` and a viewpoint run all name their columns the same way, so one
  * mapper reads each of them. Labels and titles come from `GET /model`.
  */
@@ -141,7 +141,7 @@ export function toNodeView(raw: unknown, labels: ModelLabels, change?: ChangeTon
   };
 }
 
-/** A source's kind: top level on an edge's other end and a review node, under `props` on `GET /node`'s own node. */
+/** A source's kind: top level on an edge's other end and a review node, under `props` on `GET /nodes/{id}`'s own node. */
 function sourceKindOf(row: Record<string, unknown>): string {
   return str(row.source_kind) || str(rec(row.props)?.source_kind);
 }

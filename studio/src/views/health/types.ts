@@ -31,7 +31,7 @@ export type ScoreRow = {
   band: HealthBand;
 };
 
-/** How often agents asked for a context and wrote without one (`GET /context/usage`, FEAT-080). */
+/** How often agents asked for a context and wrote without one (`GET /contexts/usage`, FEAT-080). */
 export type AgentContextUse = {
   gate: "require" | "warn" | "off";
   days: number;

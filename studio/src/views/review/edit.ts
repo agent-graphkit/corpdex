@@ -169,7 +169,7 @@ export function edgeEditBody(item: ReviewItem, draft: EdgeDraft): Record<string,
   return body;
 }
 
-/** A search hit from POST /search as a node the form can pick. */
+/** A search hit from GET /search as a node the form can pick. */
 export function nodeRefOfHit(hit: unknown): ReviewNodeRef | undefined {
   const row = rec(hit);
   if (!row || typeof row.id !== "string" || typeof row.title !== "string") return undefined;

@@ -45,7 +45,7 @@ export interface EntityNode {
   retired: boolean;
   /** The node's status column, when graphkitd sent it. */
   status?: string;
-  /** Vault-relative path to the primary linked note, when loaded from GET /node. */
+  /** Vault-relative path to the primary linked note, when loaded from GET /nodes/{id}. */
   notePath?: string;
 }
 
@@ -367,7 +367,7 @@ export function nodesFromTree(domainId: string, rows: unknown, types: readonly T
 }
 
 export function rowsOf(value: unknown): unknown[] {
-  const rows = asRecord(value)?.rows;
+  const rows = asRecord(value)?.items;
   return Array.isArray(rows) ? rows : [];
 }
 

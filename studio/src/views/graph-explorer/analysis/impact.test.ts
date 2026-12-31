@@ -5,7 +5,7 @@ import { explorerReducer, initialExplorerState, type ExplorerAction, type Explor
 import { graphkitdImpact, impactHighlight, NONE_AFFECTED, readImpactHits, requestImpact, sampleImpact, type ImpactSource } from "./impact.ts";
 
 const BODY = {
-  rows: [
+  items: [
     { term: "serving", travel: "source-to-target", id: "APP-00000000-0002", title: "Web Banking", distance: 2, via: "APP-00000000-0001", relation: "SERVES", edge_id: "E2" },
     { term: "serving", travel: "source-to-target", id: "APP-00000000-0001", title: "Payments Gateway", distance: 1, via: "APP-00000000-0000", relation: "SERVES", edge_id: "E1" },
     { title: "no id" },
@@ -37,10 +37,7 @@ describe("Impact (FEAT-056)", () => {
   it("asks graphkitd's impact query for dependents, target elements included", async () => {
     const call = vi.fn(async () => BODY);
     const hits = await graphkitdImpact(call)(LEDGER.id);
-    expect(call).toHaveBeenCalledWith("POST", "/graph/query", {
-      name: "impact",
-      params: { node_id: LEDGER.id, direction: "dependents", include_target: true },
-    });
+    expect(call).toHaveBeenCalledWith("GET", `/nodes/${LEDGER.id}/impact?direction=dependents&include_target=true`, undefined);
     expect(hits.map((hit) => hit.id)).toEqual(["APP-00000000-0002", "APP-00000000-0001"]);
     expect(readImpactHits({})).toEqual([]);
   });

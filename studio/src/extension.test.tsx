@@ -524,7 +524,7 @@ describe("extension host", () => {
         method: "GET",
         headers: expect.objectContaining({
           authorization: "Bearer abc123token",
-          "graphkit-api-version": "1",
+          "graphkit-api-version": "2",
         }),
       }),
     );
@@ -585,7 +585,7 @@ describe("extension host", () => {
       await panel?.onMessage?.({ type: "corpdex-open-note", path: "vault/systems/ledger.md" });
       expect(editor.showTextDocument).toHaveBeenLastCalledWith(ledger, { preview: false });
       await panel?.onMessage?.({ type: "corpdex-open-note", node: "APP-1" });
-      expect(fetchMock).toHaveBeenCalledWith("http://127.0.0.1:7422/node/APP-1", expect.objectContaining({ method: "GET" }));
+      expect(fetchMock).toHaveBeenCalledWith("http://127.0.0.1:7422/nodes/APP-1", expect.objectContaining({ method: "GET" }));
       expect(editor.showTextDocument).toHaveBeenCalledTimes(2);
       expect(editor.showTextDocument).toHaveBeenLastCalledWith(ledger, { preview: false });
       const before = panels.length;
@@ -754,7 +754,7 @@ describe("extension host", () => {
     expect(panels[1]?.webview.html).toContain("<title>Strategy</title>");
   });
 
-  it("updates workspace, domains, and live badges without leaking fixture counts or blocking on /review", async () => {
+  it("updates workspace, domains, and live badges without leaking fixture counts or blocking on /proposals", async () => {
     live.connectedGraphkitd.mockResolvedValue({
       name: "corpdex-vault",
       path: "C:/workspaces/corpdex-vault",
@@ -791,7 +791,7 @@ describe("extension host", () => {
               }),
           };
         }
-        if (target.endsWith("/ingest/items")) {
+        if (target.endsWith("/ingest/inbox-items")) {
           return {
             status: 200,
             text: async () => JSON.stringify({ items: [{ path: "a.md" }, { path: "b.md" }] }),
@@ -803,7 +803,7 @@ describe("extension host", () => {
             text: async () => JSON.stringify({ items: [{ id: "NT-1" }] }),
           };
         }
-        if (target.endsWith("/review")) {
+        if (target.endsWith("/proposals")) {
           return new Promise<{ status: number; text: () => Promise<string> }>((resolve) => {
             resolveReview = resolve;
           });
@@ -812,7 +812,7 @@ describe("extension host", () => {
       }),
     );
     activate(context);
-    // Fast endpoints update sidebar immediately while /review is still pending.
+    // Fast endpoints update sidebar immediately while /proposals is still pending.
     await vi.waitFor(() => {
       const state = sidebarProvider?.getState();
       expect(state?.domains.map((d) => d.id)).toEqual(["customers"]);
@@ -827,7 +827,7 @@ describe("extension host", () => {
     expect(pendingState?.badges.frontMatter).toBeUndefined();
     expect(pendingState?.badges.health).toBeUndefined();
 
-    // Once /review resolves, its live badge appears.
+    // Once /proposals resolves, its live badge appears.
     resolveReview?.({
       status: 200,
       text: async () => JSON.stringify({ items: [{ id: "RV-1" }, { id: "RV-2" }, { id: "RV-3" }] }),
@@ -858,7 +858,7 @@ describe("extension host", () => {
     );
   });
 
-  it("forwards model and explorer-graph calls for the graph-explorer view", async () => {
+  it("forwards model and graph calls for the graph-explorer view", async () => {
     live.connectedGraphkitd.mockResolvedValue({
       name: "corpdex-vault",
       path: "C:/workspaces/corpdex-vault",
@@ -871,7 +871,7 @@ describe("extension host", () => {
         JSON.stringify(
           String(url).endsWith("/model")
             ? { domains: [], types: [], relations: [] }
-            : { rows: [] },
+            : { items: [] },
         ),
     }));
     vi.stubGlobal("fetch", fetchMock);
@@ -885,22 +885,21 @@ describe("extension host", () => {
     await panel?.onMessage?.({
       type: "corpdex-call",
       id: 14,
-      method: "POST",
-      path: "/graph/query",
-      body: { name: "explorer-graph", params: { include_working: true, include_target: true, include_notes: true } },
+      method: "GET",
+      path: "/graph?include_working=true&include_target=true&include_notes=true",
     });
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:7422/graph/query",
+      "http://127.0.0.1:7422/graph?include_working=true&include_target=true&include_notes=true",
       expect.objectContaining({
-        method: "POST",
+        method: "GET",
         headers: expect.objectContaining({
           authorization: "Bearer abc123token",
-          "graphkit-api-version": "1",
+          "graphkit-api-version": "2",
         }),
       }),
     );
     expect(panel?.webview.postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "corpdex-result", id: 14, kind: "ok", down: false, status: 200, body: { rows: [] } }),
+      expect.objectContaining({ type: "corpdex-result", id: 14, kind: "ok", down: false, status: 200, body: { items: [] } }),
     );
   });
 });

@@ -137,7 +137,7 @@ async function graphkitdAnswers(baseUrl: string, token: string): Promise<ProbeOu
       method: "GET",
       headers: {
         authorization: `Bearer ${token}`,
-        "graphkit-api-version": "1",
+        "graphkit-api-version": "2",
       },
       signal: AbortSignal.timeout(PROBE_MS),
     });

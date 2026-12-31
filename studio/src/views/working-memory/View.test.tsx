@@ -18,7 +18,7 @@ function row(title: string): HTMLTableRowElement {
 
 function workspaceCall(handler: GraphkitdCall, list: unknown = { items: [], edges: [], promotion_level: "propose" }): GraphkitdCall {
   return async (method, path, body) => {
-    if (method === "GET" && path === "/working") return list;
+    if (method === "GET" && path === "/working-items") return list;
     return handler(method, path, body);
   };
 }
@@ -92,13 +92,13 @@ describe("Working memory view", () => {
     expect(screen.queryByRole("button", { name: /delete/i })).toBeNull();
   });
 
-  it("calls POST /working when the user adds an item", async () => {
+  it("calls POST /working-items when the user adds an item", async () => {
     // covers: AC-040.7
     const calls: Array<{ method: string; path: string; body?: unknown }> = [];
     const call = workspaceCall(async (method, path, body) => {
       calls.push({ method, path, body });
-      if (method === "POST" && path === "/working") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
-      if (method === "GET" && path.startsWith("/node/")) return { node: { id: "MEM-abcdef01-2345" }, edges: [] };
+      if (method === "POST" && path === "/working-items") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
+      if (method === "GET" && path.startsWith("/nodes/")) return { node: { id: "MEM-abcdef01-2345" }, edges: [] };
       throw new Error(`unexpected ${method} ${path}`);
     });
     render(<View connection="live" call={call} />);
@@ -108,7 +108,7 @@ describe("Working memory view", () => {
     expect(await screen.findByText("MEM-abcdef01-2345")).toBeTruthy();
     expect(calls).toContainEqual({
       method: "POST",
-      path: "/working",
+      path: "/working-items",
       body: { title: "Vendor X renews in Q2" },
     });
   });
@@ -118,9 +118,9 @@ describe("Working memory view", () => {
     const calls: Array<{ method: string; path: string; body?: unknown }> = [];
     const call = workspaceCall(async (method, path, body) => {
       calls.push({ method, path, body });
-      if (method === "POST" && path === "/working") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
-      if (method === "GET" && path.startsWith("/node/")) return { edges: [] };
-      if (method === "POST" && path === "/working/MEM-abcdef01-2345/promote") {
+      if (method === "POST" && path === "/working-items") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
+      if (method === "GET" && path.startsWith("/nodes/")) return { edges: [] };
+      if (method === "POST" && path === "/working-items/MEM-abcdef01-2345/promote") {
         return { node_id: "APP-a1b2c3d4-e5f6" };
       }
       throw new Error(`unexpected ${method} ${path}`);
@@ -137,7 +137,7 @@ describe("Working memory view", () => {
     expect(await screen.findByText("Promoted to APP-a1b2c3d4-e5f6.")).toBeTruthy();
     expect(calls).toContainEqual({
       method: "POST",
-      path: "/working/MEM-abcdef01-2345/promote",
+      path: "/working-items/MEM-abcdef01-2345/promote",
       body: { type: "Process", confidence: 0.9 },
     });
   });
@@ -147,9 +147,9 @@ describe("Working memory view", () => {
     const calls: Array<{ method: string; path: string; body?: unknown }> = [];
     const call = workspaceCall(async (method, path, body) => {
       calls.push({ method, path, body });
-      if (method === "POST" && path === "/working") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
-      if (method === "GET" && path.startsWith("/node/")) return { edges: [] };
-      if (method === "POST" && path === "/working/MEM-abcdef01-2345/promote") {
+      if (method === "POST" && path === "/working-items") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
+      if (method === "GET" && path.startsWith("/nodes/")) return { edges: [] };
+      if (method === "POST" && path === "/working-items/MEM-abcdef01-2345/promote") {
         return { node_id: "APP-a1b2c3d4-e5f6" };
       }
       throw new Error(`unexpected ${method} ${path}`);
@@ -165,7 +165,7 @@ describe("Working memory view", () => {
     expect(await screen.findByText("Merged into APP-a1b2c3d4-e5f6.")).toBeTruthy();
     expect(calls).toContainEqual({
       method: "POST",
-      path: "/working/MEM-abcdef01-2345/promote",
+      path: "/working-items/MEM-abcdef01-2345/promote",
       body: { merge_into: "APP-a1b2c3d4-e5f6" },
     });
   });
@@ -203,7 +203,7 @@ describe("Working memory view", () => {
     expect(screen.getByText(UNUSED_PREFERENCE)).toBeTruthy();
   });
 
-  it("lists live items from GET /working with their edges and the configured level", async () => {
+  it("lists live items from GET /working-items with their edges and the configured level", async () => {
     // covers: AC-040.2, AC-040.5
     const call = workspaceCall(
       async (method, path) => {
@@ -226,14 +226,14 @@ describe("Working memory view", () => {
     expect(screen.getAllByText(/APP-a1b2c3d4-e5f6/).length).toBeGreaterThan(0);
   });
 
-  it("archives a live item with POST /working/{id}/archive", async () => {
+  it("archives a live item with POST /working-items/{id}/archive", async () => {
     // covers: AC-040.14
     const calls: Array<{ method: string; path: string }> = [];
     const call = workspaceCall(async (method, path) => {
       calls.push({ method, path });
-      if (method === "POST" && path === "/working") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
-      if (method === "GET" && path.startsWith("/node/")) return { edges: [] };
-      if (method === "POST" && path === "/working/MEM-abcdef01-2345/archive") return { id: "MEM-abcdef01-2345", status: "archived" };
+      if (method === "POST" && path === "/working-items") return { outcome: "created", node_id: "MEM-abcdef01-2345" };
+      if (method === "GET" && path.startsWith("/nodes/")) return { edges: [] };
+      if (method === "POST" && path === "/working-items/MEM-abcdef01-2345/archive") return { id: "MEM-abcdef01-2345", status: "archived" };
       throw new Error(`unexpected ${method} ${path}`);
     });
     render(<View connection="live" call={call} />);
@@ -244,6 +244,6 @@ describe("Working memory view", () => {
     fireEvent.click(screen.getByRole("button", { name: "Archive" }));
     expect(await screen.findByText(/Archived the item\./)).toBeTruthy();
     expect(screen.queryByText("MEM-abcdef01-2345")).toBeNull();
-    expect(calls).toContainEqual({ method: "POST", path: "/working/MEM-abcdef01-2345/archive" });
+    expect(calls).toContainEqual({ method: "POST", path: "/working-items/MEM-abcdef01-2345/archive" });
   });
 });

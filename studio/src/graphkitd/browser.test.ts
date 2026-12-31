@@ -116,14 +116,14 @@ describe("browserCall", () => {
               down: false,
               status: 0,
               body: {},
-              message: "graphkitd did not respond to GET /review within 15s.",
+              message: "graphkitd did not respond to GET /proposals within 15s.",
               elapsedMs: 15_001,
             },
           }),
         );
       },
     });
-    const error = await browserCall("GET", "/review").then(
+    const error = await browserCall("GET", "/proposals").then(
       () => undefined,
       (caught: unknown) => caught,
     );
@@ -135,7 +135,7 @@ describe("browserCall", () => {
   it("throws GraphkitdTimeoutError when the bridge itself times out", async () => {
     vi.useFakeTimers();
     installGraphkitdBridge({ postMessage: vi.fn() });
-    const promise = browserCall("GET", "/review");
+    const promise = browserCall("GET", "/proposals");
     const caught = promise.then(
       () => undefined,
       (error: unknown) => error,

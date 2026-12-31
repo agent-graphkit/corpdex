@@ -80,7 +80,7 @@ const NODES: Record<string, unknown> = {
 function graphkitd(nodes: Record<string, unknown> = NODES): GraphkitdCall {
   return vi.fn(async (_method: string, path: string) => {
     if (path === "/model") return MODEL;
-    const id = decodeURIComponent(path.replace(/^\/node\//, "").split("?")[0]!);
+    const id = decodeURIComponent(path.replace(/^\/nodes\//, "").split("?")[0]!);
     const body = nodes[id];
     if (!body) throw new GraphkitdError(404, `There is no node ${id}.`);
     return body;

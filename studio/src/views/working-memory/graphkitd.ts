@@ -50,7 +50,7 @@ export interface LiveEdge {
   evidence: string;
 }
 
-/** Map GET /node edges. The response has no evidence field, so evidence stays empty. */
+/** Map GET /nodes/{id} edges. The response has no evidence field, so evidence stays empty. */
 export function edgesFromNode(itemId: string, itemTitle: string, value: unknown): LiveEdge[] {
   const body = asRecord(value);
   const edges = body?.edges;
@@ -76,7 +76,7 @@ export function edgesFromNode(itemId: string, itemTitle: string, value: unknown)
   return out;
 }
 
-/** Map `GET /working` (FEAT-040): items by priority, their working edges and the promotion level. */
+/** Map `GET /working-items` (FEAT-040): items by priority, their working edges and the promotion level. */
 export function readWorkingList(value: unknown): { items: WorkingItem[]; edges: LiveEdge[]; level?: string } {
   const body = asRecord(value);
   const items: WorkingItem[] = [];

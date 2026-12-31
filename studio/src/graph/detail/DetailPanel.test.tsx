@@ -99,7 +99,7 @@ const NODES: Record<string, unknown> = {
 function graphkitd(nodes: Record<string, unknown> = NODES): GraphkitdCall & ReturnType<typeof vi.fn> {
   return vi.fn(async (_method: string, path: string) => {
     if (path === "/model") return MODEL;
-    const id = decodeURIComponent(path.replace(/^\/node\//, "").split("?")[0]!);
+    const id = decodeURIComponent(path.replace(/^\/nodes\//, "").split("?")[0]!);
     const body = nodes[id];
     if (!body) throw new GraphkitdError(404, `There is no node ${id}.`);
     return body;
@@ -330,7 +330,7 @@ describe("Shared detail panel", () => {
 });
 
 describe("node read adapter", () => {
-  it("maps GET /node/{id} with the model's labels, primary note first", () => {
+  it("maps GET /nodes/{id} with the model's labels, primary note first", () => {
     const detail = fromNodeRead(NODES["AP-1"], readModelLabels(MODEL))!;
     expect(detail.node).toMatchObject({ title: "Ticketing portal", typeLabel: "Application", domainTitle: "Systems and applications", state: "target" });
     expect(detail.notes.map((note) => note.id)).toEqual(["NOTE-1", "NOTE-2"]);
@@ -376,7 +376,7 @@ describe("current links (FEAT-074)", () => {
   it("AC-074.7 asks graphkitd for current links, lists only those, and shows the replaced edge's ID without a link", async () => {
     const call = graphkitd({ "AP-5": moved(null) });
     await open("AP-5", { call });
-    const reads = call.mock.calls.map((args: unknown[]) => String(args[1])).filter((path: string) => path.startsWith("/node/AP-5"));
+    const reads = call.mock.calls.map((args: unknown[]) => String(args[1])).filter((path: string) => path.startsWith("/nodes/AP-5"));
     expect(reads.length).toBeGreaterThan(0);
     for (const path of reads) expect(path).not.toContain("include_history");
     expect(within(panel()).getByRole("heading", { level: 3, name: "Edges and linked nodes · 1" })).toBeTruthy();

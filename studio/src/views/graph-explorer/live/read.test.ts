@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { EXPLORER_PARAMS, EXPLORER_QUERY, loadExplorerGraph, NO_DOMAIN, readModel, toExplorerGraph } from "./read.ts";
+import { loadExplorerGraph, NO_DOMAIN, readModel, toExplorerGraph } from "./read.ts";
 
 const MODEL = {
   domains: [{ id: "systems", title: "Systems" }, { id: "org" }],
@@ -47,7 +47,7 @@ describe("live graph read (FEAT-051)", () => {
 
   it("maps nodes and edges to the explorer's graph", () => {
     const graph = toExplorerGraph(readModel(MODEL), {
-      rows: [
+      items: [
         node("APP-1"),
         node("APP-2", { state: "target", type_label: "Booking app" }),
         node("TEAM-1", { type: "Team", domain: "org" }),
@@ -106,7 +106,7 @@ describe("live graph read (FEAT-051)", () => {
   // covers: AC-062.11
   it("AC-062.11 takes an edge's proposed status from its status column, not from a low confidence", () => {
     const graph = toExplorerGraph(readModel(MODEL), {
-      rows: [node("APP-1"), node("APP-2"), edge("WEAK", "APP-1", "APP-2", { confidence: 0.1, status: "active" }), edge("PROP", "APP-2", "APP-1", { confidence: 0.95, status: "proposed" })],
+      items: [node("APP-1"), node("APP-2"), edge("WEAK", "APP-1", "APP-2", { confidence: 0.1, status: "active" }), edge("PROP", "APP-2", "APP-1", { confidence: 0.95, status: "proposed" })],
     });
     const status = Object.fromEntries(graph.edges.map((e) => [e.id, e.status]));
     expect(status).toEqual({ WEAK: "confirmed", PROP: "proposed" });
@@ -115,7 +115,7 @@ describe("live graph read (FEAT-051)", () => {
   it("AC-071.11 keeps a source related to two domains under No domain", () => {
     // covers: AC-071.11
     const graph = toExplorerGraph(readModel(MODEL), {
-      rows: [
+      items: [
         node("APP-1"),
         node("TEAM-1", { type: "Team", domain: "org" }),
         node("SRC-1", { kind: "source", type: "Source", domain: null, state: null, path: "https://bi.example/ops" }),
@@ -128,15 +128,15 @@ describe("live graph read (FEAT-051)", () => {
   });
 
   it("AC-051.5: says when graphkitd cut the result", () => {
-    expect(toExplorerGraph(readModel(MODEL), { rows: [node("APP-1")], truncated: true }).truncated).toBe(true);
+    expect(toExplorerGraph(readModel(MODEL), { items: [node("APP-1")], truncated: true }).truncated).toBe(true);
   });
 
-  it("asks graphkitd for the model and the whole explorer-graph read", async () => {
-    const call = vi.fn(async (method: string, path: string) => (path === "/model" ? MODEL : { rows: [node("APP-1")] }));
+  it("asks graphkitd for the model and the whole graph", async () => {
+    const call = vi.fn(async (method: string, path: string) => (path === "/model" ? MODEL : { items: [node("APP-1")] }));
     const graph = await loadExplorerGraph(call);
     expect(call.mock.calls).toEqual([
       ["GET", "/model"],
-      ["POST", "/graph/query", { name: EXPLORER_QUERY, params: EXPLORER_PARAMS }],
+      ["GET", "/graph?include_working=true&include_target=true&include_notes=true", undefined],
       ["GET", "/workspace"],
     ]);
     expect(graph.nodes.map((n) => n.id)).toEqual(["APP-1"]);
@@ -144,7 +144,7 @@ describe("live graph read (FEAT-051)", () => {
 
   it("takes the low-confidence colour minimum from the workspace's minimum_confidence.explorer (FEAT-070)", async () => {
     const call = vi.fn(async (method: string, path: string) =>
-      path === "/model" ? MODEL : path === "/workspace" ? { minimum_confidence: { explorer: 0.5 } } : { rows: [node("APP-1")] },
+      path === "/model" ? MODEL : path === "/workspace" ? { minimum_confidence: { explorer: 0.5 } } : { items: [node("APP-1")] },
     );
     const graph = await loadExplorerGraph(call);
     expect(graph.lowConfidence).toBe(0.5);
@@ -152,12 +152,12 @@ describe("live graph read (FEAT-051)", () => {
 
   // covers: AC-052.3
   it("AC-052.3 passes an as-of date to graphkitd", async () => {
-    const call = vi.fn(async (method: string, path: string) => (path === "/model" ? MODEL : { rows: [] }));
+    const call = vi.fn(async (method: string, path: string) => (path === "/model" ? MODEL : { items: [] }));
     await loadExplorerGraph(call, "2025-03-01");
     expect(call.mock.calls[1]).toEqual([
-      "POST",
-      "/graph/query",
-      { name: EXPLORER_QUERY, params: { ...EXPLORER_PARAMS, as_of: "2025-03-01" } },
+      "GET",
+      "/graph?include_working=true&include_target=true&include_notes=true&as_of=2025-03-01",
+      undefined,
     ]);
   });
 });

@@ -74,8 +74,8 @@ describe("domains live session", () => {
       if (target.endsWith("/workspace")) return { status: 200, body: { cancel: async () => undefined } };
       const body = target.endsWith("/model")
         ? LIVE_MODEL
-        : target.endsWith("/graph/query")
-          ? { rows: [{ id: "OU-11111111-2222", title: "Treasury", type: "OrgUnit", parent_id: null }] }
+        : target.endsWith("/tree")
+          ? { items: [{ id: "OU-11111111-2222", title: "Treasury", type: "OrgUnit", parent_id: null }] }
           : { node: { id: "OU-11111111-2222", state: "baseline" }, notes: [], edges: [] };
       return { status: 200, text: async () => JSON.stringify(body) };
     });
