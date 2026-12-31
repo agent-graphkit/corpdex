@@ -163,7 +163,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
     }
     setTreeReady(false);
     setTreeError("");
-    run("POST", "/graph/query", { name: "domain-tree", params: { domain: id } })
+    run("GET", `/domains/${encodeURIComponent(id)}/tree`)
       .then((tree) => {
         if (cancel) return;
         const nodes = nodesFromTree(id, rowsOf(tree), loaded.data.types);
@@ -188,7 +188,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
     let cancel = false;
     const run = call ?? browserCall;
     setDetailError("");
-    run("GET", `/node/${encodeURIComponent(selected)}?include_target=true`)
+    run("GET", `/nodes/${encodeURIComponent(selected)}?include_target=true`)
       .then((detail) => {
         if (cancel) return;
         setBundle((current) => mergeDetail(current, selected, detail));
@@ -293,7 +293,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
             return;
           }
           if (parent && domain.hierarchy !== "") {
-            await run("PUT", `/nodes/${encodeURIComponent(id)}/edges`, { edges: [{ type: domain.hierarchy, to: parent.id, confidence: 1 }] });
+            await run("POST", `/nodes/${encodeURIComponent(id)}/edges`, { edges: [{ type: domain.hierarchy, to: parent.id, confidence: 1 }] });
           }
           const folder = parent ? folderUnder(parent, title) : `${domain.root.replace(/\/$/, "")}/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
           setBundle((currentBundle) => ({
@@ -364,7 +364,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
       const run = call ?? browserCall;
       const state = current.state === "target" ? "target" : "baseline";
       const moved = current;
-      run("PUT", `/nodes/${encodeURIComponent(moved.id)}/edges`, { edges: [{ type: domain.hierarchy, to: parent.id, confidence: 1, state }] })
+      run("POST", `/nodes/${encodeURIComponent(moved.id)}/edges`, { edges: [{ type: domain.hierarchy, to: parent.id, confidence: 1, state }] })
         .then(() => {
           const expectedFolder = folderUnder(parent, moved.title);
           setBundle((currentBundle) => ({
@@ -461,7 +461,7 @@ export function View({ call, connection = "probe", initialDomainId }: ViewProps)
     if (source === "live") {
       const run = call ?? browserCall;
       const state = current.state === "target" ? "target" : "baseline";
-      run("PUT", `/nodes/${encodeURIComponent(current.id)}/edges`, {
+      run("POST", `/nodes/${encodeURIComponent(current.id)}/edges`, {
         edges: [{ type: chosenRelation.type, to: target, confidence: 0.9, state }],
       })
         .then(() => showNotice("The edge is proposed."))

@@ -39,9 +39,9 @@ export type ViewProps = {
 
 type GapData = Pick<CompletenessReport, "toBuild" | "retire" | "unchanged" | "unchangedCount">;
 
-/** Map the `gap` named query rows (FEAT-011; 03 · Baseline and target) to the Gap lens. */
+/** Map the items of `GET /graph/gap` (FEAT-011; 03 · Baseline and target) to the Gap lens. */
 export function gapFromRows(value: unknown): GapData {
-  const rows = Array.isArray((value as { rows?: unknown })?.rows) ? ((value as { rows: unknown[] }).rows) : [];
+  const rows = Array.isArray((value as { items?: unknown })?.items) ? ((value as { items: unknown[] }).items) : [];
   const data: GapData = { toBuild: [], retire: [], unchanged: [], unchangedCount: 0 };
   for (const raw of rows) {
     const row = raw as Record<string, unknown>;
@@ -1006,7 +1006,7 @@ function LiveGapLens(props: {
   onPropose: () => void;
 }): ReactElement {
   const fixture: GapData = props.report;
-  const load = useCallback(async (run: GraphkitdCall) => gapFromRows(await run("POST", "/graph/query", { name: "gap", params: {} })), []);
+  const load = useCallback(async (run: GraphkitdCall) => gapFromRows(await run("GET", "/graph/gap")), []);
   const loaded = useGraphkitdLoad<GapData>({ connection: props.connection, call: props.call, load, fixture });
   if (loaded.status === "loading") return <LoadingState label="Loading the gap" />;
   if (loaded.status === "error") return <ErrorState title="The gap query failed." detail={loaded.detail} onRetry={loaded.reload} />;

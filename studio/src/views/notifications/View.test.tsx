@@ -236,7 +236,7 @@ describe("Notifications list", () => {
 function liveFeed(): { call: GraphkitdCall; posts: unknown[] } {
   const posts: unknown[] = [];
   const call: GraphkitdCall = vi.fn(async (method, path, body) => {
-    if (method === "POST" && path === "/notifications/seen") {
+    if (method === "POST" && path === "/notifications/mark-seen") {
       posts.push(body);
       return { unseen: 0 };
     }

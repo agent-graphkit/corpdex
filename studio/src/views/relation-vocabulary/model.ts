@@ -1,4 +1,4 @@
-/** Relation catalog and impact rows. The view calls GET /model and POST /graph/query. */
+/** Relation catalog and impact rows. The view calls GET /model and GET /nodes/{node_id}/impact. */
 
 export const CORE_ID = /^[A-Za-z][A-Za-z0-9]*-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}$/;
 
@@ -164,7 +164,7 @@ export function readCatalog(value: unknown): Catalog {
 }
 
 export function readImpactRows(value: unknown): ImpactRow[] {
-  const rows = asRecord(value)?.rows;
+  const rows = asRecord(value)?.items;
   if (!Array.isArray(rows)) return [];
   const out: ImpactRow[] = [];
   for (const raw of rows) {

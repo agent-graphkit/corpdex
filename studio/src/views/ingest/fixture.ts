@@ -372,14 +372,13 @@ export function parsePlan(payload: unknown): ParsedPlan {
 }
 
 export function parseNeedsText(payload: unknown): number {
-  const root = record(payload);
-  const scan = recordOk(root.scan) ? root.scan : root;
+  const scan = record(payload);
   return Array.isArray(scan.needs_text) ? scan.needs_text.length : 0;
 }
 
 export function parseBatches(payload: unknown): IngestBatch[] {
   const batches: IngestBatch[] = [];
-  for (const raw of arrayField(record(payload), "batches")) {
+  for (const raw of arrayField(record(payload), "items")) {
     if (!recordOk(raw) || typeof raw.id !== "string" || raw.id === "") continue;
     const files = Array.isArray(raw.files) ? raw.files.filter((file): file is string => typeof file === "string") : [];
     const revertedAt = typeof raw.revertedAt === "string" && raw.revertedAt !== "" ? raw.revertedAt : undefined;

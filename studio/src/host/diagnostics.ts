@@ -447,7 +447,7 @@ async function graphkitdReachable(workspace: string): Promise<boolean> {
       method: "GET",
       headers: {
         authorization: `Bearer ${session.token}`,
-        "graphkit-api-version": "1",
+        "graphkit-api-version": "2",
       },
       signal: AbortSignal.timeout(PROBE_MS),
     });

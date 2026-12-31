@@ -212,7 +212,7 @@ async function directCall(method: GraphkitdMethod, path: string, body?: unknown)
   const origin = host.__CORPDEX_GRAPHKITD__ && host.__CORPDEX_GRAPHKITD__ !== "" ? host.__CORPDEX_GRAPHKITD__ : GRAPHKITD_ORIGIN;
   const headers: Record<string, string> = {
     accept: "application/json",
-    "graphkit-api-version": "1",
+    "graphkit-api-version": "2",
   };
   if (host.__CORPDEX_TOKEN__) headers.authorization = `Bearer ${host.__CORPDEX_TOKEN__}`;
   if (body !== undefined) headers["content-type"] = "application/json";

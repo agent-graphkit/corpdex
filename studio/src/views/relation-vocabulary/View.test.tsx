@@ -50,14 +50,14 @@ describe("Relation vocabulary view", () => {
     expect(screen.getByText("Epic to BusinessCase")).toBeTruthy();
   });
 
-  it("runs impact through POST /graph/query", async () => {
+  it("runs impact through GET /nodes/{node_id}/impact", async () => {
     // covers: AC-036.24
     const calls: { method: string; path: string; body?: unknown }[] = [];
     const call: GraphkitdCall = async (method, path, body) => {
       calls.push({ method, path, body });
       if (method === "GET" && path === "/model") return TERM_MODEL;
-      if (method === "POST" && path === "/graph/query") {
-        return { rows: [{ id: "PC-d0e1f2a3-b4c5", title: "Settlement run", domain: "processes", term: "serving", relation: "RUNS_ON", via: DEFAULT_NODE, distance: 1, state: "baseline" }] };
+      if (method === "GET" && path.includes("/impact?")) {
+        return { items: [{ id: "PC-d0e1f2a3-b4c5", title: "Settlement run", domain: "processes", term: "serving", relation: "RUNS_ON", via: DEFAULT_NODE, distance: 1, state: "baseline" }] };
       }
       throw new Error(`unexpected ${method} ${path}`);
     };
@@ -67,11 +67,10 @@ describe("Relation vocabulary view", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run impact" }));
     expect(await screen.findByText("Settlement run")).toBeTruthy();
     expect(calls).toContainEqual({
-      method: "POST",
-      path: "/graph/query",
-      body: { name: "impact", params: { node_id: DEFAULT_NODE, direction: "dependents", include_target: true } },
+      method: "GET",
+      path: `/nodes/${DEFAULT_NODE}/impact?direction=dependents&include_target=true`,
     });
-    expect(calls.every((item) => item.path === "/model" || item.path === "/graph/query")).toBe(true);
+    expect(calls.every((item) => item.path === "/model" || item.path.includes("/impact?"))).toBe(true);
   });
 
   it("shows fixture impact and a dashed target when graphkitd is down", async () => {
@@ -150,7 +149,7 @@ describe("Relation vocabulary view", () => {
     const call: GraphkitdCall = async (method, path, body) => {
       calls.push({ method, path, body });
       if (path === "/model") return TERM_MODEL;
-      return { rows: [] };
+      return { items: [] };
     };
     render(<View connection="live" call={call} />);
     expect(await screen.findByLabelText("Impact node")).toBeTruthy();
@@ -159,9 +158,8 @@ describe("Relation vocabulary view", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run impact" }));
     expect(await screen.findByText("No entity is affected.")).toBeTruthy();
     expect(calls).toContainEqual({
-      method: "POST",
-      path: "/graph/query",
-      body: { name: "impact", params: { node_id: DEFAULT_NODE, direction: "dependencies", include_target: true } },
+      method: "GET",
+      path: `/nodes/${DEFAULT_NODE}/impact?direction=dependencies&include_target=true`,
     });
   });
 

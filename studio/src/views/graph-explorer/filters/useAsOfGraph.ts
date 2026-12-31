@@ -1,6 +1,6 @@
 /**
  * As-of on live data (FEAT-052, AC-052.3): the loaded graph holds only today's edges, so a past
- * date re-reads the graph from graphkitd through FEAT-051's `explorer-graph` query. Explorer state
+ * date re-reads the graph from graphkitd through `GET /graph` (FEAT-051). Explorer state
  * (selection, filters, layout) stays as it is; only the graph underneath changes.
  */
 import { useEffect, useState } from "react";

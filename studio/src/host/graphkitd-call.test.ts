@@ -34,7 +34,7 @@ describe("forwardGraphkitdCall", () => {
         method: "GET",
         headers: expect.objectContaining({
           authorization: "Bearer abc123token",
-          "graphkit-api-version": "1",
+          "graphkit-api-version": "2",
         }),
       }),
     );
@@ -48,7 +48,7 @@ describe("forwardGraphkitdCall", () => {
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     }));
-    const unreachable = await forwardGraphkitdCall(session, "POST", "/graph/query", { name: "domain-tree" });
+    const unreachable = await forwardGraphkitdCall(session, "GET", "/graph/gap", undefined);
     expect(unreachable.kind).toBe("unreachable");
     expect(unreachable.down).toBe(true);
   });
@@ -58,16 +58,16 @@ describe("forwardGraphkitdCall", () => {
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw timeoutErr;
     }));
-    const timedOut = await forwardGraphkitdCall(session, "GET", "/review", undefined);
+    const timedOut = await forwardGraphkitdCall(session, "GET", "/proposals", undefined);
     expect(timedOut.kind).toBe("timeout");
     expect(timedOut.down).toBe(false);
-    expect(timedOut.message).toContain("GET /review");
+    expect(timedOut.message).toContain("GET /proposals");
 
     const abortErr = new DOMException("The operation was aborted.", "AbortError");
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw abortErr;
     }));
-    const aborted = await forwardGraphkitdCall(session, "GET", "/review", undefined);
+    const aborted = await forwardGraphkitdCall(session, "GET", "/proposals", undefined);
     expect(aborted.kind).toBe("timeout");
     expect(aborted.down).toBe(false);
   });
@@ -95,10 +95,20 @@ describe("forwardGraphkitdCall", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("refuses a control path from a view with blocked_path and down false", async () => {
+  it("lets free text in the query hold a URL or dots", async () => {
+    const fetchMock = vi.fn(async () => ({ status: 200, text: async () => "{}" }));
+    vi.stubGlobal("fetch", fetchMock);
+    for (const text of ["https://example.com/a", "v1..v2", "C:\\notes"]) {
+      const path = `/search?${new URLSearchParams({ text })}`;
+      expect((await forwardGraphkitdCall(session, "GET", path, undefined)).kind).toBe("ok");
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("refuses a service path from a view with blocked_path and down false", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    for (const path of ["/control/stop", "/Control/stop", "/%63ontrol/stop", "/control", "/control?x=1"]) {
+    for (const path of ["/service/stop", "/Service/stop", "/%73ervice/stop", "/service", "/service?x=1"]) {
       const result = await forwardGraphkitdCall(session, "POST", path, {});
       expect(result.kind).toBe("blocked_path");
       expect(result.down).toBe(false);

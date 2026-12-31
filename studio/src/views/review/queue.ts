@@ -2,7 +2,7 @@
 // Pure functions, so the view stays thin and tests need no DOM.
 import type { ReviewItem, ReviewKind } from "./fixture.ts";
 
-/** One batch as `GET /review` returns it (FEAT-069). */
+/** One batch as `GET /proposals` returns it (FEAT-069). */
 export interface ReviewBatch {
   id: string;
   run_id: string;

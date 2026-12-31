@@ -9,7 +9,7 @@ export const PARENT_LIMIT = 8;
 export const DEFAULT_GRAPHKITD_PORT = 7421;
 export const SERVICE_COMMAND = "corpdex.serviceActions";
 export const PROBLEMS_COMMAND = "workbench.action.problems.focus";
-export const CONTROL_STOP_PATH = "/control/stop";
+export const CONTROL_STOP_PATH = "/service/stop";
 export const STOP_GRACE_MS = 5_000;
 export const STOP_KILL_WAIT_MS = 2_000;
 
@@ -406,7 +406,7 @@ async function defaultRequestStop(record: SessionRecord): Promise<void> {
     method: "POST",
     headers: {
       authorization: `Bearer ${record.token}`,
-      "graphkit-api-version": "1",
+      "graphkit-api-version": "2",
     },
     signal: AbortSignal.timeout(STOP_GRACE_MS),
   });

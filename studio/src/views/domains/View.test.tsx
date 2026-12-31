@@ -37,11 +37,11 @@ function liveCall(extra?: (method: string, path: string, body?: unknown) => unkn
       if (result !== undefined) return result;
     }
     if (method === "GET" && path === "/model") return LIVE_MODEL;
-    if (method === "POST" && path === "/graph/query") {
-      return { rows: [{ id: "OU-a1b2c3d4-e5f6", title: "Payments", type: "OrgUnit", parent_id: null }] };
+    if (method === "GET" && path.startsWith("/domains/")) {
+      return { items: [{ id: "OU-a1b2c3d4-e5f6", title: "Payments", type: "OrgUnit", parent_id: null }] };
     }
-    if (method === "GET" && path.startsWith("/node/")) return { node: { id: "OU-a1b2c3d4-e5f6", state: "baseline" }, notes: [], edges: [] };
-    if (method === "PUT" && path.endsWith("/edges")) return { results: [{ outcome: "add" }] };
+    if (method === "GET" && path.startsWith("/nodes/")) return { node: { id: "OU-a1b2c3d4-e5f6", state: "baseline" }, notes: [], edges: [] };
+    if (method === "POST" && path.endsWith("/edges")) return { results: [{ outcome: "add" }] };
     if (method === "POST" && path === "/nodes") return { node_id: "OU-0a0b0c0d-0e0f" };
     if (method === "POST" && /^\/nodes\/[^/]+\/retire$/.test(path)) return { id: "OU-a1b2c3d4-e5f6", status: "deprecated", closed_edges: [] };
     throw new Error(`unexpected ${method} ${path}`);
@@ -50,9 +50,9 @@ function liveCall(extra?: (method: string, path: string, body?: unknown) => unkn
 }
 
 function allowed(method: string, path: string): boolean {
-  if (method === "GET" && (path === "/model" || path.startsWith("/node/"))) return true;
-  if (method === "POST" && path === "/graph/query") return true;
-  if (method === "PUT" && /^\/nodes\/[^/]+\/edges$/.test(path)) return true;
+  if (method === "GET" && (path === "/model" || path.startsWith("/nodes/"))) return true;
+  if (method === "GET" && path.startsWith("/domains/")) return true;
+  if (method === "POST" && /^\/nodes\/[^/]+\/edges$/.test(path)) return true;
   if (method === "POST" && (path === "/nodes" || /^\/nodes\/[^/]+\/retire$/.test(path))) return true;
   return false;
 }
@@ -115,9 +115,9 @@ describe("Domains view", () => {
   it("marks a deprecated and an archived entity", async () => {
     // covers: AC-036.4
     const { call } = liveCall((method, path) => {
-      if (method === "POST" && path === "/graph/query") {
+      if (method === "GET" && path.startsWith("/domains/")) {
         return {
-          rows: [
+          items: [
             { id: "OU-a1b2c3d4-e5f6", title: "Payments", type: "OrgUnit", parent_id: null, status: "deprecated" },
             { id: "OU-b2c3d4e5-f6a7", title: "Core Payments", type: "OrgUnit", parent_id: "OU-a1b2c3d4-e5f6", status: "archived" },
           ],
@@ -134,7 +134,7 @@ describe("Domains view", () => {
   it("shows the error state on a domain-tree error and keeps no fixture rows", async () => {
     // covers: AC-036.11
     const { call, calls } = liveCall((method, path) => {
-      if (method === "POST" && path === "/graph/query") throw new Error("The query failed.");
+      if (method === "GET" && path.startsWith("/domains/")) throw new Error("The query failed.");
       return undefined;
     });
     render(<View connection="live" call={call} />);
@@ -144,7 +144,7 @@ describe("Domains view", () => {
     expect(screen.queryByText("Core Payments")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Try again|Retry/ }));
     await screen.findByRole("heading", { name: "Domains did not load" });
-    expect(calls.filter((item) => item.method === "POST" && item.path === "/graph/query").length).toBe(2);
+    expect(calls.filter((item) => item.path.startsWith("/domains/")).length).toBe(2);
   });
 
   it("drops a rejected edge and reads a two-parent id once", () => {
@@ -247,8 +247,8 @@ describe("Domains view", () => {
         const body =
           call.path === "/model"
             ? LIVE_MODEL
-            : call.path === "/graph/query"
-              ? { rows: [{ id: "OU-11111111-2222", title: "Treasury", type: "OrgUnit", parent_id: null }] }
+            : call.path.startsWith("/domains/")
+              ? { items: [{ id: "OU-11111111-2222", title: "Treasury", type: "OrgUnit", parent_id: null }] }
               : { node: { id: "OU-11111111-2222", state: "baseline" }, notes: [], edges: [] };
         window.dispatchEvent(
           new MessageEvent("message", {
@@ -276,10 +276,10 @@ describe("Domains view", () => {
     expect(calls).toEqual(["GET /model"]);
   });
 
-  it("never overwrites a live page with fixtures when GET /node fails or times out", async () => {
+  it("never overwrites a live page with fixtures when GET /nodes/{id} fails or times out", async () => {
     const { call } = liveCall((method, path) => {
-      if (method === "GET" && path.startsWith("/node/")) {
-        throw new GraphkitdTimeoutError("graphkitd did not respond to GET /node/OU-a1b2c3d4-e5f6 within 15s.");
+      if (method === "GET" && path.startsWith("/nodes/")) {
+        throw new GraphkitdTimeoutError("graphkitd did not respond to GET /nodes/OU-a1b2c3d4-e5f6 within 15s.");
       }
       return undefined;
     });
@@ -292,7 +292,7 @@ describe("Domains view", () => {
 
   it("never overwrites a live page with fixtures when domain-tree fails with unreachable in probe mode", async () => {
     const { call } = liveCall((method, path) => {
-      if (method === "POST" && path === "/graph/query") {
+      if (method === "GET" && path.startsWith("/domains/")) {
         throw new GraphkitdUnreachableError("graphkitd is down");
       }
       return undefined;
@@ -331,9 +331,8 @@ describe("Domains view", () => {
     expect(await screen.findByRole("button", { name: /Payments/ })).toBeTruthy();
     expect(calls.some((item) => item.method === "GET" && item.path === "/model")).toBe(true);
     expect(calls).toContainEqual({
-      method: "POST",
-      path: "/graph/query",
-      body: { name: "domain-tree", params: { domain: "organization" } },
+      method: "GET",
+      path: "/domains/organization/tree",
     });
     expect(calls.every((item) => allowed(item.method, item.path))).toBe(true);
   });
@@ -424,13 +423,13 @@ describe("Domains view", () => {
     expect(calls).toContainEqual({ method: "POST", path: "/nodes", body: { type: "OrgUnit", title: "Risk office" } });
   });
 
-  it("calls PUT /nodes/{id}/edges for a cross-domain edge", async () => {
+  it("calls POST /nodes/{id}/edges for a cross-domain edge", async () => {
     // covers: AC-036.21
     const { call, calls } = liveCall((method, path) => {
-      if (method === "POST" && path === "/graph/query") {
-        return { rows: [{ id: "PC-d0e1f2a3-b4c5", title: "Settlement run", type: "Process", parent_id: null }] };
+      if (method === "GET" && path.startsWith("/domains/")) {
+        return { items: [{ id: "PC-d0e1f2a3-b4c5", title: "Settlement run", type: "Process", parent_id: null }] };
       }
-      if (method === "GET" && path.startsWith("/node/")) {
+      if (method === "GET" && path.startsWith("/nodes/")) {
         return { node: { id: "PC-d0e1f2a3-b4c5", state: "baseline" }, notes: [], edges: [] };
       }
       return undefined;
@@ -444,7 +443,7 @@ describe("Domains view", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add edge" }));
     expect(await screen.findByText("The edge is proposed.")).toBeTruthy();
     expect(calls).toContainEqual({
-      method: "PUT",
+      method: "POST",
       path: "/nodes/PC-d0e1f2a3-b4c5/edges",
       body: { edges: [{ type: "OWNED_BY", to: "OU-a1b2c3d4-e5f6", confidence: 0.9, state: "baseline" }] },
     });

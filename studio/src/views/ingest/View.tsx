@@ -1,6 +1,7 @@
 // Ingest view (FEAT-035). Layout comes from studio/src/ui/kit.
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { browserCall as graphkitdBrowserCall, errorText, isGraphkitdDown } from "../../graphkitd/browser.ts";
+import { browserCall as graphkitdBrowserCall, errorText, isGraphkitdDown, type GraphkitdCall, type GraphkitdMethod } from "../../graphkitd/browser.ts";
+import { callOperation } from "../../graphkitd/operations.ts";
 import {
   Card,
   DataRow,
@@ -61,8 +62,7 @@ const STEPS = [
   { label: "Graduate", note: "Graduate at the coverage target." },
 ];
 
-export type GraphkitdMethod = "GET" | "POST";
-export type GraphkitdCall = (method: GraphkitdMethod, path: string, body?: unknown) => Promise<unknown>;
+export type { GraphkitdCall, GraphkitdMethod };
 
 export interface ViewProps {
   /** A caller for tests. The extension host forwards the call when this is omitted. */
@@ -159,11 +159,11 @@ function goesToReview(file: InboxFile): boolean {
 
 async function loadLive(run: GraphkitdCall, connection: ConnectionMode): Promise<Page> {
   const [itemsR, batchesR, modelR, scanR, planR] = await Promise.allSettled([
-    run("GET", "/ingest/items"),
+    run("GET", "/ingest/inbox-items"),
     run("GET", "/ingest/batches"),
     run("GET", "/model"),
-    run("POST", "/ingest/scan", {}),
-    run("POST", "/ingest/plan", {}),
+    run("GET", "/ingest/notes"),
+    run("POST", "/ingest/plans", {}),
   ]);
   if (itemsR.status === "rejected") {
     // Fixture fallback only when probing an unreachable graphkitd; live mode and non-network errors surface ErrorState.
@@ -319,7 +319,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
     setActionError("");
     setConfirming(true);
     try {
-      await run("POST", "/ingest/apply", { folder: diff.folder, dry_run: false });
+      await run("POST", "/ingest/batches", { folder: diff.folder, dry_run: false });
       // Close the diff so that a second click cannot send dry_run false again (behaviour 25).
       setDiff(null);
       setNotice("The folder plan is applied.");
@@ -342,7 +342,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
     }
     setActionError("");
     try {
-      await run("POST", `/ingest/items/${encodeURIComponent(file.noteId)}/decide`, { decision: "ignore" });
+      await run("POST", `/nodes/${encodeURIComponent(file.noteId)}/ignore`, {});
       setNotice("The note is ignored.");
     } catch (error) {
       setActionError(errorText(error));
@@ -362,7 +362,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
     }
     setActionError("");
     try {
-      const body = await run("POST", "/ingest/items", { text });
+      const body = await run("POST", "/ingest/inbox-items", { text });
       setPage((current) => ({ ...current, items: parseItems(body, current.domains, current.planNotes) }));
       setPaste("");
       setPasteOpen(false);
@@ -391,7 +391,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
     }
     setActionError("");
     try {
-      const body = await run("POST", "/ingest/scan", {});
+      const body = await run("GET", "/ingest/notes");
       const needsText = parseNeedsText(body);
       setPage((current) => ({ ...current, needsText }));
       setNotice("The scan wrote nothing.");
@@ -407,7 +407,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
     }
     setActionError("");
     try {
-      const body = await run("POST", "/ingest/plan", {});
+      const body = await run("POST", "/ingest/plans", {});
       const plan = parsePlan(body);
       setPage((current) => ({
         ...current,
@@ -432,7 +432,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
       return;
     }
     try {
-      const body = (await run("POST", "/ingest/folders/graduate", { folder: row.name })) as { diff?: unknown };
+      const body = (await callOperation(run, "ingest.folders.graduate", { folder: row.name, dry_run: true })) as { diff?: unknown };
       const lines = Array.isArray(body?.diff) ? body.diff.filter((l): l is string => typeof l === "string") : [];
       setGraduation({ folder: row.name, lines, undo: false });
     } catch (error) {
@@ -445,7 +445,7 @@ export function View({ call, connection = "probe" }: ViewProps) {
     const { folder, undo } = graduation;
     if (page.source === "live") {
       try {
-        await run("POST", "/ingest/folders/graduate", { folder, dry_run: false, undo });
+        await callOperation(run, undo ? "ingest.folders.release" : "ingest.folders.graduate", { folder, dry_run: false });
       } catch (error) {
         setActionError(errorText(error));
         return;

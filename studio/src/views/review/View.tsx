@@ -1,4 +1,5 @@
 // Review queue view (FEAT-038, FEAT-069). The layout follows design/studio/Corpdex Studio.html.
+import { callOperation } from "../../graphkitd/operations.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   browserCall,
@@ -82,6 +83,8 @@ export interface DecideBody {
 export interface DecideResponse {
   applied?: boolean;
   status?: string;
+  /** When status is queued: the gate's decision, with the reason it waits. */
+  decision?: { reason?: string };
 }
 
 export interface ReviewCaller {
@@ -94,7 +97,6 @@ export interface ReviewCaller {
   typeDomains?: () => Promise<Record<string, string>>;
   /** Type labels and domain titles from GET /model, for the change graph (FEAT-064). */
   labels?: () => Promise<ModelLabels>;
-  applyModel?: (id: string) => Promise<{ status: string; version?: number }>;
   /** Catalog relations from GET /model, for the Edit form (FEAT-061). */
   relations?: () => Promise<CatalogRelation[]>;
   /** Nodes to pick as an edge end in the Edit form. */
@@ -306,14 +308,14 @@ function makeCaller(run: GraphkitdCall): ReviewCaller {
   const readModel = () => (model ??= run("GET", "/model"));
   return {
     async list() {
-      return parseItems(await run("GET", "/review"));
+      return parseItems(await run("GET", "/proposals"));
     },
     async listQueue() {
-      const body = await run("GET", "/review");
+      const body = await run("GET", "/proposals");
       return { items: parseItems(body), batches: parseBatches(body) };
     },
     async decide(id, body) {
-      return (await run("POST", `/review/${encodeURIComponent(id)}/decide`, body)) as DecideResponse;
+      return (await run("POST", `/proposals/${encodeURIComponent(id)}/decide`, body)) as DecideResponse;
     },
     async domains() {
       return parseDomains(await readModel());
@@ -328,17 +330,13 @@ function makeCaller(run: GraphkitdCall): ReviewCaller {
       return readModelLabels(await readModel());
     },
     async searchNodes(text) {
-      const body = asRecord(await run("POST", "/search", { text, include_target: true, limit: 10 }));
+      const body = asRecord(await callOperation(run, "search", { text, include_target: true, limit: 10 }));
       const nodes = Array.isArray(body?.nodes) ? body.nodes : [];
       return nodes.flatMap((hit) => nodeRefOfHit(hit) ?? []);
     },
     async editProposal(id, body) {
       const answer = asRecord(await run("PATCH", `/proposals/${encodeURIComponent(id)}`, body));
       return { id: text(answer?.id) ?? id, replaced: text(answer?.replaced) ?? null };
-    },
-    async applyModel(id) {
-      const body = asRecord(await run("POST", "/model/apply", { id }));
-      return { status: text(body?.status) ?? "applied", version: typeof body?.version === "number" ? body.version : undefined };
     },
   };
 }
@@ -497,10 +495,10 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
     }
     setBusy(true);
     try {
-      const saved = await activeCaller.editProposal(item.target_id, body);
+      const saved = await activeCaller.editProposal(item.id, body);
       stopEditing();
       await reloadLive();
-      setSelectedId(`${node ? "node" : "edge"}:${saved.id}`);
+      setSelectedId(saved.id);
       pushLog(
         setLog,
         node
@@ -517,7 +515,6 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
   }
 
   async function onApply(item: ReviewItem) {
-    const proposalId = text(item.proposal?.id);
     if (isFixture) {
       applyFixture(
         (items) => items.filter((row) => row.id !== item.id),
@@ -527,20 +524,9 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
     }
     setBusy(true);
     try {
-      if (proposalId && activeCaller.applyModel) {
-        const applied = await activeCaller.applyModel(proposalId);
-        if (applied.status === "held") {
-          pushLog(setLog, "The proposal stays held. The model files stay unchanged.");
-          return;
-        }
-        if (applied.status === "queued") {
-          pushLog(setLog, "The apply is queued. The model files stay unchanged.");
-          return;
-        }
-      }
       const result = await activeCaller.decide(item.id, { decision: "confirm" });
       if (result.status === "queued") {
-        pushLog(setLog, "The decision is queued. The graph stays unchanged.");
+        pushLog(setLog, `The apply is queued. ${result.decision?.reason ?? "The model files stay unchanged."}`);
         return;
       }
       await reloadLive();

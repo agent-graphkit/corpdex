@@ -2,7 +2,15 @@
 // Run `npm run gen:studio-client` after changing an operation.
 
 export interface GraphkitdOperations {
-  /** POST /context: Turn a task in plain words into what an agent needs to act, with a context ID for its writes (FEAT-080). */
+  /** POST /agent-files/sync: Write the app's agent skill and rules snippet into .graphkit/skills in the workspace (FEAT-031). For the user only. */
+  "agents.sync": {
+    args: Record<string, never>;
+    response: {
+      /** The absolute paths of the files that were written. */
+      files: string[];
+    };
+  };
+  /** POST /contexts: Turn a task in plain words into what an agent needs to act, with a context ID for its writes (FEAT-080). */
   "context.get": {
     args: {
       /** What you want to do, in plain words. Name an item by its ID when you know it: it is then always in the answer. */
@@ -113,7 +121,7 @@ export interface GraphkitdOperations {
         code: string;
         message: string;
       }[];
-      /** Pass it on as context_id with every call that writes. */
+      /** Pass it on as context_id with every tool that writes, or as the graphkit-context header. */
       context_id: string;
       expires_at: string;
       suggested_next_call: {
@@ -123,7 +131,7 @@ export interface GraphkitdOperations {
       };
     };
   };
-  /** GET /context/usage: How often agents asked for a context and wrote without one in the last 7 days, from the action log (FEAT-080). */
+  /** GET /contexts/usage: How often agents asked for a context and wrote without one in the last 7 days, from the action log (FEAT-080). */
   "context.usage": {
     args: Record<string, never>;
     response: {
@@ -140,7 +148,14 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** PUT /nodes/{id}/edges: Propose edges from a node; each is reconciled as add, update, supersede or ignore (FEAT-010). */
+  /** POST /service/stop: Stop graphkitd after this answer (FEAT-048). For the user only. */
+  "control.stop": {
+    args: Record<string, never>;
+    response: {
+      stopping: true;
+    };
+  };
+  /** POST /nodes/{id}/edges: Propose edges from a node; each is reconciled as add, update, supersede or ignore (FEAT-010). */
   "edges.set": {
     args: {
       /** A node ID, for example a prefixed entity ID or NOTE-… */
@@ -161,8 +176,6 @@ export interface GraphkitdOperations {
         /** References that justify it: vault file paths, source locators, NOTE- and SRC- node IDs, or session IDs. */
         evidence?: string[];
       }[];
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       results: {
@@ -201,7 +214,7 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** POST /graph/backup: Take a manual graph backup (FEAT-009). */
+  /** POST /backups: Take a manual graph backup (FEAT-009). */
   "graph.backup": {
     args: Record<string, never>;
     response: {
@@ -216,6 +229,22 @@ export interface GraphkitdOperations {
       };
     };
   };
+  /** GET /backups: List the complete graph backups, newest first (FEAT-009, FEAT-092). */
+  "graph.backups": {
+    args: Record<string, never>;
+    response: {
+      items: {
+        /** Its folder name: the value for POST /backups/{id}/restore. */
+        name: string;
+        path: string;
+        created_at: string;
+        trigger: "daily" | "manual" | "migration";
+        nodes: number;
+        edges: number;
+        chunks: number;
+      }[];
+    };
+  };
   /** POST /graph/cypher: Run an agent's own read-only Cypher within strict limits, in an app that offers it (FEAT-081). */
   "graph.cypher": {
     args: {
@@ -225,7 +254,8 @@ export interface GraphkitdOperations {
       params?: Record<string, unknown>;
     };
     response: {
-      rows: Record<string, unknown>[];
+      /** The rows of the answer. */
+      items: Record<string, unknown>[];
       /** True when the answer was cut. */
       truncated?: boolean;
       /** What was cut, and at which limit. */
@@ -234,16 +264,204 @@ export interface GraphkitdOperations {
       schema?: string;
     };
   };
-  /** POST /graph/query: Run a read-only named query from the catalog (FEAT-004). */
-  "graph.query": {
+  /** GET /domains/{domain}/tree: Every entity of one domain with its parent in the domain's hierarchy (FEAT-075). */
+  "graph.domain-tree": {
     args: {
-      name: string;
-      params?: Record<string, unknown>;
+      /** The domain ID. */
+      domain: string;
     };
     response: {
-      rows: Record<string, unknown>[];
-      /** True when the query had more rows than its bound: 500 rows for most queries; explorer-graph keeps at most 5000 nodes and 20000 edges. */
+      items: {
+        id: string;
+        title: string;
+        type: string;
+        /** null for a top-level entity. */
+        parent_id: string | null;
+      }[];
+      /** true when the answer was cut at its row limit. */
       truncated?: boolean;
+    };
+  };
+  /** GET /graph: The whole graph for a drawing: its nodes, then its edges, up to 5000 nodes and 20000 edges (FEAT-051). */
+  "graph.explorer": {
+    args: {
+      /** Also return working-layer items. */
+      include_working?: boolean;
+      /** Also return target-state nodes and edges. */
+      include_target?: boolean;
+      /** Also return notes and sources, with their links. */
+      include_notes?: boolean;
+      /** Also return proposed new nodes and edges. A proposed change to an existing item is left out. */
+      include_proposals?: boolean;
+      /** A date (YYYY-MM-DD) or an ISO 8601 time: the edges that held then, instead of the current ones. */
+      as_of?: string;
+    };
+    response: {
+      items: {
+        /** Nodes come first, then edges. The fields that follow depend on it. */
+        element: "node" | "edge";
+        id: string;
+        type: string;
+        layer: "core" | "working";
+        state: "baseline" | "target" | null;
+        confidence: number | null;
+        status: string | null;
+        /** Nodes only. */
+        kind?: "entity" | "note" | "source";
+        /** Nodes only. */
+        type_label?: string | null;
+        /** Nodes only. */
+        domain?: string | null;
+        /** Nodes only. */
+        title?: string;
+        /** Nodes only: a note's vault path or a source's locator. */
+        path?: string | null;
+        /** Nodes only: what a source is. */
+        source_kind?: string | null;
+        /** Edges only: the node it starts at. */
+        from?: string;
+        /** Edges only: the node it ends at. */
+        to?: string;
+        /** Edges only. */
+        valid_from?: string | null;
+        /** Edges only. */
+        valid_to?: string | null;
+      }[];
+      /** true when the answer was cut at its row limit. */
+      truncated?: boolean;
+    };
+  };
+  /** GET /graph/gap: The baseline-versus-target gap, one row per entity (FEAT-011). */
+  "graph.gap": {
+    args: {
+      /** Only this domain. */
+      domain?: string;
+    };
+    response: {
+      items: {
+        id: string;
+        title: string;
+        type: string;
+        domain: string | null;
+        gap: "to-build" | "retirement-candidate" | "unchanged";
+      }[];
+      /** true when the answer was cut at its row limit. */
+      truncated?: boolean;
+    };
+  };
+  /** GET /nodes/{node_id}/impact: What depends on a node, or what it depends on, one row per reached node (FEAT-011). */
+  "graph.impact": {
+    args: {
+      /** A node ID, for example a prefixed entity ID or NOTE-… */
+      node_id: string;
+      direction?: "dependents" | "dependencies";
+      depth?: number;
+      /** Also return target-state nodes and edges. */
+      include_target?: boolean;
+      /** The minimum edge strength to follow. Default: the workspace's minimum_confidence.impact. */
+      min_confidence?: number;
+      terms?: ("serving" | "realization" | "flow" | "triggering" | "access" | "composition" | "aggregation" | "assignment")[];
+    };
+    response: {
+      items: {
+        /** The vocabulary term of the relation that reached the node. */
+        term: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
+        /** The way a change travels over a relation of this term. */
+        travel: "source-to-target" | "target-to-source";
+        id: string;
+        title: string;
+        type: string;
+        type_label: string | null;
+        domain: string | null;
+        state: "baseline" | "target" | null;
+        /** Steps from the node that was asked about. */
+        distance: number;
+        /** The node one step nearer that it was reached from. */
+        via: string;
+        relation: string;
+        edge_id: string;
+      }[];
+      /** true when the answer was cut at its row limit. */
+      truncated?: boolean;
+    };
+  };
+  /** GET /nodes/{node_id}/neighbors: The nodes one edge away from a node, in both directions (FEAT-075). */
+  "graph.neighborhood": {
+    args: {
+      /** A node ID, for example a prefixed entity ID or NOTE-… */
+      node_id: string;
+      /** Also return working-memory neighbours and edges. */
+      include_working?: boolean;
+    };
+    response: {
+      items: {
+        id: string;
+        title: string;
+        kind: "entity" | "note" | "source";
+        type: string;
+        domain: string | null;
+        layer: "core" | "working";
+        relation: string;
+        edge_id: string;
+        /** The edge's strength; null when nobody rated it. */
+        confidence: number | null;
+        /** out: the edge starts at the node that was asked about. */
+        direction: "out" | "in";
+      }[];
+      /** true when the answer was cut at its row limit. */
+      truncated?: boolean;
+    };
+  };
+  /** GET /nodes/{node_id}/related: The nodes a node reaches over current edges of one relation vocabulary term (FEAT-075). */
+  "graph.related": {
+    args: {
+      /** A node ID, for example a prefixed entity ID or NOTE-… */
+      node_id: string;
+      /** The relation vocabulary term to follow. */
+      term: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
+    };
+    response: {
+      items: {
+        id: string;
+        title: string;
+        type: string;
+        domain: string | null;
+        relation: string;
+        edge_id: string;
+        confidence: number | null;
+      }[];
+      /** true when the answer was cut at its row limit. */
+      truncated?: boolean;
+    };
+  };
+  /** POST /backups/{id}/restore: Replace the whole graph with a backup, after a manual backup of the graph as it is (FEAT-092). For the user only. */
+  "graph.restore": {
+    args: {
+      /** The backup's name, from GET /backups. */
+      id: string;
+    };
+    response: {
+      restored: {
+        /** Its folder name: the value for POST /backups/{id}/restore. */
+        name: string;
+        path: string;
+        created_at: string;
+        trigger: "daily" | "manual" | "migration";
+        nodes: number;
+        edges: number;
+        chunks: number;
+      };
+      /** The backup of the graph that was replaced. Restore it to undo this call. */
+      previous: {
+        /** Its folder name: the value for POST /backups/{id}/restore. */
+        name: string;
+        path: string;
+        created_at: string;
+        trigger: "daily" | "manual" | "migration";
+        nodes: number;
+        edges: number;
+        chunks: number;
+      };
     };
   };
   /** GET /health: Run the health checks: a score, band and problems per check, the weighted overall score, scores by domain and type, and the 30-day trend (FEAT-050). */
@@ -304,7 +522,7 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** POST /ingest/apply: Apply one folder of the plan. The default is a dry run. A write follows the ingest.apply gate. */
+  /** POST /ingest/batches: Apply one folder of the plan. The default is a dry run. A write follows the ingest.apply gate. */
   "ingest.apply": {
     args: {
       /** A vault folder. The folder includes its subfolders. Omit it for the whole vault. */
@@ -313,8 +531,6 @@ export interface GraphkitdOperations {
       paths?: string[];
       /** When true, or when omitted, write nothing. False runs the ingest.apply gate. */
       dry_run?: boolean;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       dry_run: boolean;
@@ -400,7 +616,7 @@ export interface GraphkitdOperations {
   "ingest.batches": {
     args: Record<string, never>;
     response: {
-      batches: {
+      items: {
         /** The batch id. The commit trailer is GraphKit-Batch: <id>. */
         id: string;
         files: string[];
@@ -413,15 +629,13 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** POST /ingest/items/{id}/decide: Ignore one ingest item. A user call sets props.ignored on the generic note. An agent call is queued (FEAT-021). */
+  /** POST /nodes/{id}/ignore: Ignore one ingest item. A user call sets props.ignored on the generic note. An agent call is queued (FEAT-021). */
   "ingest.decide": {
     args: {
       /** A node ID, for example a prefixed entity ID or NOTE-… */
       id: string;
       /** Ignore this note. Confirm, reject, merge and reassign are not accepted yet. */
-      decision: "ignore";
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
+      decision?: "ignore";
     };
     response: {
       id?: string;
@@ -434,15 +648,13 @@ export interface GraphkitdOperations {
       };
     };
   };
-  /** POST /ingest/extract: Extract decisions, entities and actions from one vault note and route them to the core, the working layer or the review queue (FEAT-049). */
+  /** POST /ingest/extractions: Extract decisions, entities and actions from one vault note and route them to the core, the working layer or the review queue (FEAT-049). */
   "ingest.extract": {
     args: {
       /** Vault path of the note, relative to the vault root. */
       path: string;
       /** Show the routes and write nothing. */
       dry_run?: boolean;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       path?: string;
@@ -477,20 +689,17 @@ export interface GraphkitdOperations {
       };
     };
   };
-  /** POST /ingest/folders/graduate: Graduate a vault folder to enforced validation once its coverage meets ingest.coverage_target (FEAT-030), or undo that. A dry run by default: it answers the validation.enforced_folders diff and writes nothing. Users only. */
+  /** PUT /ingest/enforced-folders/{folder}: Graduate a vault folder to enforced validation once its coverage meets ingest.coverage_target (FEAT-030). A dry run by default: it answers the validation.enforced_folders diff and writes nothing. Users only. */
   "ingest.folders.graduate": {
     args: {
-      /** Vault folder, relative to the vault root. */
+      /** Vault folder, relative to the vault root. Encode each slash in it as %2F. */
       folder: string;
       /** Answer the settings diff without writing. */
       dry_run?: boolean;
-      /** Remove the folder from enforced validation instead. */
-      undo?: boolean;
     };
     response: {
       folder: string;
       dry_run: boolean;
-      undo: boolean;
       /** Lines of the workspace.yaml change to validation.enforced_folders. */
       diff: string[];
       /** The setting after the change. */
@@ -498,9 +707,28 @@ export interface GraphkitdOperations {
       coverage: number | null;
     };
   };
-  /** POST /ingest/index: For ingestion only: write what the parsed items of one open ingest run declare (FEAT-078). The core opened the run and set its mode; a call outside an open run is refused. Sending an item again changes nothing. */
+  /** DELETE /ingest/enforced-folders/{folder}: Take a vault folder out of enforced validation (FEAT-030). A dry run by default: it answers the validation.enforced_folders diff and writes nothing. Users only. */
+  "ingest.folders.release": {
+    args: {
+      /** Vault folder, relative to the vault root. Encode each slash in it as %2F. */
+      folder: string;
+      /** Answer the settings diff without writing. */
+      dry_run?: boolean;
+    };
+    response: {
+      folder: string;
+      dry_run: boolean;
+      /** Lines of the workspace.yaml change to validation.enforced_folders. */
+      diff: string[];
+      /** The setting after the change. */
+      enforced_folders: string[];
+      coverage: number | null;
+    };
+  };
+  /** POST /ingest/runs/{run}/items: For ingestion only: write what the parsed items of one open ingest run declare (FEAT-078). The core opened the run and set its mode; a call outside an open run is refused. Sending an item again changes nothing. */
   "ingest.index": {
     args: {
+      /** The open run. */
       run: string;
       gone?: string[];
       present?: string[];
@@ -651,7 +879,7 @@ export interface GraphkitdOperations {
       review_batch?: string;
     };
   };
-  /** GET /ingest/items: List text files in the watched inbox folders, ranked by classifier confidence (FEAT-029). */
+  /** GET /ingest/inbox-items: List text files in the watched inbox folders, ranked by classifier confidence (FEAT-029). */
   "ingest.items.list": {
     args: Record<string, never>;
     response: {
@@ -672,7 +900,7 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** POST /ingest/items: Write pasted text as a new markdown file in the first watched folder, then list the inbox (FEAT-029). */
+  /** POST /ingest/inbox-items: Write pasted text as a new markdown file in the first watched folder, then list the inbox (FEAT-029). */
   "ingest.items.paste": {
     args: {
       /** Pasted note text. The file stores this text. */
@@ -696,14 +924,111 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** GET /ingest/run: The last ingestion run: its report or its error, and when it finished (FEAT-013). */
+  /** GET /ingest/runs/latest: The last ingestion run: its report or its error, and when it finished (FEAT-013). */
   "ingest.last": {
     args: Record<string, never>;
     response: {
-      ingest: Record<string, unknown> | null;
+      /** null when nothing ran since graphkitd started. */
+      ingest: {
+        report?: {
+          mode: "git" | "hash";
+          full: boolean;
+          added: string[];
+          updated: string[];
+          renamed: {
+            from: string;
+            to: string;
+          }[];
+          archived: string[];
+          needs_text: string[];
+          relinked: string[];
+          unlinked: string[];
+          entities_created: string[];
+          edges_added: number;
+          edges_closed: number;
+          chunks: number;
+          embedded: boolean;
+          findings: {
+            path: string;
+            severity: "error" | "warning";
+            rule: string;
+            message: string;
+          }[];
+          /** An agent's batch run only (FEAT-075): the edges, link retires, role changes and entities it filed in the review queue. */
+          proposed?: string[];
+          /** An agent's batch run that filed proposals: its review run. The review queue lists it as one batch (in parts when it is large). */
+          review_batch?: string;
+          /** An agent's batch run only: link changes it did not propose (a deleted note, a change a person rejected, a change the edge rules refused), with the reason. */
+          not_applied?: {
+            path: string;
+            to: string;
+            edge_id: string;
+            reason: string;
+          }[];
+          /** One report per connector other than the vault, when any is set up (FEAT-077). */
+          connectors?: {
+            id: string;
+            /** incomplete: some items could not be read, so the next run lists them again. Any status after it: the connector stopped, for the reason given, and the next run continues. */
+            status: "ok" | "incomplete" | "needs-sign-in" | "misconfigured" | "unreachable" | "failed";
+            reason?: string;
+            /** The run listed every item of the platform. */
+            full: boolean;
+            added: number;
+            updated: number;
+            unchanged: number;
+            /** Items that are no longer on the platform. The graph keeps them. */
+            gone: string[];
+            failed: {
+              key: string;
+              reason: string;
+            }[];
+            /** Items that became a source only, counted per kind, because the mapping names no type for the kind. */
+            unmapped_items: Record<string, number>;
+            /** Links left out, counted per name, because the mapping names no relation for them. */
+            unmapped_links: Record<string, number>;
+            /** Entities and edges filed in the review queue. */
+            proposed: string[];
+            review_batch?: string;
+            /** What an item states that the graph did not take, and why. */
+            notes: string[];
+          }[];
+          /** Links that the run proposed because an item of a connector names an entity (FEAT-090), when there are any. */
+          suggested_links?: string[];
+        };
+        /** Why the run failed; it then has no report. */
+        error?: string;
+        /** The other connectors' reports when the vault run failed; otherwise they are in report. */
+        connectors?: {
+          id: string;
+          /** incomplete: some items could not be read, so the next run lists them again. Any status after it: the connector stopped, for the reason given, and the next run continues. */
+          status: "ok" | "incomplete" | "needs-sign-in" | "misconfigured" | "unreachable" | "failed";
+          reason?: string;
+          /** The run listed every item of the platform. */
+          full: boolean;
+          added: number;
+          updated: number;
+          unchanged: number;
+          /** Items that are no longer on the platform. The graph keeps them. */
+          gone: string[];
+          failed: {
+            key: string;
+            reason: string;
+          }[];
+          /** Items that became a source only, counted per kind, because the mapping names no type for the kind. */
+          unmapped_items: Record<string, number>;
+          /** Links left out, counted per name, because the mapping names no relation for them. */
+          unmapped_links: Record<string, number>;
+          /** Entities and edges filed in the review queue. */
+          proposed: string[];
+          review_batch?: string;
+          /** What an item states that the graph did not take, and why. */
+          notes: string[];
+        }[];
+        finished_at: string;
+      } | null;
     };
   };
-  /** POST /ingest/plan: Propose a domain, type, placement, front matter and links for each note. The plan is a dry run. */
+  /** POST /ingest/plans: Propose a domain, type, placement, front matter and links for each note. The plan is a dry run. */
   "ingest.plan": {
     args: {
       /** A vault folder. The folder includes its subfolders. Omit it for the whole vault. */
@@ -777,8 +1102,6 @@ export interface GraphkitdOperations {
     args: {
       /** The batch id to revert. */
       id: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       batch?: {
@@ -800,7 +1123,7 @@ export interface GraphkitdOperations {
       };
     };
   };
-  /** POST /ingest/run: Run the vault change check and ingest what changed; full re-reads every file (FEAT-013). paths re-reads only the listed notes and leaves the change cursor where it is. An agent's run files its note link changes and new entities as one review batch, unless it sets direct and ingest.run is at notify or auto (FEAT-075). */
+  /** POST /ingest/runs: Run the vault change check and ingest what changed; full re-reads every file (FEAT-013). paths re-reads only the listed notes and leaves the change cursor where it is. An agent's run files its note link changes and new entities as one review batch, unless it sets direct and ingest.run is at notify or auto (FEAT-075). */
   "ingest.run": {
     args: {
       /** Re-read every file instead of only the changes. Not together with paths. */
@@ -809,8 +1132,6 @@ export interface GraphkitdOperations {
       paths?: string[];
       /** Agents only. True writes the graph changes as a person's ingest does, instead of as one review batch. Set it only when the user explicitly asks for direct graph writes. It needs ingest.run at notify or auto; at propose the run files the batch. */
       direct?: boolean;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       ingest: {
@@ -887,7 +1208,7 @@ export interface GraphkitdOperations {
       };
     };
   };
-  /** POST /ingest/scan: Inventory every in-scope note. Excluded folders are skipped. The call writes nothing. */
+  /** GET /ingest/notes: Inventory every in-scope note. Excluded folders are skipped. The call writes nothing. */
   "ingest.scan": {
     args: {
       /** A vault folder. The folder includes its subfolders. Omit it for the whole vault. */
@@ -896,131 +1217,99 @@ export interface GraphkitdOperations {
       paths?: string[];
     };
     response: {
-      scan: {
-        notes: {
-          path: string;
-          folder: string;
-          parseable: boolean;
-          has_front_matter: boolean;
-          missing_keys: string[];
-          legacy_aliases: string[];
-          entity_id: string | null;
-          template_tags: string[];
-          title: string;
-          summary?: string;
-          front_matter: Record<string, unknown> | null;
-          front_matter_error?: string;
-        }[];
-        needs_text: string[];
-      };
-    };
-  };
-  /** POST /model/apply: Apply a stored model proposal. A person decides. The call writes the model, migrates the live database after a backup, and returns the typed schema plan. A migration that would lose data is refused and the model files stay as they were. */
-  "model.apply": {
-    args: {
-      /** The proposal id returned by POST /model/propose. */
-      id: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
-    };
-    response: {
-      id?: string;
-      status: "proposed" | "applied" | "held" | "queued";
-      version?: number;
-      order?: ("domains" | "types" | "relations" | "expectations")[];
-      affected_nodes?: {
-        change: "remove" | "retype";
-        type: string;
-        nodes: string[];
-      }[];
-      held_changes?: {
-        change: "remove" | "retype";
-        type: string;
-        name?: string;
-        domain?: string;
-      }[];
-      domains?: {
-        action: "add" | "keep";
-        id: string;
+      items: {
+        path: string;
+        folder: string;
+        parseable: boolean;
+        has_front_matter: boolean;
+        missing_keys: string[];
+        legacy_aliases: string[];
+        entity_id: string | null;
+        template_tags: string[];
         title: string;
-        root: string;
-        description?: string;
-        hierarchy_relation?: string;
-        method?: string;
-        overlay?: string;
+        summary?: string;
+        front_matter: Record<string, unknown> | null;
+        front_matter_error?: string;
       }[];
-      types?: {
-        action: "add" | "keep";
-        name: string;
-        prefix: string;
-        domain: string;
-        label: string;
-        label_by?: Record<string, unknown>;
-        description?: string;
-        properties?: Record<string, unknown>;
-        template?: string;
-        placement?: string;
-      }[];
-      relations?: {
-        action: "add" | "keep";
-        type: string;
-        from: string[];
-        to: string[];
-        cardinality: "one" | "many";
-        vocabulary?: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
-        inverse?: boolean;
-        /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
-        guidance?: boolean;
-        hierarchy: boolean;
-        hierarchy_domain?: string;
-        cross_domain: boolean;
-      }[];
-      expectations?: {
-        id: string;
-        for: string;
-        path: string[];
-        to: string;
-        min: number;
-      }[];
-      decision?: {
-        class: string;
-        level: string;
-        reason: string;
-      };
-      schema?: {
-        fingerprint: string;
-        statements: string[];
-      };
-      /** How graphkitd migrated the live database to the applied model; null when its schema already matched. */
-      migration?: {
-        from_fingerprint: string;
-        to_fingerprint: string;
-        backup?: string;
-        added_tables: string[];
-        removed_tables: string[];
-        added_columns: string[];
-        removed_columns: string[];
-        added_pairs: string[];
-        removed_pairs: string[];
-        nodes: number;
-        edges: number;
-        chunks: number;
-      } | null;
+      /** Files that are not text, so they need text before they can be read. */
+      needs_text: string[];
     };
   };
   /** GET /model: The loaded model: domains, entity types, relations, unmapped relations and findings. */
   "model.get": {
     args: Record<string, never>;
     response: {
-      domains: Record<string, unknown>[];
-      types: Record<string, unknown>[];
-      relations: Record<string, unknown>[];
+      domains: {
+        id: string;
+        title?: string;
+        description?: string;
+        /** The domain's folder. */
+        root: string;
+        /** The relation from child to parent. */
+        hierarchy_relation?: string;
+        method?: string;
+        /** The file with the domain's own guidance. */
+        overlay?: string;
+      }[];
+      types: {
+        name: string;
+        /** What the IDs of its entities start with. */
+        prefix: string;
+        domain: string;
+        /** The label, or the name when the model has none. */
+        label: string;
+        /** Labels that depend on a property or on the level in the hierarchy. */
+        label_by?: Record<string, unknown>;
+        description?: string;
+        /** The typed properties, by name. */
+        properties?: Record<string, unknown>;
+        template?: string;
+        /** Where its notes are filed. */
+        placement?: string;
+      }[];
+      relations: {
+        type: string;
+        /** The entity types it can start at. */
+        from: string[];
+        /** The entity types it can end at. */
+        to: string[];
+        /** How many of these relations one entity can have. */
+        cardinality: "one" | "many";
+        vocabulary?: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
+        /** The vocabulary term reads from the target to the source. */
+        inverse?: boolean;
+        /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
+        guidance?: boolean;
+      }[];
+      /** Relation types without a vocabulary term. */
       unmapped: string[];
-      vocabulary: Record<string, unknown>[];
-      findings: Record<string, unknown>[];
+      vocabulary: {
+        term: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
+        reads_as: string;
+        /** How impact follows the term by default; null when it does not. */
+        impact: "source-to-target" | "target-to-source" | null;
+        relations: {
+          type: string;
+          from: string[];
+          to: string[];
+          /** How many of these relations one entity can have. */
+          cardinality: "one" | "many";
+          inverse: boolean;
+        }[];
+      }[];
+      findings: {
+        severity: "error" | "warning";
+        /** The file in model/. */
+        file: string;
+        line?: number;
+        /** The domain, type or relation; empty for a whole file. */
+        item: string;
+        rule: string;
+        message: string;
+      }[];
     };
   };
-  /** POST /model/propose: Propose a model from existing notes. The call does not write the model files. */
+  /** POST /model/proposals: Propose a model from existing notes. The call does not write the model files. */
   "model.propose": {
     args: {
       remove_types?: string[];
@@ -1039,8 +1328,6 @@ export interface GraphkitdOperations {
         /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
         guidance?: boolean;
       };
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       id?: string;
@@ -1127,7 +1414,7 @@ export interface GraphkitdOperations {
       } | null;
     };
   };
-  /** GET /node/{id}: One node with the notes that describe it, its sources and its other edges: current links unless history is asked for, filtered by relation and paged per list (FEAT-074). */
+  /** GET /nodes/{id}: One node with the notes that describe it, its sources and its other edges: current links unless history is asked for, filtered by relation and paged per list (FEAT-074). */
   "node.get": {
     args: {
       /** A node ID, for example a prefixed entity ID or NOTE-… */
@@ -1248,8 +1535,6 @@ export interface GraphkitdOperations {
       /** Typed properties of the new node. */
       props?: Record<string, unknown>;
       created_by?: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       node_id?: string;
@@ -1264,8 +1549,6 @@ export interface GraphkitdOperations {
       /** A node ID, for example a prefixed entity ID or MEM-… */
       id: string;
       status?: "deprecated" | "archived";
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       id?: string;
@@ -1303,7 +1586,7 @@ export interface GraphkitdOperations {
       total: number;
     };
   };
-  /** POST /notifications/seen: Mark notifications seen, by id or all at once, and return the number still unseen (FEAT-062). For the user only. */
+  /** POST /notifications/mark-seen: Mark notifications seen, by id or all at once, and return the number still unseen (FEAT-062). For the user only. */
   "notifications.seen": {
     args: {
       /** Ids of the items to mark seen. */
@@ -1345,12 +1628,13 @@ export interface GraphkitdOperations {
       evidence?: string[];
       /** Why: what the evidence says. Stored with the proposal. */
       rationale?: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       kind?: "edge" | "node";
+      /** The proposal's ID, to edit or decide it. */
       id?: string;
+      /** The proposed node or edge. */
+      target_id?: string;
       proposes?: string;
       /** Your earlier open proposals for the same edge, which this one replaced. */
       replaced?: string[];
@@ -1362,7 +1646,7 @@ export interface GraphkitdOperations {
   /** PATCH /proposals/{id}: Change a proposed node or edge before it is accepted; a new relation or end writes the proposal again under a new ID (FEAT-060). */
   "proposals.edit": {
     args: {
-      /** The proposal's edge or node ID (the review item's target_id). */
+      /** The proposal's ID. The ID of the proposed node or edge works too. */
       id: string;
       /** Edges: a catalog relation. */
       type?: string;
@@ -1381,16 +1665,18 @@ export interface GraphkitdOperations {
       summary?: string | null;
       /** Nodes: typed properties to set. */
       props?: Record<string, unknown>;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
+      /** The proposal's ID, which is new after a new relation or end. */
       id: string;
+      /** The proposed node or edge. */
+      target_id: string;
       kind: "edge" | "node";
+      /** The ID of the proposal that this one replaced. */
       replaced: string | null;
     };
   };
-  /** POST /proposals/set: File an agent change set: new nodes, changes and new edges as proposals in one review batch, all or nothing (FEAT-073). */
+  /** POST /change-sets: File an agent change set: new nodes, changes and new edges as proposals in one review batch, all or nothing (FEAT-073). */
   "proposals.set": {
     args: {
       /** A short title for the batch, as the reviewer sees it. */
@@ -1465,8 +1751,6 @@ export interface GraphkitdOperations {
       }[];
       /** Check every item and report its outcome; write nothing. */
       dry_run?: boolean;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       dry_run: boolean;
@@ -1480,8 +1764,10 @@ export interface GraphkitdOperations {
         index: number;
         /** proposed: the item waits in the review queue; unchanged: its values equal the item as it is, so nothing was filed; refused: see reason. */
         outcome: "proposed" | "unchanged" | "refused";
-        /** The proposal's node or edge ID. */
+        /** The proposal's ID, to edit or decide it. Only on an item that waits in the review queue. */
         id?: string;
+        /** The proposed node or edge, or the current one that is unchanged. */
+        target_id?: string;
         ref?: string;
         /** The current node or edge a change names. */
         proposes?: string;
@@ -1493,25 +1779,19 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** POST /review/{id}/decide: Confirm, reject, or merge one review item. Id bulk confirms every item at or above min_confidence (FEAT-027), or confirms or rejects the listed ids whatever their confidence (FEAT-069). */
+  /** POST /proposals/{id}/decide: Decide one item of the review queue: confirm, reject, merge or reassign (FEAT-027). Confirming a model proposal applies it. */
   "review.decide": {
     args: {
-      /** A queue id or bulk. */
+      /** The proposal's ID. The ID of the proposed node or edge works too. */
       id: string;
       /** confirm, reject, merge, or reassign. ignore is not this endpoint. */
       decision: "confirm" | "reject" | "merge" | "reassign";
-      /** When id is bulk and ids is absent: confirms items at or above this confidence. */
-      min_confidence?: number;
-      /** When id is bulk: the queue ids to confirm or reject, whatever their confidence. Kinds that need a decision of their own are skipped (FEAT-069). */
-      ids?: string[];
       /** Domain id. Required when decision is reassign. */
       domain?: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       id?: string;
-      /** confirm, reject, or merge. When status is queued, this is the autonomy decision. */
+      /** confirm, reject, merge or reassign. When status is queued, this is the autonomy decision. */
       decision?: unknown;
       applied?: boolean;
       results?: {
@@ -1519,7 +1799,7 @@ export interface GraphkitdOperations {
         kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization";
         outcome: "confirmed" | "rejected" | "merged" | "reassigned" | "realized";
       }[];
-      /** Bulk with ids: ids that were not decided. */
+      /** Several items: the ids that were not decided. */
       skipped?: string[];
       status?: "queued";
       /** Note links this call made current or closed, and how each was written back to its note's front matter. */
@@ -1535,9 +1815,216 @@ export interface GraphkitdOperations {
         outcome: "written" | "unchanged" | "skipped";
         reason?: string;
       }[];
+      /** A confirmed model proposal: the model version it made and the migration of the database. */
+      model?: {
+        id?: string;
+        status: "proposed" | "applied" | "held" | "queued";
+        version?: number;
+        order?: ("domains" | "types" | "relations" | "expectations")[];
+        affected_nodes?: {
+          change: "remove" | "retype";
+          type: string;
+          nodes: string[];
+        }[];
+        held_changes?: {
+          change: "remove" | "retype";
+          type: string;
+          name?: string;
+          domain?: string;
+        }[];
+        domains?: {
+          action: "add" | "keep";
+          id: string;
+          title: string;
+          root: string;
+          description?: string;
+          hierarchy_relation?: string;
+          method?: string;
+          overlay?: string;
+        }[];
+        types?: {
+          action: "add" | "keep";
+          name: string;
+          prefix: string;
+          domain: string;
+          label: string;
+          label_by?: Record<string, unknown>;
+          description?: string;
+          properties?: Record<string, unknown>;
+          template?: string;
+          placement?: string;
+        }[];
+        relations?: {
+          action: "add" | "keep";
+          type: string;
+          from: string[];
+          to: string[];
+          cardinality: "one" | "many";
+          vocabulary?: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
+          inverse?: boolean;
+          /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
+          guidance?: boolean;
+          hierarchy: boolean;
+          hierarchy_domain?: string;
+          cross_domain: boolean;
+        }[];
+        expectations?: {
+          id: string;
+          for: string;
+          path: string[];
+          to: string;
+          min: number;
+        }[];
+        decision?: {
+          class: string;
+          level: string;
+          reason: string;
+        };
+        schema?: {
+          fingerprint: string;
+          statements: string[];
+        };
+        /** How graphkitd migrated the live database to the applied model; null when its schema already matched. */
+        migration?: {
+          from_fingerprint: string;
+          to_fingerprint: string;
+          backup?: string;
+          added_tables: string[];
+          removed_tables: string[];
+          added_columns: string[];
+          removed_columns: string[];
+          added_pairs: string[];
+          removed_pairs: string[];
+          nodes: number;
+          edges: number;
+          chunks: number;
+        } | null;
+      };
     };
   };
-  /** GET /review: List the review queue. The list is a query over the graph (FEAT-027); filter by node, proposer and batch (FEAT-073). */
+  /** POST /proposals/decide: Decide several items of the review queue in one transaction: confirm or reject the listed ids (FEAT-069), or confirm every item at or above min_confidence (FEAT-027). */
+  "review.decide-many": {
+    args: {
+      decision: "confirm" | "reject";
+      /** The proposals to confirm or reject, whatever their confidence. Kinds that need a decision of their own are skipped (FEAT-069). */
+      ids?: string[];
+      /** Without ids: confirms items at or above this confidence. */
+      min_confidence?: number;
+    };
+    response: {
+      id?: string;
+      /** confirm, reject, merge or reassign. When status is queued, this is the autonomy decision. */
+      decision?: unknown;
+      applied?: boolean;
+      results?: {
+        id: string;
+        kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization";
+        outcome: "confirmed" | "rejected" | "merged" | "reassigned" | "realized";
+      }[];
+      /** Several items: the ids that were not decided. */
+      skipped?: string[];
+      status?: "queued";
+      /** Note links this call made current or closed, and how each was written back to its note's front matter. */
+      front_matter?: {
+        edge_id: string;
+        /** The note's vault path. */
+        path: string;
+        to: string;
+        /** primary writes entity_id; supporting adds to related_entity_ids. */
+        role: "primary" | "supporting";
+        /** declare: the link is current; its entity ID goes under the key of its role. remove: the link was closed; its entity ID leaves the front matter unless another current link to it remains. */
+        change: "declare" | "remove";
+        outcome: "written" | "unchanged" | "skipped";
+        reason?: string;
+      }[];
+      /** A confirmed model proposal: the model version it made and the migration of the database. */
+      model?: {
+        id?: string;
+        status: "proposed" | "applied" | "held" | "queued";
+        version?: number;
+        order?: ("domains" | "types" | "relations" | "expectations")[];
+        affected_nodes?: {
+          change: "remove" | "retype";
+          type: string;
+          nodes: string[];
+        }[];
+        held_changes?: {
+          change: "remove" | "retype";
+          type: string;
+          name?: string;
+          domain?: string;
+        }[];
+        domains?: {
+          action: "add" | "keep";
+          id: string;
+          title: string;
+          root: string;
+          description?: string;
+          hierarchy_relation?: string;
+          method?: string;
+          overlay?: string;
+        }[];
+        types?: {
+          action: "add" | "keep";
+          name: string;
+          prefix: string;
+          domain: string;
+          label: string;
+          label_by?: Record<string, unknown>;
+          description?: string;
+          properties?: Record<string, unknown>;
+          template?: string;
+          placement?: string;
+        }[];
+        relations?: {
+          action: "add" | "keep";
+          type: string;
+          from: string[];
+          to: string[];
+          cardinality: "one" | "many";
+          vocabulary?: "composition" | "aggregation" | "assignment" | "realization" | "serving" | "access" | "flow" | "triggering" | "influence" | "specialization" | "association";
+          inverse?: boolean;
+          /** What an entity reaches over the relation is guidance for work on it; get_context lists it. */
+          guidance?: boolean;
+          hierarchy: boolean;
+          hierarchy_domain?: string;
+          cross_domain: boolean;
+        }[];
+        expectations?: {
+          id: string;
+          for: string;
+          path: string[];
+          to: string;
+          min: number;
+        }[];
+        decision?: {
+          class: string;
+          level: string;
+          reason: string;
+        };
+        schema?: {
+          fingerprint: string;
+          statements: string[];
+        };
+        /** How graphkitd migrated the live database to the applied model; null when its schema already matched. */
+        migration?: {
+          from_fingerprint: string;
+          to_fingerprint: string;
+          backup?: string;
+          added_tables: string[];
+          removed_tables: string[];
+          added_columns: string[];
+          removed_columns: string[];
+          added_pairs: string[];
+          removed_pairs: string[];
+          nodes: number;
+          edges: number;
+          chunks: number;
+        } | null;
+      };
+    };
+  };
+  /** GET /proposals: List the review queue. The list is a query over the graph (FEAT-027); filter by node, proposer and batch (FEAT-073). */
   "review.list": {
     args: {
       /** Return only this kind of item. */
@@ -1620,7 +2107,7 @@ export interface GraphkitdOperations {
       max_batch_size?: number;
     };
   };
-  /** POST /search: Hybrid search over nodes and passages, ranked by fused score, layer weight and priority (FEAT-008, FEAT-013). */
+  /** GET /search: Hybrid search over nodes and passages, ranked by fused score, layer weight and priority (FEAT-008, FEAT-013). */
   "search": {
     args: {
       /** What to search for, in plain words. */
@@ -1677,6 +2164,20 @@ export interface GraphkitdOperations {
       }[];
     };
   };
+  /** POST /session-events: Record the paths and graph calls that an agent session touched, never file contents (FEAT-028). For the user's hooks only. */
+  "session.record": {
+    args: {
+      /** Paths inside the workspace. */
+      paths?: string[];
+      /** Names of the tools that were called, such as search_context. */
+      graph_calls?: string[];
+    };
+    response: {
+      at: string;
+      paths: string[];
+      graph_calls: string[];
+    };
+  };
   /** POST /sources: Create a source node for an external location, such as a web page or a dashboard (FEAT-071). */
   "sources.create": {
     args: {
@@ -1687,8 +2188,6 @@ export interface GraphkitdOperations {
       locator: string;
       summary?: string;
       evidence?: string[];
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       node_id?: string;
@@ -1703,8 +2202,6 @@ export interface GraphkitdOperations {
     args: {
       /** The viewpoint id: its file name in model/viewpoints/ without .yaml. */
       id: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       id?: string;
@@ -1748,7 +2245,7 @@ export interface GraphkitdOperations {
   "viewpoints.list": {
     args: Record<string, never>;
     response: {
-      viewpoints: {
+      items: {
         id?: string;
         title?: string;
         question?: string;
@@ -1772,7 +2269,7 @@ export interface GraphkitdOperations {
       }[];
     };
   };
-  /** POST /viewpoints/{id}/run: Run a viewpoint: the entities in its scope, the nodes its relations reach within depth, and the edges between them. */
+  /** GET /viewpoints/{id}/result: Run a viewpoint: the entities in its scope, the nodes its relations reach within depth, and the edges between them. */
   "viewpoints.run": {
     args: {
       /** The viewpoint id: its file name in model/viewpoints/ without .yaml. */
@@ -1830,8 +2327,6 @@ export interface GraphkitdOperations {
         /** Diagram positions the user moved: node ID to [x, y]. */
         positions?: Record<string, unknown>;
       };
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       viewpoint?: {
@@ -1861,7 +2356,7 @@ export interface GraphkitdOperations {
       decision?: Record<string, unknown>;
     };
   };
-  /** POST /working/{id}/archive: Archive a working item (03 · Layers: archived by the user, never expired). Users only. */
+  /** POST /working-items/{id}/archive: Archive a working item (03 · Layers: archived by the user, never expired). Users only. */
   "working.archive": {
     args: {
       /** A node ID, for example a prefixed entity ID or MEM-… */
@@ -1872,7 +2367,7 @@ export interface GraphkitdOperations {
       status: "archived";
     };
   };
-  /** GET /working: List working items by priority, with their working edges and the promotion autonomy level (FEAT-040). */
+  /** GET /working-items: List working items by priority, with their working edges and the promotion autonomy level (FEAT-040). */
   "working.list": {
     args: {
       limit?: number;
@@ -1880,7 +2375,28 @@ export interface GraphkitdOperations {
       include_archived?: boolean;
     };
     response: {
-      items: Record<string, unknown>[];
+      items: {
+        id: string;
+        kind: "entity" | "note" | "source";
+        layer: "core" | "working";
+        type: string;
+        type_label: string | null;
+        domain: string | null;
+        state: "baseline" | "target" | null;
+        title: string;
+        summary: string | null;
+        aliases: string[];
+        confidence: number | null;
+        status: string | null;
+        evidence: string[];
+        created_by: string | null;
+        created_at: string | null;
+        last_modified: string | null;
+        last_seen: string | null;
+        use_count: number;
+        priority: number | null;
+        props: Record<string, unknown>;
+      }[];
       edges: {
         id: string;
         from: string;
@@ -1897,7 +2413,7 @@ export interface GraphkitdOperations {
       truncated?: boolean;
     };
   };
-  /** POST /working/{id}/promote: Promote a working item to a new core node of a type, or merge it into a core node (FEAT-012). */
+  /** POST /working-items/{id}/promote: Promote a working item to a new core node of a type, or merge it into a core node (FEAT-012). */
   "working.promote": {
     args: {
       /** A node ID, for example a prefixed entity ID or NOTE-… */
@@ -1911,8 +2427,6 @@ export interface GraphkitdOperations {
       /** Merge into this core node instead of creating one. */
       merge_into?: string;
       created_by?: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       node_id?: string;
@@ -1945,7 +2459,7 @@ export interface GraphkitdOperations {
       };
     };
   };
-  /** POST /working: Record free-form knowledge in the working layer, resolved against the core first (FEAT-012). */
+  /** POST /working-items: Record free-form knowledge in the working layer, resolved against the core first (FEAT-012). */
   "working.remember": {
     args: {
       title: string;
@@ -1962,8 +2476,6 @@ export interface GraphkitdOperations {
       }[];
       domain_hint?: string;
       created_by?: string;
-      /** The context_id of a get_context answer from the last 15 minutes that shows the items this call names. */
-      context_id?: string;
     };
     response: {
       outcome?: "core" | "working" | "created";
@@ -1999,6 +2511,28 @@ export interface GraphkitdOperations {
         level: string;
         reason: string;
       };
+    };
+  };
+  /** GET /workspace/check: Check workspace.yaml, the model, the connector settings and the notes in enforced folders, as they are on disk now (FEAT-018, FEAT-092). */
+  "workspace.check": {
+    args: Record<string, never>;
+    response: {
+      /** true when there is no error: graphkitd would start on these files. */
+      ok: boolean;
+      errors: number;
+      warnings: number;
+      findings: {
+        /** What was checked. */
+        source: "workspace" | "model" | "connectors" | "graph" | "notes";
+        severity: "error" | "warning";
+        /** The file, from the workspace folder; for a note, from the vault folder. */
+        file?: string;
+        line?: number;
+        /** The domain, type or relation it is about. */
+        item?: string;
+        rule?: string;
+        message: string;
+      }[];
     };
   };
   /** GET /workspace: The active workspace, graphkitd's start time, the API version and the model's counts. */
@@ -2037,49 +2571,61 @@ export interface OperationRoute {
 }
 
 export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
-  "context.get": {"method":"POST","path":"/context","query":[],"body":true},
-  "context.usage": {"method":"GET","path":"/context/usage","query":[],"body":false},
-  "edges.set": {"method":"PUT","path":"/nodes/{id}/edges","query":[],"body":true},
-  "graph.backup": {"method":"POST","path":"/graph/backup","query":[],"body":true},
+  "agents.sync": {"method":"POST","path":"/agent-files/sync","query":[],"body":true},
+  "context.get": {"method":"POST","path":"/contexts","query":[],"body":true},
+  "context.usage": {"method":"GET","path":"/contexts/usage","query":[],"body":false},
+  "control.stop": {"method":"POST","path":"/service/stop","query":[],"body":true},
+  "edges.set": {"method":"POST","path":"/nodes/{id}/edges","query":[],"body":true},
+  "graph.backup": {"method":"POST","path":"/backups","query":[],"body":true},
+  "graph.backups": {"method":"GET","path":"/backups","query":[],"body":false},
   "graph.cypher": {"method":"POST","path":"/graph/cypher","query":[],"body":true},
-  "graph.query": {"method":"POST","path":"/graph/query","query":[],"body":true},
+  "graph.domain-tree": {"method":"GET","path":"/domains/{domain}/tree","query":[],"body":false},
+  "graph.explorer": {"method":"GET","path":"/graph","query":["include_working","include_target","include_notes","include_proposals","as_of"],"body":false},
+  "graph.gap": {"method":"GET","path":"/graph/gap","query":["domain"],"body":false},
+  "graph.impact": {"method":"GET","path":"/nodes/{node_id}/impact","query":["direction","depth","include_target","min_confidence","terms"],"body":false},
+  "graph.neighborhood": {"method":"GET","path":"/nodes/{node_id}/neighbors","query":["include_working"],"body":false},
+  "graph.related": {"method":"GET","path":"/nodes/{node_id}/related","query":["term"],"body":false},
+  "graph.restore": {"method":"POST","path":"/backups/{id}/restore","query":[],"body":true},
   "health.get": {"method":"GET","path":"/health","query":["domain"],"body":false},
-  "ingest.apply": {"method":"POST","path":"/ingest/apply","query":[],"body":true},
+  "ingest.apply": {"method":"POST","path":"/ingest/batches","query":[],"body":true},
   "ingest.batches": {"method":"GET","path":"/ingest/batches","query":[],"body":false},
-  "ingest.decide": {"method":"POST","path":"/ingest/items/{id}/decide","query":[],"body":true},
-  "ingest.extract": {"method":"POST","path":"/ingest/extract","query":[],"body":true},
-  "ingest.folders.graduate": {"method":"POST","path":"/ingest/folders/graduate","query":[],"body":true},
-  "ingest.index": {"method":"POST","path":"/ingest/index","query":[],"body":true},
-  "ingest.items.list": {"method":"GET","path":"/ingest/items","query":[],"body":false},
-  "ingest.items.paste": {"method":"POST","path":"/ingest/items","query":[],"body":true},
-  "ingest.last": {"method":"GET","path":"/ingest/run","query":[],"body":false},
-  "ingest.plan": {"method":"POST","path":"/ingest/plan","query":[],"body":true},
+  "ingest.decide": {"method":"POST","path":"/nodes/{id}/ignore","query":[],"body":true},
+  "ingest.extract": {"method":"POST","path":"/ingest/extractions","query":[],"body":true},
+  "ingest.folders.graduate": {"method":"PUT","path":"/ingest/enforced-folders/{folder}","query":[],"body":true},
+  "ingest.folders.release": {"method":"DELETE","path":"/ingest/enforced-folders/{folder}","query":["dry_run"],"body":false},
+  "ingest.index": {"method":"POST","path":"/ingest/runs/{run}/items","query":[],"body":true},
+  "ingest.items.list": {"method":"GET","path":"/ingest/inbox-items","query":[],"body":false},
+  "ingest.items.paste": {"method":"POST","path":"/ingest/inbox-items","query":[],"body":true},
+  "ingest.last": {"method":"GET","path":"/ingest/runs/latest","query":[],"body":false},
+  "ingest.plan": {"method":"POST","path":"/ingest/plans","query":[],"body":true},
   "ingest.revert": {"method":"POST","path":"/ingest/batches/{id}/revert","query":[],"body":true},
-  "ingest.run": {"method":"POST","path":"/ingest/run","query":[],"body":true},
-  "ingest.scan": {"method":"POST","path":"/ingest/scan","query":[],"body":true},
-  "model.apply": {"method":"POST","path":"/model/apply","query":[],"body":true},
+  "ingest.run": {"method":"POST","path":"/ingest/runs","query":[],"body":true},
+  "ingest.scan": {"method":"GET","path":"/ingest/notes","query":["folder","paths"],"body":false},
   "model.get": {"method":"GET","path":"/model","query":[],"body":false},
-  "model.propose": {"method":"POST","path":"/model/propose","query":[],"body":true},
-  "node.get": {"method":"GET","path":"/node/{id}","query":["include_working","include_target","include_history","relation","limit","offset"],"body":false},
+  "model.propose": {"method":"POST","path":"/model/proposals","query":[],"body":true},
+  "node.get": {"method":"GET","path":"/nodes/{id}","query":["include_working","include_target","include_history","relation","limit","offset"],"body":false},
   "nodes.create": {"method":"POST","path":"/nodes","query":[],"body":true},
   "nodes.retire": {"method":"POST","path":"/nodes/{id}/retire","query":[],"body":true},
   "notifications.list": {"method":"GET","path":"/notifications","query":["limit"],"body":false},
-  "notifications.seen": {"method":"POST","path":"/notifications/seen","query":[],"body":true},
+  "notifications.seen": {"method":"POST","path":"/notifications/mark-seen","query":[],"body":true},
   "proposals.change": {"method":"POST","path":"/proposals","query":[],"body":true},
   "proposals.edit": {"method":"PATCH","path":"/proposals/{id}","query":[],"body":true},
-  "proposals.set": {"method":"POST","path":"/proposals/set","query":[],"body":true},
-  "review.decide": {"method":"POST","path":"/review/{id}/decide","query":[],"body":true},
-  "review.list": {"method":"GET","path":"/review","query":["kind","min_confidence","node","proposer","batch"],"body":false},
-  "search": {"method":"POST","path":"/search","query":[],"body":true},
+  "proposals.set": {"method":"POST","path":"/change-sets","query":[],"body":true},
+  "review.decide": {"method":"POST","path":"/proposals/{id}/decide","query":[],"body":true},
+  "review.decide-many": {"method":"POST","path":"/proposals/decide","query":[],"body":true},
+  "review.list": {"method":"GET","path":"/proposals","query":["kind","min_confidence","node","proposer","batch"],"body":false},
+  "search": {"method":"GET","path":"/search","query":["text","kind","layer","type","domain","folder","min_confidence","flag_below","include_working","include_target","limit"],"body":false},
+  "session.record": {"method":"POST","path":"/session-events","query":[],"body":true},
   "sources.create": {"method":"POST","path":"/sources","query":[],"body":true},
-  "viewpoints.delete": {"method":"DELETE","path":"/viewpoints/{id}","query":["context_id"],"body":false},
+  "viewpoints.delete": {"method":"DELETE","path":"/viewpoints/{id}","query":[],"body":false},
   "viewpoints.get": {"method":"GET","path":"/viewpoints/{id}","query":[],"body":false},
   "viewpoints.list": {"method":"GET","path":"/viewpoints","query":[],"body":false},
-  "viewpoints.run": {"method":"POST","path":"/viewpoints/{id}/run","query":[],"body":true},
+  "viewpoints.run": {"method":"GET","path":"/viewpoints/{id}/result","query":[],"body":false},
   "viewpoints.save": {"method":"PUT","path":"/viewpoints/{id}","query":[],"body":true},
-  "working.archive": {"method":"POST","path":"/working/{id}/archive","query":[],"body":true},
-  "working.list": {"method":"GET","path":"/working","query":["limit","include_archived"],"body":false},
-  "working.promote": {"method":"POST","path":"/working/{id}/promote","query":[],"body":true},
-  "working.remember": {"method":"POST","path":"/working","query":[],"body":true},
+  "working.archive": {"method":"POST","path":"/working-items/{id}/archive","query":[],"body":true},
+  "working.list": {"method":"GET","path":"/working-items","query":["limit","include_archived"],"body":false},
+  "working.promote": {"method":"POST","path":"/working-items/{id}/promote","query":[],"body":true},
+  "working.remember": {"method":"POST","path":"/working-items","query":[],"body":true},
+  "workspace.check": {"method":"GET","path":"/workspace/check","query":[],"body":false},
   "workspace.get": {"method":"GET","path":"/workspace","query":[],"body":false},
 };

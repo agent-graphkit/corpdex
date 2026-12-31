@@ -55,7 +55,7 @@ function filled(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-/** The vault path in a `GET /node/{id}` answer: the path of a note node, else its primary note, else its first note. */
+/** The vault path in a `GET /nodes/{id}` answer: the path of a note node, else its primary note, else its first note. */
 export function notePathOf(body: unknown): string | undefined {
   const answer = record(body);
   const node = record(answer?.node);

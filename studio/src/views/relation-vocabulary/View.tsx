@@ -1,4 +1,5 @@
-// Relation vocabulary (FEAT-036). The impact call is POST /graph/query.
+// Relation vocabulary (FEAT-036). The impact call is GET /nodes/{node_id}/impact.
+import { callOperation } from "../../graphkitd/operations.ts";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from "react";
 import {
   Card,
@@ -91,10 +92,7 @@ export function View({ call, connection = "probe" }: ViewProps): ReactElement {
     }
     const run = call ?? browserCall;
     try {
-      const body = await run("POST", "/graph/query", {
-        name: "impact",
-        params: { node_id: id, direction, include_target: true },
-      });
+      const body = await callOperation(run, "graph.impact", { node_id: id, direction, include_target: true });
       setRows(readImpactRows(body));
     } catch (error) {
       // Never overwrite a live catalog with fixture data when the impact query fails.

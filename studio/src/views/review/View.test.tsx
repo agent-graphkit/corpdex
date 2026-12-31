@@ -31,13 +31,11 @@ function caller(options: {
   list?: ReviewCaller["list"];
   decide?: ReviewCaller["decide"];
   domains?: string[];
-  applyModel?: ReviewCaller["applyModel"];
 }): ReviewCaller {
   return {
     list: options.list ?? (async () => options.items ?? []),
     decide: options.decide ?? (async () => ({ applied: true })),
     domains: async () => options.domains ?? ["organization", "portfolio", "processes", "systems"],
-    applyModel: options.applyModel,
   };
 }
 
@@ -328,15 +326,13 @@ describe("Review queue view", () => {
     expect(screen.queryByText("Weak gateway edge")).toBeNull();
   });
 
-  it("calls model apply and then confirm", async () => {
+  it("applies a model proposal with one confirm", async () => {
     // covers: AC-038.11
-    const applyModel = vi.fn(async () => ({ status: "applied", version: 15 }));
     const decide = vi.fn(async () => ({ applied: true }));
     render(
       <View
         caller={caller({
           decide,
-          applyModel,
           items: [
             item({
               id: "model:MEM-e1f2a3b4-c5d6",
@@ -351,18 +347,16 @@ describe("Review queue view", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: (value) => value === "Apply" }));
     await waitFor(() => expect(decide).toHaveBeenCalledWith("model:MEM-e1f2a3b4-c5d6", { decision: "confirm" }));
-    expect(applyModel).toHaveBeenCalledWith("proposal-partner");
-    expect(applyModel.mock.invocationCallOrder[0]).toBeLessThan(decide.mock.invocationCallOrder[0] ?? 0);
+    expect(decide).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps a held model proposal and does not confirm it", async () => {
+  it("keeps a model proposal that waits, and says why", async () => {
     // covers: AC-038.12
-    const decide = vi.fn(async () => ({ applied: true }));
+    const decide = vi.fn(async () => ({ status: "queued", decision: { reason: "The proposal names affected nodes. The model files stay unchanged." } }));
     render(
       <View
         caller={caller({
           decide,
-          applyModel: async () => ({ status: "held" }),
           items: [
             item({
               id: "model:MEM-e1f2a3b4-c5d6",
@@ -376,8 +370,8 @@ describe("Review queue view", () => {
       />,
     );
     fireEvent.click(await screen.findByRole("button", { name: (value) => value === "Apply" }));
-    expect(await screen.findByText(/The proposal stays held/)).toBeTruthy();
-    expect(decide).not.toHaveBeenCalled();
+    expect(await screen.findByText(/The apply is queued\. The proposal names affected nodes/)).toBeTruthy();
+    expect(screen.getAllByText("New type Partner").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "New type Partner" })).toBeTruthy();
   });
 
@@ -402,12 +396,12 @@ describe("Review queue view", () => {
       <View
         connection="probe"
         call={async () => {
-          throw new GraphkitdTimeoutError("graphkitd did not respond to GET /review within 15s.", 15_000);
+          throw new GraphkitdTimeoutError("graphkitd did not respond to GET /proposals within 15s.", 15_000);
         }}
       />,
     );
     expect(await screen.findByText("The review queue did not load.")).toBeTruthy();
-    expect(screen.getByText(/did not respond to GET \/review/)).toBeTruthy();
+    expect(screen.getByText(/did not respond to GET \/proposals/)).toBeTruthy();
     expect(screen.queryByText(/fixture data/)).toBeNull();
   });
 
@@ -429,7 +423,7 @@ describe("Review queue view", () => {
       <View
         connection="live"
         call={async (_method, path) => {
-          if (path === "/review") {
+          if (path === "/proposals") {
             return {
               items: [item({ id: "edge:EDG-1", kind: "edge", title: "Live edge", confidence: 0.8 })],
             };

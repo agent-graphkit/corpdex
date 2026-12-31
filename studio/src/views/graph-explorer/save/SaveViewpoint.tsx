@@ -44,7 +44,7 @@ const record = (v: unknown): Record<string, unknown> => (typeof v === "object" &
 /** The model's type names and catalog relations, and the ids already taken in `model/viewpoints/`. */
 async function readContext(call: GraphkitdCall): Promise<{ model: ModelHints; ids: string[] }> {
   const [model, listed] = await Promise.all([call("GET", "/model"), call("GET", "/viewpoints")]);
-  const viewpoints = record(listed).viewpoints;
+  const viewpoints = record(listed).items;
   const ids = (Array.isArray(viewpoints) ? viewpoints : []).map((vp) => record(vp).id).filter((id): id is string => typeof id === "string");
   return { model: readModel(model), ids };
 }

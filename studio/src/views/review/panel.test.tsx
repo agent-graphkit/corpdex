@@ -242,7 +242,7 @@ describe("review change graph (FEAT-064)", () => {
     fireEvent.click(flowNode("Ledger Service"));
     expect(await screen.findByRole("heading", { name: "Ledger Service" })).toBeTruthy();
     const panel = screen.getByRole("complementary", { name: PANEL_LABEL });
-    expect(call.mock.calls.map(([, path]) => path)).toContain("/node/SRV-b2c3d4e5-f6a7?include_working=true&include_target=true");
+    expect(call.mock.calls.map(([, path]) => path)).toContain("/nodes/SRV-b2c3d4e5-f6a7?include_working=true&include_target=true");
     expect(within(panel).getByRole("button", { name: OPEN_IN_EXPLORER_LABEL })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Accept edge" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${BACK_TO_ITEM}`) }));
@@ -283,8 +283,8 @@ describe("current context of a review item (FEAT-065)", () => {
       sources: [],
     },
   };
-  const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? modelBody : reads[decodeURIComponent(path.replace(/^\/node\//, "").split("?")[0]!)]));
-  const nodePaths = () => call.mock.calls.map(([, path]) => path).filter((path) => path.startsWith("/node/"));
+  const call = vi.fn(async (_method: string, path: string) => (path === "/model" ? modelBody : reads[decodeURIComponent(path.replace(/^\/nodes\//, "").split("?")[0]!)]));
+  const nodePaths = () => call.mock.calls.map(([, path]) => path).filter((path) => path.startsWith("/nodes/"));
 
   async function show(item: ReviewItem) {
     const caller: ReviewCaller = { list: async () => [item], decide: async () => ({ applied: true }), domains: async () => ["systems"], labels: async () => readModelLabels(modelBody) };
@@ -310,7 +310,7 @@ describe("current context of a review item (FEAT-065)", () => {
     });
     const region = await screen.findByRole("region", { name: "Neighborhood of Payments Gateway and Ledger Service: 1 neighbor through 2 relations." });
     expect(contextIds(region)).toEqual(["XYZ-a1b2c3d4-e5f6", "SRV-b2c3d4e5-f6a7", "DB-1"]);
-    expect(nodePaths()).toEqual(["/node/XYZ-a1b2c3d4-e5f6?include_working=true&include_target=true", "/node/SRV-b2c3d4e5-f6a7?include_working=true&include_target=true"]);
+    expect(nodePaths()).toEqual(["/nodes/XYZ-a1b2c3d4-e5f6?include_working=true&include_target=true", "/nodes/SRV-b2c3d4e5-f6a7?include_working=true&include_target=true"]);
     expect(screen.getByRole("group", { name: "Change graph" })).toBeTruthy();
     expect(screen.getByRole("button", { name: HIDE_CONTEXT }).getAttribute("aria-expanded")).toBe("true");
   });

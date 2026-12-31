@@ -38,14 +38,14 @@ function fakeGraphkitd(refuse?: string) {
   const call = vi.fn<GraphkitdCall>(async (method, path, body) => {
     calls.push(`${method} ${path}`);
     if (method === "GET" && path === "/model") return MODEL;
-    if (method === "GET" && path === "/viewpoints") return { viewpoints: [...files.values()] };
+    if (method === "GET" && path === "/viewpoints") return { items: [...files.values()] };
     if (method === "PUT" && path.startsWith("/viewpoints/")) {
       if (refuse) throw new Error(refuse);
       const id = decodeURIComponent(path.slice("/viewpoints/".length));
       files.set(id, { id, ...(body as { viewpoint: Record<string, unknown> }).viewpoint });
       return { viewpoint: files.get(id), created: true };
     }
-    if (method === "POST" && path.endsWith("/run")) return { nodes: [], edges: [] };
+    if (method === "GET" && path.endsWith("/result")) return { nodes: [], edges: [] };
     throw new Error(`unexpected ${method} ${path}`);
   });
   return { call, files, calls };

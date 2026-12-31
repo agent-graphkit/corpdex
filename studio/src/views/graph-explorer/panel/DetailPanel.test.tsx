@@ -216,7 +216,7 @@ describe("Node detail panel", () => {
     const state = initialExplorerState(GATEWAY_ID);
     render(<DetailPanel graph={FIXTURE} visible={visibleGraph(FIXTURE, state)} state={state} dispatch={vi.fn()} read={read} />);
     expect(await within(panel()).findByText("Routes card payments.")).toBeTruthy();
-    expect(read).toHaveBeenCalledWith("GET", `/node/${GATEWAY_ID}?include_working=true&include_target=true`);
+    expect(read).toHaveBeenCalledWith("GET", `/nodes/${GATEWAY_ID}?include_working=true&include_target=true`);
   });
 
   it("shows entry points other features register, and only those", () => {

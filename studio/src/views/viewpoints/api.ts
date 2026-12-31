@@ -74,7 +74,7 @@ export async function liveBundle(run: GraphkitdCall): Promise<ViewpointBundle> {
   const catalog: CatalogEntry[] = arr(model.relations).map(rec).flatMap((r) =>
     strs(r.from).flatMap((from) => strs(r.to).map((to) => ({ from: labelOf.get(from) ?? from, to: labelOf.get(to) ?? to, relation: text(r.type), term: text(r.vocabulary) }))),
   );
-  const viewpoints = arr(rec(await callOperation(run, "viewpoints.list")).viewpoints).map(fromGraphkitd);
+  const viewpoints = arr(rec(await callOperation(run, "viewpoints.list")).items).map(fromGraphkitd);
   const nodes = new Map<string, GraphNode>();
   const edges = new Map<string, GraphEdge>();
   const hierarchy = new Set(domains.map((d) => d.hierarchy).filter((h) => h !== ""));

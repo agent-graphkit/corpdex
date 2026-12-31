@@ -30,7 +30,7 @@ export function View(props: ViewProps = {}): ReactElement {
 
 /** The context use of agents is extra: when it cannot be read, the row is left out and the report still shows. */
 async function loadHealth(run: GraphkitdCall): Promise<HealthSnapshot> {
-  const [report, use] = await Promise.all([run("GET", "/health"), run("GET", "/context/usage").then(agentContextFrom, () => undefined)]);
+  const [report, use] = await Promise.all([run("GET", "/health"), run("GET", "/contexts/usage").then(agentContextFrom, () => undefined)]);
   return { ...snapshotFromReport(report), ...(use ? { agentContext: use } : {}) };
 }
 

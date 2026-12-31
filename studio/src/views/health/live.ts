@@ -53,7 +53,7 @@ const REASONS: Record<string, string> = {
   "not-covered": "context does not cover the item",
 };
 
-/** The answer of `GET /context/usage`, or undefined when it is not one, for example from an older graphkitd. */
+/** The answer of `GET /contexts/usage`, or undefined when it is not one, for example from an older graphkitd. */
 export function agentContextFrom(value: unknown): AgentContextUse | undefined {
   const body = rec(value);
   const { gate, days, requests, writes, misses } = body;

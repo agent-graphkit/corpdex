@@ -231,7 +231,7 @@ describe("Completeness view", () => {
     const panel = screen.getByRole("complementary", { name: "Node details" });
     expect(within(panel).getByText("Application · Systems and applications")).toBeTruthy();
     expect(within(panel).getByRole("button", { name: "Open in Graph explorer" })).toBeTruthy();
-    expect(nodeCall.mock.calls.map(([method, path]) => `${method} ${path}`)).toContain("GET /node/APP-00000060-e5f6");
+    expect(nodeCall.mock.calls.map(([method, path]) => `${method} ${path}`)).toContain("GET /nodes/APP-00000060-e5f6");
   });
 
   it("starts on the domain another view asks for", () => {
@@ -251,10 +251,10 @@ describe("Completeness view", () => {
     expect(screen.getByRole("status").textContent).toContain("Realization candidates are noted for review.");
   });
 
-  it("reads the Gap lens from the gap named query when graphkitd answers", async () => {
+  it("reads the Gap lens from GET /graph/gap when graphkitd answers", async () => {
     // covers: AC-044.10
     const call = vi.fn(async () => ({
-      rows: [
+      items: [
         { id: "APP-00000001-0001", title: "New booking", type: "App", domain: "systems", gap: "to-build" },
         { id: "APP-00000002-0002", title: "Legacy booking", type: "App", domain: "systems", gap: "retirement-candidate" },
         { id: "PLT-00000003-0003", title: "Cloud", type: "Platform", domain: "systems", gap: "unchanged" },
@@ -266,6 +266,6 @@ describe("Completeness view", () => {
     expect(screen.getByRole("heading", { name: "To be built (1)" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Retirement candidates (1)" })).toBeTruthy();
     expect(screen.getByText("New booking")).toBeTruthy();
-    expect(call).toHaveBeenCalledWith("POST", "/graph/query", { name: "gap", params: {} });
+    expect(call).toHaveBeenCalledWith("GET", "/graph/gap", undefined);
   });
 });

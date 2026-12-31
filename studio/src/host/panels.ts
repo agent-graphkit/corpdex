@@ -250,7 +250,7 @@ async function openNote(
     if ("path" in message) {
       path = message.path;
     } else {
-      const answer = await forwardGraphkitdCall(live, "GET", `/node/${encodeURIComponent(message.node)}`, undefined);
+      const answer = await forwardGraphkitdCall(live, "GET", `/nodes/${encodeURIComponent(message.node)}`, undefined);
       path = answer.kind === "ok" ? notePathOf(answer.body) : undefined;
       if (!path) {
         void vscode.window.showWarningMessage(

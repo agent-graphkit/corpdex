@@ -28,7 +28,7 @@ export const EDGE_HIGHLIGHT = "edge";
 export interface DetailPanelProps extends ExplorerSlotProps {
   /** Entry points from other features. Defaults to the registered ones. */
   entries?: readonly PanelEntry[];
-  /** graphkitd, on live data: the panel also reads the node's summary and edge evidence from `GET /node/{id}` (FEAT-063). */
+  /** graphkitd, on live data: the panel also reads the node's summary and edge evidence from `GET /nodes/{id}` (FEAT-063). */
   read?: GraphkitdCall;
 }
 

@@ -63,7 +63,7 @@ export function tsType(schema: JsonSchema, pad = ""): string {
 /** Path parameters, query parameters and body properties together, as `GraphkitdClient.call` takes them. */
 function argsSchema(op: Operation): JsonSchema {
   const properties: Record<string, JsonSchema> = { ...op.pathParams, ...op.query, ...op.body?.properties };
-  const required = [...Object.keys(op.pathParams ?? {}), ...(op.body?.required ?? [])];
+  const required = [...Object.keys(op.pathParams ?? {}), ...(op.requiredQuery ?? []), ...(op.body?.required ?? [])];
   return { type: "object", properties, required, additionalProperties: false };
 }
 
