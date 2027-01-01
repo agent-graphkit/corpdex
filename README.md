@@ -25,7 +25,7 @@ Everything runs on your own machine. There are no accounts and no cloud service.
 | **corpdex** | The command line: start graphkitd, check the model, ingest, back up and restore | Same package |
 | **corpdex-mcp** | MCP server over stdio for any agent. Starts graphkitd when it isn't running | Same package |
 | **Corpdex Studio** | VS Code extension: dashboards, graph explorer, review queue, settings and service controls | The `.vsix` on each [GitHub release](https://github.com/agent-graphkit/corpdex/releases) |
-| **Corpdex plugin** | Claude Code plugin: Claude looks things up before it answers, and Corpdex learns from your conversations | This [repository](https://github.com/agent-graphkit/corpdex/tree/main/plugin) |
+| **Corpdex plugin** | Plugin for Claude Code, Grok Build (the former Cursor) and Hermes: your agent looks things up in Corpdex, and Corpdex learns from your conversations | This [repository](https://github.com/agent-graphkit/corpdex/tree/main/plugin) |
 
 ## Install
 
@@ -68,7 +68,7 @@ For Claude Code, the Corpdex plugin is the easier path: it registers `corpdex-mc
 /plugin install corpdex@agent-graphkit
 ```
 
-Use the plugin or `claude mcp add`, not both. [The plugin's readme](https://github.com/agent-graphkit/corpdex/blob/main/plugin/README.md) covers its settings and updates.
+Use the plugin or `claude mcp add`, not both. [The plugin's readme](https://github.com/agent-graphkit/corpdex/blob/main/plugin/README.md) covers Grok Build and Hermes, and its settings and updates.
 
 Any other MCP client works the same way: run `corpdex-mcp --workspace <folder>` as a stdio server. In VS Code, the Studio registers the MCP server for the open workspace by itself.
 
@@ -80,7 +80,7 @@ Any other MCP client works the same way: run `corpdex-mcp --workspace <folder>` 
 
 ## Develop
 
-This repository is Corpdex's source: its program (`program/`), domain methods (`methods/`), the Studio (`studio/`), the Claude Code plugin (`plugin/`) and the packaging (`tools/`). The engine, the store and the connectors are the GraphKit platform, which Corpdex installs from npm as [`agent-graphkit`](https://www.npmjs.com/package/agent-graphkit) at the version in `package.json`.
+This repository is Corpdex's source: its program (`program/`), domain methods (`methods/`), the Studio (`studio/`), the agent plugin (`plugin/`) and the packaging (`tools/`). The engine, the store and the connectors are the GraphKit platform, which Corpdex installs from npm as [`agent-graphkit`](https://www.npmjs.com/package/agent-graphkit) at the version in `package.json`.
 
 ```sh
 npm ci
