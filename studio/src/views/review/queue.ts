@@ -49,6 +49,7 @@ export const KIND_LABELS: Record<ReviewKind, string> = {
   unclassified: "Unclassified",
   unlinked_note: "Unlinked note",
   model_proposal: "Model proposal",
+  content: "Text change",
 };
 
 const PLURAL: Record<ReviewKind, [string, string]> = {
@@ -61,6 +62,7 @@ const PLURAL: Record<ReviewKind, [string, string]> = {
   unclassified: ["unclassified note", "unclassified notes"],
   unlinked_note: ["unlinked note", "unlinked notes"],
   model_proposal: ["model proposal", "model proposals"],
+  content: ["text change", "text changes"],
 };
 
 export const SOURCE_LABELS: Record<ReviewBatch["source_kind"], string> = {
