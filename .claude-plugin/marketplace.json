@@ -6,7 +6,7 @@
     {
       "name": "corpdex",
       "source": "./plugin",
-      "description": "Corpdex knowledge graph: the agent skill and the corpdex-mcp server."
+      "description": "Claude looks things up in Corpdex before it answers, and Corpdex learns from your conversations."
     }
   ]
 }

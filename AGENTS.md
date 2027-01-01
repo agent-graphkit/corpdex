@@ -14,7 +14,7 @@ The product knowledge base, the blueprint, lives in `agent-graphkit/graphkit` un
 | `methods/domains/` | Corpdex's domain methods, shipped in the npm package |
 | `studio/` | Corpdex Studio, the VS Code extension, with its own `package.json` |
 | `plugin/`, `.claude-plugin/` | The Claude Code plugin and the marketplace that lists it |
-| `tools/` | The npm package build, the plugin skill generator, the Studio's typed client generator |
+| `tools/` | The npm package build, the plugin generator, the Studio's typed client generator |
 | `example/` | A fictional workspace, for the quick start and the smoke tests |
 
 ## Rules

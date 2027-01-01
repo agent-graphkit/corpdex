@@ -2,7 +2,7 @@
   "name": "corpdex",
   "displayName": "Corpdex",
   "version": "0.4.0",
-  "description": "Use your Corpdex knowledge graph from Claude Code: the agent skill and the corpdex-mcp server.",
+  "description": "Claude looks things up in Corpdex before it answers, and Corpdex learns from your conversations.",
   "author": {
     "name": "benvdbergh",
     "url": "https://github.com/benvdbergh"
@@ -12,8 +12,8 @@
   "license": "MIT",
   "keywords": [
     "knowledge-graph",
-    "mcp",
-    "enterprise-architecture"
+    "memory",
+    "mcp"
   ],
   "userConfig": {
     "workspace": {
@@ -27,17 +27,25 @@
       "title": "Autonomy profile",
       "description": "An autonomy profile from workspace.yaml. Leave it empty for the general profile.",
       "default": ""
+    },
+    "container": {
+      "type": "string",
+      "title": "Docker container",
+      "description": "The container that Corpdex runs in. Leave it empty when Corpdex runs on this computer.",
+      "default": ""
     }
   },
   "mcpServers": {
     "corpdex": {
       "command": "node",
       "args": [
-        "${CLAUDE_PLUGIN_ROOT}/scripts/corpdex-mcp.mjs"
+        "${CLAUDE_PLUGIN_ROOT}/scripts/plugin.mjs",
+        "mcp"
       ],
       "env": {
-        "CORPDEX_PLUGIN_WORKSPACE": "${user_config.workspace}",
-        "CORPDEX_PLUGIN_PROFILE": "${user_config.profile}"
+        "GRAPHKIT_PLUGIN_WORKSPACE": "${user_config.workspace}",
+        "GRAPHKIT_PLUGIN_PROFILE": "${user_config.profile}",
+        "GRAPHKIT_PLUGIN_CONTAINER": "${user_config.container}"
       }
     }
   }

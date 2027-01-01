@@ -70,6 +70,12 @@ A note link is a `DESCRIBES` edge from a note to an entity. It has one of two ro
 - Put content in the folder of its own domain. Do not copy it into another domain. Do not nest folders across domains.
 - After you edit note text, call `run_ingest` with `paths` set to the notes that you edited. The graph changes that it finds wait in review as one batch. Set `direct: true` only when the user asks.
 
+## Text about a thing
+
+- The text about a thing has one home: its primary note, or one page in another app. Call `get_context` with `intent: "write"` to get the home, the template of the type and the guidance of the domain.
+- Write for the reader: no list of links, no node IDs, nothing about the graph.
+- Show the user the old and the new passage, and write after they agree. When they cannot answer now, file a content update: `propose_change_set` with `content`.
+
 ## From input to knowledge
 
 For a note, an email or a meeting note:
@@ -102,7 +108,10 @@ For a note, an email or a meeting note:
 
 ## Remember
 
-- Put a loose fact, an idea or a preference in working memory with `remember`.
+- Put a loose fact, an idea or a preference in working memory with `remember`. Write one short statement as the title, and put the IDs of what it is about in `about`. Set `asked` when the user asked you to remember it.
+- Set `said_by` to `person` only for what the user stated. What you worked out yourself is `agent`.
+- `loose_memories` in a context are unproven. Say so when you use one, or ask the user.
+- When the user asks to forget something, call `forget` on the item. `restore_memory` brings it back. Never forget something on your own.
 - Core knowledge goes through proposals. When the user asks, `promote` a working item that proved itself.
 
 ## Model

@@ -25,7 +25,7 @@ Everything runs on your own machine. There are no accounts and no cloud service.
 | **corpdex** | The command line: start graphkitd, check the model, ingest, back up and restore | Same package |
 | **corpdex-mcp** | MCP server over stdio for any agent. Starts graphkitd when it isn't running | Same package |
 | **Corpdex Studio** | VS Code extension: dashboards, graph explorer, review queue, settings and service controls | The `.vsix` on each [GitHub release](https://github.com/agent-graphkit/corpdex/releases) |
-| **Corpdex plugin** | Claude Code plugin: the `corpdex` agent skill and the `corpdex-mcp` registration | This [repository](https://github.com/agent-graphkit/corpdex/tree/main/plugin) |
+| **Corpdex plugin** | Claude Code plugin: Claude looks things up before it answers, and Corpdex learns from your conversations | This [repository](https://github.com/agent-graphkit/corpdex/tree/main/plugin) |
 
 ## Install
 
@@ -61,7 +61,7 @@ Connect an agent, for example Claude Code:
 claude mcp add corpdex -- corpdex-mcp --workspace ~/workspaces/demo
 ```
 
-For Claude Code, the Corpdex plugin is the easier path: it adds the `corpdex` agent skill and registers `corpdex-mcp` for you. Run these in Claude Code after the npm install:
+For Claude Code, the Corpdex plugin is the easier path: it registers `corpdex-mcp`, looks things up before Claude answers, and keeps your messages for up to 7 days so that Corpdex can learn from them. Run these in Claude Code after the npm install:
 
 ```
 /plugin marketplace add agent-graphkit/corpdex
