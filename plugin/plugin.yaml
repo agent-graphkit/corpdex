@@ -1,0 +1,4 @@
+name: corpdex
+version: 0.5.0
+description: "Hermes looks things up in Corpdex before it answers, and Corpdex learns from your conversations."
+kind: exclusive

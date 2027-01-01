@@ -1,5 +1,5 @@
 {
-  "description": "Looks things up in Corpdex before Claude answers, and hands the conversation over afterwards.",
+  "description": "Looks things up in Corpdex before the agent answers, and hands the conversation over afterwards.",
   "hooks": {
     "SessionStart": [
       {
