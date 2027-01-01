@@ -49,10 +49,10 @@ describe("Review queue view", () => {
     render(<View caller={caller({ list: async () => { throw new GraphkitdDown(); } })} />);
     fireEvent.click(await screen.findByRole("button", { name: "Expand Payments platform sync, 14 Dec" }));
     expect(await screen.findByText(/EDG-a1b2c3d4-e5f6/)).toBeTruthy();
-    for (const label of ["New edge", "Edge confidence", "Unlinked note", "Unclassified", "Classification", "New node", "Merge", "Model proposal", "Realization", "Supersede"]) {
+    for (const label of ["New edge", "Edge confidence", "Unlinked note", "Unclassified", "Classification", "New node", "Merge", "Model proposal", "Realization", "Supersede", "Text change"]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
-    expect(screen.getByText("10 open · 1 batch")).toBeTruthy();
+    expect(screen.getByText("11 open · 1 batch")).toBeTruthy();
     expect(screen.getAllByText("Cross-domain").length).toBeGreaterThan(0);
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain(OFFLINE_FIXTURE_LABEL));
   });

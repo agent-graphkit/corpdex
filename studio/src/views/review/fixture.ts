@@ -9,7 +9,8 @@ export type ReviewKind =
   | "promotion"
   | "merge"
   | "model_proposal"
-  | "realization";
+  | "realization"
+  | "content";
 
 export interface ReviewItem {
   id: string;
@@ -33,6 +34,22 @@ export interface ReviewItem {
   original?: Record<string, unknown> | null;
   /** FEAT-069: the review batch that holds the item, or null for a single change. Optional so an older graphkitd still renders. */
   batch?: string | null;
+  /** FEAT-096: the passages of a content update and what accept does. They are not in the graph. */
+  content?: ContentView;
+}
+
+/** A content update as `GET /proposals` shows it (FEAT-096). */
+export interface ContentView {
+  home: { id: string; kind: "note" | "source"; title: string; where: string | null; app: string | null } | null;
+  current: string | null;
+  proposed: string | null;
+  /** Why it cannot be accepted now. */
+  reason: string | null;
+  can_accept: boolean;
+  on_accept: "write_note" | "agent_writes";
+  may_write: boolean;
+  /** The loose memories behind it, with when each was last heard. */
+  memories: { id: string; statement: string; detail: string | null; at: string | null }[];
 }
 
 /** A node a review item names (FEAT-059). */
@@ -239,6 +256,30 @@ export const FIXTURE_ITEMS: ReviewItem[] = [
     path: null,
     proposal: { domain: "systems", type: "Application", by: "connector" },
     nodes: [ref("APP-f2a3b4c5-d6e7", "Application", "systems", "Fraud scoring", { state: "target" })],
+  },
+  {
+    id: "content:MEM-a7b8c9d0-e1f2",
+    kind: "content",
+    target_id: "MEM-a7b8c9d0-e1f2",
+    confidence: null,
+    evidence: [],
+    cross_domain: false,
+    title: "Payments Gateway",
+    path: null,
+    proposal: { about: "XYZ-a1b2c3d4-e5f6", home: "NOTE-c9d0e1f2-a3b4", status: "waiting", rationale: "The retry limit changed.", memories: ["MEM-b8c9d0e1-f2a3"] },
+    proposed_by: "agent: learning run",
+    recorded_at: "2026-12-14T06:00:00Z",
+    nodes: [ref("XYZ-a1b2c3d4-e5f6", "Application", "systems", "Payments Gateway"), ref("NOTE-c9d0e1f2-a3b4", "Note", "systems", "Payments Gateway", { kind: "note", state: null })],
+    content: {
+      home: { id: "NOTE-c9d0e1f2-a3b4", kind: "note", title: "Payments Gateway", where: "systems/payments-gateway.md", app: null },
+      current: "The gateway sends each payment to the ledger. When the ledger does not answer, it tries again three times.",
+      proposed: "The gateway sends each payment to the ledger. When the ledger does not answer, it tries again five times and then warns the payments team.",
+      reason: null,
+      can_accept: true,
+      on_accept: "write_note",
+      may_write: true,
+      memories: [{ id: "MEM-b8c9d0e1-f2a3", statement: "The gateway retries five times, then alerts the payments team", detail: null, at: "2026-12-13T15:20:00Z" }],
+    },
   },
 ];
 

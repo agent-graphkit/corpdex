@@ -14,6 +14,12 @@ import {
 } from "../../graph/index.ts";
 import type { ReviewItem, ReviewNodeRef } from "./fixture.ts";
 
+/** Where a page is, in words: "page in Google Drive". A source that was added by hand has a kind, such as web, and no app. */
+export function pageIn(app: string | null): string {
+  if (!app || app === "file" || app === "web") return "page";
+  return `page in ${app.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")}`;
+}
+
 /** The list row glyph's colors. add: written on accept. del: removed or retired. chg: changed. ctx: unchanged. pick: a choice. */
 export type Tone = "add" | "del" | "chg" | "ctx" | "pick";
 
@@ -505,6 +511,28 @@ export function panelFor(item: ReviewItem, ctx: PanelContext): PanelModel {
     acceptHead = "Apply";
     onAccept = ["Model files written", "Model version goes up by one"];
     onReject = ["Model unchanged", "Proposal kept as rejected"];
+  } else if (item.kind === "content") {
+    // FEAT-096: the thing and the note or page that holds its text. The graph itself does not change.
+    const about = text(p.about);
+    const home = text(p.home);
+    const note = item.content?.home?.kind !== "source";
+    const page = pageIn(item.content?.home?.app ?? null);
+    kindLabel = "Text change";
+    title = `Change the text of ${about ? titleOf(item, about) : ownTitle}`;
+    change = note
+      ? endsAnd(item, home, about, labels, (a, b) => changeEdge("text", "DESCRIBES", a, b, "unchanged", labels))
+      : endsAnd(item, about, home, labels, (a, b) => changeEdge("text", "HAS_SOURCE", a, b, "unchanged", labels));
+    change.nodes = change.nodes.map((n) => (n.ref === home ? { ...n, change: "changed" } : n));
+    chips = text(p.rationale) ? [text(p.rationale)!] : [];
+    if (p.status === "accepted") {
+      acceptHead = "Accepted, not yet written";
+      onAccept = [`An agent changes the ${page}`, "The statements stay in working memory until then"];
+    } else if (item.content?.can_accept) {
+      onAccept = [note ? "Writes this to the note" : `An agent changes the ${page}`, note ? "Only this passage changes, and the write can be undone" : "Until then it shows here as accepted and not yet written", "The statements behind it are archived once the text has them"];
+    } else {
+      onAccept = ["Not possible now"];
+    }
+    onReject = ["The text stays as it is", "The statements stay in working memory"];
   } else {
     const name = item.title ?? item.path ?? item.target_id;
     kindLabel = item.kind === "ambiguous" ? "Classification" : item.kind === "unclassified" ? "Unclassified" : "Unlinked note";

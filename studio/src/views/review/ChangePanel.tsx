@@ -86,6 +86,8 @@ export interface ChangePanelProps {
   layoutService?: LayoutService;
   /** How the current context reads graphkitd; without it, the panel offers no current context (sample data). */
   call?: GraphkitdCall;
+  /** The old and the new text of a content update (FEAT-096). */
+  content?: ReactNode;
   /** The domain field for a note. */
   domainField?: ReactNode;
   /** The Edit form, while the person edits a proposal (FEAT-061). */
@@ -93,7 +95,7 @@ export interface ChangePanelProps {
   actions: ReactNode;
 }
 
-export function ChangePanel({ model, queueId, evidence, files, onPickDomain, onOpenNode, layoutService, call, domainField, editor, actions }: ChangePanelProps) {
+export function ChangePanel({ model, queueId, evidence, files, onPickDomain, onOpenNode, layoutService, call, content, domainField, editor, actions }: ChangePanelProps) {
   return (
     <div className="rq-panel">
       <header className="rq-head">
@@ -104,6 +106,8 @@ export function ChangePanel({ model, queueId, evidence, files, onPickDomain, onO
         <h2>{model.title}</h2>
         {model.meta ? <p className="rq-muted rq-small">{model.meta}</p> : null}
       </header>
+
+      {content}
 
       <div className="rq-well">
         <ChangeGraph change={model.change} onPick={onPickDomain} onOpen={onOpenNode} layoutService={layoutService} />
@@ -165,21 +169,23 @@ export function ChangePanel({ model, queueId, evidence, files, onPickDomain, onO
         </details>
       ) : null}
 
-      <div className="rq-evidence">
-        <p className="rq-conf-head">
-          <span>Evidence</span>
-          <span className={model.evidenceMet ? "rq-add-text" : "rq-chg-text"}>
-            {model.evidenceText}
-            {model.evidenceMet && model.evidenceText.includes("needs") ? " ✓" : ""}
-          </span>
-        </p>
-        {evidence.map((e) => (
-          <div key={`${e.ref}-${e.text}`} className="review-evidence">
-            <div className="review-evidence-ref corpdex-ref">{e.ref}</div>
-            {e.text !== "" ? <div className="review-evidence-text">{e.text}</div> : null}
-          </div>
-        ))}
-      </div>
+      {content && evidence.length === 0 ? null : (
+        <div className="rq-evidence">
+          <p className="rq-conf-head">
+            <span>Evidence</span>
+            <span className={model.evidenceMet ? "rq-add-text" : "rq-chg-text"}>
+              {model.evidenceText}
+              {model.evidenceMet && model.evidenceText.includes("needs") ? " ✓" : ""}
+            </span>
+          </p>
+          {evidence.map((e) => (
+            <div key={`${e.ref}-${e.text}`} className="review-evidence">
+              <div className="review-evidence-ref corpdex-ref">{e.ref}</div>
+              {e.text !== "" ? <div className="review-evidence-text">{e.text}</div> : null}
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="review-actions rq-actions">{actions}</div>
     </div>

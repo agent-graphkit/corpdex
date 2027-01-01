@@ -1204,3 +1204,46 @@ body:has(.review-queue) {
   align-items: center;
   gap: 6px;
 }
+
+/* A content update: the old and the new passage (FEAT-096). */
+.rq-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rq-content p {
+  margin: 0;
+}
+
+.rq-passages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.rq-passages .rq-outcome-head {
+  margin-bottom: 4px;
+}
+
+.rq-passage {
+  max-height: 50vh;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--rq-line);
+  border-radius: 4px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rq-passage del {
+  color: var(--rq-del);
+  text-decoration: line-through;
+}
+
+.rq-passage ins {
+  color: var(--rq-add);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

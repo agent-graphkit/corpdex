@@ -16,6 +16,7 @@ import { useGraphkitdLoad, type ConnectionMode } from "../../ui/useGraphkitdLoad
 import { SAMPLES } from "../../samples.ts";
 import { FIXTURE_BATCHES, FIXTURE_DOMAINS, FIXTURE_ITEMS, FIXTURE_RELATIONS, FIXTURE_TYPE_DOMAINS, type ReviewItem, type ReviewKind, type ReviewNodeRef } from "./fixture.ts";
 import { ChangePanel } from "./ChangePanel.tsx";
+import { ContentChange } from "./ContentChange.tsx";
 import { EditEdgeForm, type EditField } from "./EditEdgeForm.tsx";
 import { EditNodeForm } from "./EditNodeForm.tsx";
 import {
@@ -64,7 +65,7 @@ export type { ReviewItem, ReviewKind } from "./fixture.ts";
 /** Default minimum confidence and classifier sure score when the workspace payload omits them (FEAT-070). */
 export const DEFAULT_TRUSTED = 0.7;
 
-export const BULK_WHY = "Bulk accept writes edges, nodes, promotions, merges and realizations, whatever their confidence. Notes and model proposals need a decision of their own.";
+export const BULK_WHY = "Bulk accept writes edges, nodes, promotions, merges and realizations, whatever their confidence. Notes, model proposals and text changes need a decision of their own.";
 /** Shown when no filter is on: bulk accept needs one (AC-069.13). */
 export const BULK_HINT = "Filter the list to accept everything it shows at once.";
 const NOTE_KINDS = new Set<ReviewKind>(["unlinked_note", "unclassified", "ambiguous"]);
@@ -85,6 +86,8 @@ export interface DecideResponse {
   status?: string;
   /** When status is queued: the gate's decision, with the reason it waits. */
   decision?: { reason?: string };
+  /** What accepting a content update did (FEAT-096). */
+  content?: { status: string; where: string | null; reason?: string };
 }
 
 export interface ReviewCaller {
@@ -208,7 +211,17 @@ function primaryAction(item: ReviewItem): { label: string; decision: DecideBody[
   if (item.kind === "unlinked_note") return { label: "Reassign", decision: "reassign" };
   if (item.kind === "unclassified") return { label: "Classify", decision: "reassign" };
   if (item.kind === "ambiguous") return { label: "Assign domain", decision: "reassign" };
+  // A text that cannot be read, changed or written now has no accept (AC-096.13).
+  if (item.kind === "content" && item.content?.can_accept) return { label: "Accept text", decision: "confirm" };
   return null;
+}
+
+/** What happened to a text that a person accepted (FEAT-096). */
+function textOutcome({ content }: DecideResponse): string | undefined {
+  if (content?.status === "written") return `The text is written${content.where ? ` to ${content.where}` : ""}.`;
+  if (content?.status === "accepted") return "Accepted. An agent still has to change the page.";
+  if (content?.status === "rework") return `Nothing was written. ${content.reason ?? "The text changed after this update was proposed."}`;
+  return undefined;
 }
 
 /** The list row's mark: start node, edge, end node, in the panel's colors (FEAT-059). */
@@ -227,6 +240,7 @@ const GLYPH: Record<string, [Tone | "none", Tone | "none", Tone | "none"]> = {
   Unclassified: ["ctx", "pick", "pick"],
   "Unlinked note": ["ctx", "pick", "pick"],
   "Model proposal": ["ctx", "add", "add"],
+  "Text change": ["ctx", "ctx", "chg"],
 };
 
 
@@ -466,7 +480,8 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
       }
       await reloadLive();
       if (selected?.batch && id === selected.id) setSelectedId(`batch:${selected.batch}`);
-      if (done) pushLog(setLog, done);
+      const line = done ?? textOutcome(result);
+      if (line) pushLog(setLog, line);
     } catch (error) {
       pushLog(setLog, reviewErrorText(error));
     } finally {
@@ -567,6 +582,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
   const decideMany = (decision: "confirm" | "reject", ids: string[], done: string) =>
     void commit("bulk", { decision, ids }, (items) => items.filter((row) => !ids.includes(row.id)), done);
   const action = selected ? primaryAction(selected) : null;
+  const notePath = selected?.path ?? (selected?.content?.home?.kind === "note" ? selected.content.home.where : null);
   const chosenDomain = selected ? (domainChoice[selected.id] ?? defaultDomain(selected)) : "";
   const relations = loaded.status === "ready" ? loaded.data.relations : [];
   const mine = selected && editing?.itemId === selected.id ? editing : null;
@@ -811,7 +827,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                   <DetailPanel state={{ status: "proposed", node: openNode, values: openNode.proposed ?? [] }} onClose={backToItem} />
                 )}
               </div>
-            ) : selected && action && panel ? (
+            ) : selected && (action || selected.kind === "content") && panel ? (
               <div className="review-detail-body">
                 {selectedBatchOf ? (
                   <button type="button" className="corpdex-button rq-back" onClick={() => select(`batch:${selectedBatchOf.id}`)}>
@@ -826,6 +842,7 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                   onPickDomain={NOTE_KINDS.has(selected.kind) ? (domain) => setDomainChoice((current) => ({ ...current, [selected.id]: domain })) : undefined}
                   onOpenNode={(node) => setOpened({ itemId: selected.id, node })}
                   call={isFixture ? undefined : (call ?? browserCall)}
+                  content={selected.kind === "content" ? <ContentChange content={selected.content} /> : undefined}
                   domainField={
                     NOTE_KINDS.has(selected.kind) ? (
                       <div className="rq-domain">
@@ -896,39 +913,41 @@ export function View({ caller, call, connection = "probe", trusted = DEFAULT_TRU
                       </>
                     ) : (
                     <>
-                      <button
-                        type="button"
-                        className="corpdex-button-primary"
-                        disabled={busy || (action.decision === "reassign" && chosenDomain === "")}
-                        onClick={() => {
-                          if (selected.kind === "model_proposal") {
-                            void onApply(selected);
-                            return;
-                          }
-                          if (action.decision === "reassign") {
-                            void commit(
-                              selected.id,
-                              { decision: "reassign", domain: chosenDomain },
-                              (items) => (selected.kind === "unlinked_note" ? items : items.filter((row) => row.id !== selected.id)),
-                              selected.kind === "unlinked_note"
-                                ? `The domain of ${selected.target_id} is now ${chosenDomain}. The note stays in the queue until a link exists.`
-                                : `The domain of ${selected.target_id} is now ${chosenDomain}.`,
-                            );
-                            return;
-                          }
-                          void commit(selected.id, { decision: action.decision }, (items) => items.filter((row) => row.id !== selected.id));
-                        }}
-                      >
-                        {action.label}
-                      </button>
-                      {selected.path ? (
+                      {action ? (
+                        <button
+                          type="button"
+                          className="corpdex-button-primary"
+                          disabled={busy || (action.decision === "reassign" && chosenDomain === "")}
+                          onClick={() => {
+                            if (selected.kind === "model_proposal") {
+                              void onApply(selected);
+                              return;
+                            }
+                            if (action.decision === "reassign") {
+                              void commit(
+                                selected.id,
+                                { decision: "reassign", domain: chosenDomain },
+                                (items) => (selected.kind === "unlinked_note" ? items : items.filter((row) => row.id !== selected.id)),
+                                selected.kind === "unlinked_note"
+                                  ? `The domain of ${selected.target_id} is now ${chosenDomain}. The note stays in the queue until a link exists.`
+                                  : `The domain of ${selected.target_id} is now ${chosenDomain}.`,
+                              );
+                              return;
+                            }
+                            void commit(selected.id, { decision: action.decision }, (items) => items.filter((row) => row.id !== selected.id));
+                          }}
+                        >
+                          {action.label}
+                        </button>
+                      ) : null}
+                      {notePath ? (
                         <button
                           type="button"
                           className="corpdex-button"
                           onClick={() => {
-                            const target = { id: selected.target_id, path: selected.path };
+                            const target = { id: selected.target_id, path: notePath };
                             if (onOpenNote) onOpenNote(target);
-                            else if (!openVaultNote(selected.path ?? "")) pushLog(setLog, "The note opens only in VS Code.");
+                            else if (!openVaultNote(notePath)) pushLog(setLog, "The note opens only in VS Code.");
                           }}
                         >
                           Open the note
