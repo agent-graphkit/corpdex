@@ -26,7 +26,7 @@ export function stampVersion(manifest: string, version: string): string {
 /** Stamps every manifest of the plugin in `dir`. This needs no installed packages, so the release job installs none. */
 export function stampPlugin(dir: string, version: string): void {
   const stamped = JSON_MANIFESTS.map((path) => [path, stampVersion(readFileSync(join(dir, path), "utf8"), version)] as const);
-  const hermes = readFileSync(join(dir, "plugin.yaml"), "utf8").replace(/^version: .*\n/m, "").replace(/^name: .*\n/m, (name) => `${name}version: ${version}\n`);
+  const hermes = readFileSync(join(dir, "plugin.yaml"), "utf8").replace(/^(name: .*)(\r?\n)(?:version: .*\r?\n)?/, (_, name: string, end: string) => `${name}${end}version: ${version}${end}`);
   for (const [path, text] of [...stamped, ["plugin.yaml", hermes] as const]) writeFileSync(join(dir, path), text);
 }
 
