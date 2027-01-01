@@ -19,7 +19,7 @@ export interface GraphkitdOperations {
       budget?: number;
       /** How many relations to walk from the matched entities. */
       steps?: number;
-      /** What you want to do. It only shapes the suggested next call. */
+      /** What you want to do. write also gives the home of the text and what a good text holds (writing). */
       intent?: "read" | "write" | "plan" | "answer";
     };
     response: {
@@ -78,6 +78,24 @@ export interface GraphkitdOperations {
         /** Rows that the budget or the candidate limit left out. */
         left_out: number;
       };
+      /** Unproven statements from working memory that fit the task. Do not state one as a fact: say that it is unproven, or ask the user. */
+      loose_memories: {
+        items: {
+          id: string;
+          statement: string;
+          detail: string | null;
+          /** What it is linked to. */
+          about: string[];
+          /** person when the user stated it at least once; null when unknown. */
+          said_by: "person" | "agent" | null;
+          /** When it was last heard. */
+          heard_at: string | null;
+          /** In how many conversations it was heard. */
+          times: number;
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
       /** Guidance to read before you act: the overlays of the domains, and what a guidance relation points to. */
       applicable_skills: {
         items: {
@@ -113,6 +131,54 @@ export interface GraphkitdOperations {
           proposed_by: string | null;
           batch: string | null;
           on: string[];
+        }[];
+        /** Rows that the budget or the candidate limit left out. */
+        left_out: number;
+      };
+      /** Only with intent write: for each matched entity, where its text lives and what a good text holds. */
+      writing: {
+        items: {
+          for: string;
+          /** The one note or page that holds the text. Null: ask the user about choices, or propose where a new one could go. */
+          home: {
+            id: string;
+            kind: "note" | "source";
+            title: string;
+            /** A note's vault path, or a page's locator. */
+            where: string | null;
+            /** The app that holds the page. Null for a note. */
+            app: string | null;
+            /** Whether the user lets an agent write there. False: do not change it, and keep the detail with remember. */
+            may_write: boolean;
+          } | null;
+          /** Without a home: the pages that could be it. Ask the user which one, and keep the answer with set_home. */
+          choices: {
+            id: string;
+            kind: "note" | "source";
+            title: string;
+            /** A note's vault path, or a page's locator. */
+            where: string | null;
+            /** The app that holds the page. Null for a note. */
+            app: string | null;
+          }[];
+          /** Without a home: the folder where a note of this type goes. */
+          new_note_in: string | null;
+          /** The template of the type: what a text about such a thing contains. */
+          template: {
+            where: string;
+            /** Null when an earlier row holds the same file. */
+            text: string | null;
+            /** The file is longer than text. */
+            cut?: boolean;
+          } | null;
+          /** The guidance of the domain. */
+          guidance: {
+            where: string;
+            /** Null when an earlier row holds the same file. */
+            text: string | null;
+            /** The file is longer than text. */
+            cut?: boolean;
+          } | null;
         }[];
         /** Rows that the budget or the candidate limit left out. */
         left_out: number;
@@ -153,6 +219,24 @@ export interface GraphkitdOperations {
     args: Record<string, never>;
     response: {
       stopping: true;
+    };
+  };
+  /** POST /conversation-turns: Keep one message of a conversation until it is learned from, for 7 days at most and without the secrets in known formats (FEAT-095). For the user's hooks only. */
+  "conversations.record": {
+    args: {
+      /** The agent program, such as claude-code. */
+      agent: string;
+      /** The agent's own ID of the conversation. */
+      session: string;
+      /** The agent's own ID of this message. The same ID is stored once. */
+      turn_id: string;
+      /** Who said it. */
+      speaker: "person" | "agent";
+      /** What was said. Never the result of a tool, a file or a web page. After 100,000 characters it is cut. */
+      text: string;
+    };
+    response: {
+      outcome: "stored" | "already-stored" | "paused" | "empty";
     };
   };
   /** POST /nodes/{id}/edges: Propose edges from a node; each is reconciled as add, update, supersede or ignore (FEAT-010). */
@@ -520,6 +604,18 @@ export interface GraphkitdOperations {
         date: string;
         score: number;
       }[];
+      /** Conversations that no agent learned from yet. It does not change the score. */
+      learning: {
+        /** Conversations that wait to be learned from. */
+        waiting: number;
+        /** The oldest message that waits. */
+        since: string | null;
+        /** When that message is deleted, learned from or not. */
+        deleted_from: string | null;
+        overdue: boolean;
+        /** What to tell the user when it is overdue. */
+        message: string | null;
+      };
     };
   };
   /** POST /ingest/batches: Apply one folder of the plan. The default is a dry run. A write follows the ingest.apply gate. */
@@ -762,6 +858,7 @@ export interface GraphkitdOperations {
         locator: string;
         content_hash: string;
         modified_at?: string;
+        holds_text?: boolean;
         passages: {
           heading_path: string[];
           terms: string;
@@ -1235,6 +1332,253 @@ export interface GraphkitdOperations {
       needs_text: string[];
     };
   };
+  /** POST /learning/runs/{id}/tasks/{task}/complete: Hand in the answer to a learning task. GraphKit checks it, saves loose memories, and files proposals for the user to decide (FEAT-097). */
+  "learning.complete": {
+    args: {
+      /** The ID of the learning run. */
+      id: string;
+      /** The ID of the task. */
+      task: string;
+      /** Learn task: what is worth remembering. Empty when nothing is. */
+      statements?: {
+        /** One fact in one short sentence. */
+        statement: string;
+        /** The message that says it, such as m3. */
+        message: string;
+        detail?: string;
+        /** IDs of what it is about. */
+        about?: string[];
+        /** The message in which the person asks to remember it. */
+        asked_in?: string;
+      }[];
+      /** Reflect task: memories that say the same. */
+      same?: {
+        keep: string;
+        others: string[];
+      }[];
+      /** Reflect task: memories that a later one makes untrue. */
+      outdated?: {
+        memory: string;
+        because: string;
+      }[];
+      /** Reflect task: what the user should decide on. */
+      proposals?: {
+        /** The loose memories behind it. */
+        memories: string[];
+        nodes?: {
+          /** A name for it in this proposal. */
+          ref: string;
+          type: string;
+          title: string;
+          summary?: string;
+          props?: Record<string, unknown>;
+        }[];
+        edges?: {
+          type: string;
+          /** A node ID, or ref:<ref>. */
+          from: string;
+          to: string;
+        }[];
+        changes?: {
+          /** The ID of a current thing or link. */
+          target: string;
+          values: {
+            /** The new confidence, as an absolute value: an edge's strength or an entity's relevance. null makes the item unrated. */
+            confidence?: number | null;
+            state?: "baseline" | "target";
+            /** Edges: another catalog relation. */
+            type?: string;
+            /** Edges: another from node. */
+            from?: string;
+            /** Edges: another to node. */
+            to?: string;
+            /** Note links (DESCRIBES) only: the new role, primary (entity_id) or supporting (related_entity_ids). */
+            role?: "primary" | "supporting";
+            /** Edges only: the relation no longer holds. Accepting closes the edge with no successor. Give no other value with it. */
+            retire?: true;
+            /** Nodes: a new title. */
+            title?: string;
+            /** Nodes: a new summary. */
+            summary?: string | null;
+            /** Nodes: typed properties to set. */
+            props?: Record<string, unknown>;
+          };
+        }[];
+        content?: {
+          /** The ID of the thing that the text is about. */
+          target: string;
+          current: string;
+          proposed: string;
+        }[];
+      }[];
+      /** Reflect task: memories with enough evidence that you do not propose. */
+      stays?: {
+        memory: string;
+        reason: "no-type" | "no-home" | "other";
+      }[];
+    };
+    response: {
+      /** open: correct what was refused and hand in only that, once. */
+      state: "done" | "open";
+      /** IDs of what was remembered, merged, archived or proposed. */
+      saved: string[];
+      refused: {
+        path: string;
+        reason: string;
+      }[];
+      /** Proposals that did not fit in the limit. A later run proposes them. */
+      waiting: number;
+    };
+  };
+  /** GET /learning/runs/latest: The last learning run, and the conversations that wait (FEAT-097). */
+  "learning.latest": {
+    args: Record<string, never>;
+    response: {
+      /** Null when none ran yet. */
+      run: {
+        id: string;
+        agent: string | null;
+        started_at: string;
+        /** Null while it runs, or when the agent stopped halfway. */
+        finished_at: string | null;
+        /** Conversations it learned from. */
+        conversations: number;
+        /** New loose memories. */
+        remembered: number;
+        /** Statements that were known already. */
+        heard_again: number;
+        /** Parts of answers that a check refused. */
+        refused: number;
+        merged: number;
+        /** Memories that are no longer true. */
+        archived: number;
+        /** Items that it put in the review queue. */
+        proposed: number;
+        accepted: number;
+        rejected: number;
+        open: number;
+        /** Proposals that did not fit in the limit. */
+        waiting: number;
+        /** Memories with enough evidence that stayed loose, by reason. */
+        stays: {
+          "no-type": number;
+          "no-home": number;
+          other: number;
+        };
+        unfinished_tasks: number;
+      } | null;
+      waiting: {
+        /** Conversations that wait to be learned from. */
+        waiting: number;
+        /** The oldest message that waits. */
+        since: string | null;
+        /** When that message is deleted, learned from or not. */
+        deleted_from: string | null;
+        overdue: boolean;
+        /** What to tell the user when it is overdue. */
+        message: string | null;
+      };
+    };
+  };
+  /** POST /learning/pause: Stop keeping conversations until learning is resumed (FEAT-095). What already waits stays. For the user only. */
+  "learning.pause": {
+    args: Record<string, never>;
+    response: {
+      paused: boolean;
+      /** When learning was paused. */
+      since: string | null;
+      /** Conversations that wait to be learned from. */
+      waiting: number;
+    };
+  };
+  /** POST /learning/resume: Keep conversations again after a pause (FEAT-095). For the user only. */
+  "learning.resume": {
+    args: Record<string, never>;
+    response: {
+      paused: boolean;
+      /** When learning was paused. */
+      since: string | null;
+      /** Conversations that wait to be learned from. */
+      waiting: number;
+    };
+  };
+  /** GET /learning/runs: What past learning runs did, newest first, and the share of their proposals that was accepted (FEAT-097). It holds times and counts, and no text. */
+  "learning.runs": {
+    args: {
+      limit?: number;
+    };
+    response: {
+      items: {
+        id: string;
+        agent: string | null;
+        started_at: string;
+        /** Null while it runs, or when the agent stopped halfway. */
+        finished_at: string | null;
+        /** Conversations it learned from. */
+        conversations: number;
+        /** New loose memories. */
+        remembered: number;
+        /** Statements that were known already. */
+        heard_again: number;
+        /** Parts of answers that a check refused. */
+        refused: number;
+        merged: number;
+        /** Memories that are no longer true. */
+        archived: number;
+        /** Items that it put in the review queue. */
+        proposed: number;
+        accepted: number;
+        rejected: number;
+        open: number;
+        /** Proposals that did not fit in the limit. */
+        waiting: number;
+        /** Memories with enough evidence that stayed loose, by reason. */
+        stays: {
+          "no-type": number;
+          "no-home": number;
+          other: number;
+        };
+        unfinished_tasks: number;
+      }[];
+      /** Of the decided proposals of these runs. Null when nothing is decided. */
+      accepted_share: number | null;
+    };
+  };
+  /** POST /learning/runs: Start a learning run: an agent then takes one task at a time (FEAT-097). */
+  "learning.start": {
+    args: {
+      /** The agent program, such as claude-code. */
+      agent?: string;
+    };
+    response: {
+      id: string;
+      started_at: string;
+      /** Conversations that are over and wait. */
+      conversations: number;
+      /** Groups of loose memories to judge now. Learning can add to them. */
+      groups: number;
+      /** Tasks that another run works on. */
+      held: number;
+      /** How many proposals still fit in the limit. */
+      room: number;
+    };
+  };
+  /** POST /learning/runs/{id}/take-task: Take the next task of a learning run: a conversation to learn from, or a group of loose memories to judge (FEAT-097). */
+  "learning.take": {
+    args: {
+      /** The ID of the learning run. */
+      id: string;
+    };
+    response: {
+      /** Null: nothing is left, and the run is finished. */
+      task: {
+        id: string;
+        kind: "learn" | "reflect";
+        /** What to do, and the form of the answer. */
+        instructions: string;
+      } | null;
+    };
+  };
   /** GET /model: The loaded model: domains, entity types, relations, unmapped relations and findings. */
   "model.get": {
     args: Record<string, never>;
@@ -1557,6 +1901,38 @@ export interface GraphkitdOperations {
       decision?: Record<string, unknown>;
     };
   };
+  /** PATCH /nodes/{id}: Set which of an entity's linked pages is the home of its text (FEAT-096). */
+  "nodes.update": {
+    args: {
+      /** A node ID, for example a prefixed entity ID or MEM-… */
+      id: string;
+      /** The ID of a source that the entity links to. null forgets the choice. */
+      home: string | null;
+    };
+    response: {
+      id: string;
+      /** The one note or page that holds the text. */
+      home: {
+        id: string;
+        kind: "note" | "source";
+        title: string;
+        /** A note's vault path, or a page's locator. */
+        where: string | null;
+        /** The app that holds the page. Null for a note. */
+        app: string | null;
+      } | null;
+      /** Without a home: the pages that could be it. */
+      choices: {
+        id: string;
+        kind: "note" | "source";
+        title: string;
+        /** A note's vault path, or a page's locator. */
+        where: string | null;
+        /** The app that holds the page. Null for a note. */
+        app: string | null;
+      }[];
+    };
+  };
   /** GET /notifications: List notifications: results of work done after a decision and notify-level actions, newest first, with the number still unseen. */
   "notifications.list": {
     args: {
@@ -1643,7 +2019,26 @@ export interface GraphkitdOperations {
       finding?: Record<string, unknown>;
     };
   };
-  /** PATCH /proposals/{id}: Change a proposed node or edge before it is accepted; a new relation or end writes the proposal again under a new ID (FEAT-060). */
+  /** POST /proposals/{id}/complete: Report on an accepted content update in another app: an agent wrote the page, or found another text there (FEAT-096). */
+  "proposals.complete": {
+    args: {
+      /** The proposal's ID. */
+      id: string;
+      /** written: the page now holds the new passage. changed: the page no longer held the old passage, so nothing was written. */
+      outcome: "written" | "changed";
+    };
+    response: {
+      id: string;
+      content: {
+        status: "waiting" | "rework" | "accepted" | "written" | "rejected";
+        where: string | null;
+        /** The ingest batch that wrote the note. Reverting it undoes the change. */
+        batch?: string;
+        reason?: string;
+      };
+    };
+  };
+  /** PATCH /proposals/{id}: Change a proposal before it is accepted: a node, an edge or a content update. A new relation or end writes the proposal again under a new ID (FEAT-060, FEAT-096). */
   "proposals.edit": {
     args: {
       /** The proposal's ID. The ID of the proposed node or edge works too. */
@@ -1665,18 +2060,22 @@ export interface GraphkitdOperations {
       summary?: string | null;
       /** Nodes: typed properties to set. */
       props?: Record<string, unknown>;
+      /** Content updates: the passage as it is now, when the text changed since. */
+      current?: string;
+      /** Content updates: the passage as it would be. */
+      proposed?: string;
     };
     response: {
       /** The proposal's ID, which is new after a new relation or end. */
       id: string;
       /** The proposed node or edge. */
       target_id: string;
-      kind: "edge" | "node";
+      kind: "edge" | "node" | "content";
       /** The ID of the proposal that this one replaced. */
       replaced: string | null;
     };
   };
-  /** POST /change-sets: File an agent change set: new nodes, changes and new edges as proposals in one review batch, all or nothing (FEAT-073). */
+  /** POST /change-sets: File an agent change set: new nodes, changes, new edges and content updates as proposals in one review batch, all or nothing (FEAT-073). */
   "proposals.set": {
     args: {
       /** A short title for the batch, as the reviewer sees it. */
@@ -1749,6 +2148,21 @@ export interface GraphkitdOperations {
         /** References that justify it: vault file paths, source locators, NOTE- and SRC- node IDs, or session IDs. */
         evidence?: string[];
       }[];
+      /** Content updates: a passage to rework in the note or page that is the home of a thing's text (FEAT-096). */
+      content?: {
+        /** The ID of the current core entity that the text is about. */
+        target: string;
+        /** The passage as it is now, word for word, and long enough to occur only once in the text. */
+        current: string;
+        /** The whole passage as it would be. Rework it, so the text stays one clear text; do not add a line at the end. */
+        proposed: string;
+        /** The loose memories that it uses: MEM- IDs. They are archived when the text holds them. */
+        memories?: string[];
+        /** References that justify it: vault file paths, source locators, NOTE- and SRC- node IDs, or session IDs. */
+        evidence?: string[];
+        /** Why this passage, when it differs from the set's rationale. */
+        rationale?: string;
+      }[];
       /** Check every item and report its outcome; write nothing. */
       dry_run?: boolean;
     };
@@ -1759,7 +2173,7 @@ export interface GraphkitdOperations {
       /** Each new node's ref and the ID of its node proposal. */
       refs: Record<string, unknown>;
       items: {
-        list: "nodes" | "changes" | "edges";
+        list: "nodes" | "changes" | "edges" | "content";
         /** The item's position in its list, from 0. */
         index: number;
         /** proposed: the item waits in the review queue; unchanged: its values equal the item as it is, so nothing was filed; refused: see reason. */
@@ -1796,8 +2210,8 @@ export interface GraphkitdOperations {
       applied?: boolean;
       results?: {
         id: string;
-        kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization";
-        outcome: "confirmed" | "rejected" | "merged" | "reassigned" | "realized";
+        kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization" | "content";
+        outcome: "confirmed" | "rejected" | "merged" | "reassigned" | "realized" | "accepted" | "rework";
       }[];
       /** Several items: the ids that were not decided. */
       skipped?: string[];
@@ -1815,6 +2229,14 @@ export interface GraphkitdOperations {
         outcome: "written" | "unchanged" | "skipped";
         reason?: string;
       }[];
+      /** A confirmed content update: written to the note, accepted for an agent to write, or back for rework because the text changed. */
+      content?: {
+        status: "waiting" | "rework" | "accepted" | "written" | "rejected";
+        where: string | null;
+        /** The ingest batch that wrote the note. Reverting it undoes the change. */
+        batch?: string;
+        reason?: string;
+      };
       /** A confirmed model proposal: the model version it made and the migration of the database. */
       model?: {
         id?: string;
@@ -1918,8 +2340,8 @@ export interface GraphkitdOperations {
       applied?: boolean;
       results?: {
         id: string;
-        kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization";
-        outcome: "confirmed" | "rejected" | "merged" | "reassigned" | "realized";
+        kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization" | "content";
+        outcome: "confirmed" | "rejected" | "merged" | "reassigned" | "realized" | "accepted" | "rework";
       }[];
       /** Several items: the ids that were not decided. */
       skipped?: string[];
@@ -1937,6 +2359,14 @@ export interface GraphkitdOperations {
         outcome: "written" | "unchanged" | "skipped";
         reason?: string;
       }[];
+      /** A confirmed content update: written to the note, accepted for an agent to write, or back for rework because the text changed. */
+      content?: {
+        status: "waiting" | "rework" | "accepted" | "written" | "rejected";
+        where: string | null;
+        /** The ingest batch that wrote the note. Reverting it undoes the change. */
+        batch?: string;
+        reason?: string;
+      };
       /** A confirmed model proposal: the model version it made and the migration of the database. */
       model?: {
         id?: string;
@@ -2028,7 +2458,7 @@ export interface GraphkitdOperations {
   "review.list": {
     args: {
       /** Return only this kind of item. */
-      kind?: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization";
+      kind?: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization" | "content";
       /** Return items whose confidence is a number at or above this value. */
       min_confidence?: number;
       /** Return only items that name this node: as the item's target, an edge end or the node a proposal changes. */
@@ -2041,7 +2471,7 @@ export interface GraphkitdOperations {
     response: {
       items: {
         id: string;
-        kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization";
+        kind: "edge" | "node" | "unlinked_note" | "unclassified" | "ambiguous" | "promotion" | "merge" | "model_proposal" | "realization" | "content";
         target_id: string;
         confidence: number | null;
         evidence: string[];
@@ -2085,6 +2515,37 @@ export interface GraphkitdOperations {
         }[];
         /** The review batch that holds the item: the ingest run or agent change set that proposed it, split by review.max_batch_size. Null when no run proposed it (FEAT-069, FEAT-073). */
         batch: string | null;
+        /** A content update: the old and the new passage, where they live and what accept does. Its status is in proposal. */
+        content?: {
+          /** The one note or page that holds the text. */
+          home: {
+            id: string;
+            kind: "note" | "source";
+            title: string;
+            /** A note's vault path, or a page's locator. */
+            where: string | null;
+            /** The app that holds the page. Null for a note. */
+            app: string | null;
+          } | null;
+          /** The passage as it is. Null when the text cannot be read. */
+          current: string | null;
+          /** The passage as it would be. */
+          proposed: string | null;
+          /** Why it cannot be accepted now. */
+          reason: string | null;
+          can_accept: boolean;
+          /** What accept does: GraphKit writes the note, or an agent changes the page with that app's own tools. */
+          on_accept: "write_note" | "agent_writes";
+          /** Whether the user lets an agent write there now. */
+          may_write: boolean;
+          /** The loose memories behind it. */
+          memories: {
+            id: string;
+            statement: string;
+            detail: string | null;
+            at: string | null;
+          }[];
+        };
       }[];
       /** Batches that hold open items, newest first (FEAT-069). With a filter, only the batches that hold a matching item; each still lists all its items. */
       batches?: {
@@ -2356,7 +2817,7 @@ export interface GraphkitdOperations {
       decision?: Record<string, unknown>;
     };
   };
-  /** POST /working-items/{id}/archive: Archive a working item (03 · Layers: archived by the user, never expired). Users only. */
+  /** POST /working-items/{id}/archive: Archive a working item, so that nothing shows it any more until it is restored (FEAT-094). */
   "working.archive": {
     args: {
       /** A node ID, for example a prefixed entity ID or MEM-… */
@@ -2459,13 +2920,23 @@ export interface GraphkitdOperations {
       };
     };
   };
-  /** POST /working-items: Record free-form knowledge in the working layer, resolved against the core first (FEAT-012). */
+  /** POST /working-items: Record free-form knowledge in the working layer: a statement about known things, or an item that is resolved against the core first (FEAT-012, FEAT-094). */
   "working.remember": {
     args: {
+      /** One short statement, such as "The dishwasher leaks", or the name of a thing. */
       title: string;
       /** A free-form label; preference for agent and user preferences. */
       label?: string;
+      /** More detail. When the title is the name of a known thing, the summary is the statement about it. */
       summary?: string;
+      /** The IDs of what the title states something about. */
+      about?: string[];
+      /** The ID of the conversation it was said in. */
+      session?: string;
+      /** Who stated it: person only when the user said it themselves. An agent that leaves it out counts as agent. */
+      said_by?: "person" | "agent";
+      /** True only when the user asked to remember it. */
+      asked?: boolean;
       /** References that justify it: vault file paths, source locators, NOTE- and SRC- node IDs, or session IDs. */
       evidence?: string[];
       relations?: {
@@ -2478,6 +2949,7 @@ export interface GraphkitdOperations {
       created_by?: string;
     };
     response: {
+      /** created: a new item; working: an item that said the same; core: only a known thing was named, so nothing was kept. */
       outcome?: "core" | "working" | "created";
       node_id?: string;
       merge_proposal?: {
@@ -2511,6 +2983,17 @@ export interface GraphkitdOperations {
         level: string;
         reason: string;
       };
+    };
+  };
+  /** POST /working-items/{id}/restore: Bring an archived working item back with its links (FEAT-094). */
+  "working.restore": {
+    args: {
+      /** A node ID, for example a prefixed entity ID or MEM-… */
+      id: string;
+    };
+    response: {
+      id: string;
+      status: "active";
     };
   };
   /** GET /workspace/check: Check workspace.yaml, the model, the connector settings and the notes in enforced folders, as they are on disk now (FEAT-018, FEAT-092). */
@@ -2575,6 +3058,7 @@ export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
   "context.get": {"method":"POST","path":"/contexts","query":[],"body":true},
   "context.usage": {"method":"GET","path":"/contexts/usage","query":[],"body":false},
   "control.stop": {"method":"POST","path":"/service/stop","query":[],"body":true},
+  "conversations.record": {"method":"POST","path":"/conversation-turns","query":[],"body":true},
   "edges.set": {"method":"POST","path":"/nodes/{id}/edges","query":[],"body":true},
   "graph.backup": {"method":"POST","path":"/backups","query":[],"body":true},
   "graph.backups": {"method":"GET","path":"/backups","query":[],"body":false},
@@ -2601,14 +3085,23 @@ export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
   "ingest.revert": {"method":"POST","path":"/ingest/batches/{id}/revert","query":[],"body":true},
   "ingest.run": {"method":"POST","path":"/ingest/runs","query":[],"body":true},
   "ingest.scan": {"method":"GET","path":"/ingest/notes","query":["folder","paths"],"body":false},
+  "learning.complete": {"method":"POST","path":"/learning/runs/{id}/tasks/{task}/complete","query":[],"body":true},
+  "learning.latest": {"method":"GET","path":"/learning/runs/latest","query":[],"body":false},
+  "learning.pause": {"method":"POST","path":"/learning/pause","query":[],"body":true},
+  "learning.resume": {"method":"POST","path":"/learning/resume","query":[],"body":true},
+  "learning.runs": {"method":"GET","path":"/learning/runs","query":["limit"],"body":false},
+  "learning.start": {"method":"POST","path":"/learning/runs","query":[],"body":true},
+  "learning.take": {"method":"POST","path":"/learning/runs/{id}/take-task","query":[],"body":true},
   "model.get": {"method":"GET","path":"/model","query":[],"body":false},
   "model.propose": {"method":"POST","path":"/model/proposals","query":[],"body":true},
   "node.get": {"method":"GET","path":"/nodes/{id}","query":["include_working","include_target","include_history","relation","limit","offset"],"body":false},
   "nodes.create": {"method":"POST","path":"/nodes","query":[],"body":true},
   "nodes.retire": {"method":"POST","path":"/nodes/{id}/retire","query":[],"body":true},
+  "nodes.update": {"method":"PATCH","path":"/nodes/{id}","query":[],"body":true},
   "notifications.list": {"method":"GET","path":"/notifications","query":["limit"],"body":false},
   "notifications.seen": {"method":"POST","path":"/notifications/mark-seen","query":[],"body":true},
   "proposals.change": {"method":"POST","path":"/proposals","query":[],"body":true},
+  "proposals.complete": {"method":"POST","path":"/proposals/{id}/complete","query":[],"body":true},
   "proposals.edit": {"method":"PATCH","path":"/proposals/{id}","query":[],"body":true},
   "proposals.set": {"method":"POST","path":"/change-sets","query":[],"body":true},
   "review.decide": {"method":"POST","path":"/proposals/{id}/decide","query":[],"body":true},
@@ -2626,6 +3119,7 @@ export const OPERATION_ROUTES: Record<OperationId, OperationRoute> = {
   "working.list": {"method":"GET","path":"/working-items","query":["limit","include_archived"],"body":false},
   "working.promote": {"method":"POST","path":"/working-items/{id}/promote","query":[],"body":true},
   "working.remember": {"method":"POST","path":"/working-items","query":[],"body":true},
+  "working.restore": {"method":"POST","path":"/working-items/{id}/restore","query":[],"body":true},
   "workspace.check": {"method":"GET","path":"/workspace/check","query":[],"body":false},
   "workspace.get": {"method":"GET","path":"/workspace","query":[],"body":false},
 };

@@ -1,0 +1,5 @@
+{
+  "name": "Corpdex",
+  "command": "corpdex",
+  "npmPackage": "@benvdbergh/corpdex"
+}
